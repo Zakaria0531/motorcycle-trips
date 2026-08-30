@@ -11,7 +11,7 @@ import type { RideEntry } from "@/lib/types";
 const RideView = dynamic(() => import("@/components/RideView"), {
   ssr: false,
   loading: () => (
-    <div className="mx-auto max-w-5xl py-24 text-center text-sm text-neutral-500">
+    <div className="mx-auto max-w-5xl py-24 text-center font-mono text-sm text-neutral-500">
       Loading map…
     </div>
   ),
@@ -50,7 +50,7 @@ export default function RidePage() {
   if (entry === undefined) {
     return (
       <main className="flex-1 px-4 pb-10 sm:px-8">
-        <div className="mx-auto max-w-5xl py-24 text-center text-sm text-neutral-500">
+        <div className="mx-auto max-w-5xl py-24 text-center font-mono text-sm text-neutral-500">
           Loading ride…
         </div>
       </main>
@@ -61,10 +61,12 @@ export default function RidePage() {
     return (
       <main className="flex-1 px-4 pb-10 sm:px-8">
         <div className="mx-auto max-w-md py-24 text-center">
-          <h1 className="text-lg font-semibold text-neutral-100">Ride not found</h1>
+          <h1 className="font-display text-2xl font-semibold tracking-tight text-neutral-100">
+            Ride not found
+          </h1>
           <p className="mt-2 text-sm text-neutral-500">
             This ride isn&apos;t saved in your account or in this browser&apos;s{" "}
-            <code>localStorage</code>.
+            <code className="font-mono">localStorage</code>.
           </p>
           <Link
             href="/"

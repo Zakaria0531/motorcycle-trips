@@ -1,0 +1,41 @@
+import { routeColorForId } from "@/lib/colorScale";
+import { getRideEntryLabel } from "@/lib/rideEntry";
+import type { RideEntry } from "@/lib/types";
+
+interface RideVisibilityListProps {
+  rides: RideEntry[];
+  hiddenIds: Set<string>;
+  onToggle: (id: string) => void;
+}
+
+export default function RideVisibilityList({ rides, hiddenIds, onToggle }: RideVisibilityListProps) {
+  return (
+    <ul className="space-y-2">
+      {rides.map((entry) => {
+        const visible = !hiddenIds.has(entry.id);
+        return (
+          <li key={entry.id}>
+            <label className="flex cursor-pointer items-center gap-3 rounded-lg border border-border-subtle bg-surface p-2.5 transition hover:border-accent/40">
+              <input
+                type="checkbox"
+                checked={visible}
+                onChange={() => onToggle(entry.id)}
+                className="h-4 w-4 shrink-0 accent-accent"
+              />
+              {/* Same routeColorForId(entry.id) the map itself uses, so
+                  this swatch always matches the rendered route exactly. */}
+              <span
+                aria-hidden="true"
+                className="h-3 w-3 shrink-0 rounded-full"
+                style={{ backgroundColor: routeColorForId(entry.id) }}
+              />
+              <span className="min-w-0 flex-1 truncate text-sm text-neutral-200">
+                {getRideEntryLabel(entry)}
+              </span>
+            </label>
+          </li>
+        );
+      })}
+    </ul>
+  );
+}

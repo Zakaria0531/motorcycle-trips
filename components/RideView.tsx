@@ -98,7 +98,7 @@ export default function RideView({ ride, rideLabel, onReset }: RideViewProps) {
 
       <StatsDashboard stats={stats} sourceLabel={rideLabel} deviceName={ride.metadata.deviceName} />
 
-      <div className="h-[420px] overflow-hidden rounded-xl border border-border-subtle sm:h-[480px]">
+      <div className="h-[420px] overflow-hidden rounded-lg border border-border-subtle sm:h-[480px]">
         <RideMap ref={mapRef} points={ride.points} colorMode={colorMode} onReady={placeMarkerAtStart} />
       </div>
 

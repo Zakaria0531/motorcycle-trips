@@ -9,9 +9,10 @@ import {
   useRef,
   useState,
 } from "react";
-import { CircleMarker, MapContainer, Polyline, Popup, TileLayer } from "react-leaflet";
+import { CircleMarker, MapContainer, Polyline, Popup } from "react-leaflet";
 import { colorForFraction } from "@/lib/colorScale";
 import type { RidePoint } from "@/lib/types";
+import RideMapTileLayer from "./RideMapTileLayer";
 
 export type ColorMode = "speed" | "lean";
 
@@ -158,13 +159,7 @@ function RideMapImpl(
       className="h-full w-full"
       preferCanvas
     >
-      <TileLayer
-        attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
-        url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
-        subdomains="abc"
-        maxZoom={19}
-        className="map-tiles-dark"
-      />
+      <RideMapTileLayer />
 
       {segments.map((seg) => (
         <Polyline

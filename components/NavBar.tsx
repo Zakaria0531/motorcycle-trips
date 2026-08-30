@@ -1,16 +1,31 @@
 "use client";
 
-import { Home, Info, LogOut } from "lucide-react";
+import {
+  BarChart3,
+  Home,
+  Info,
+  LogOut,
+  Map as MapIcon,
+  MoreHorizontal,
+  X,
+} from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useEffect, useRef, useState, type RefObject } from "react";
 import { useRides } from "@/hooks/useRides";
-
-const GITHUB_URL = "https://github.com/Zakaria0531/motorcycle-trips";
 
 const NAV_ITEMS = [
   { href: "/", label: "Home", icon: Home },
+  { href: "/map", label: "Map", icon: MapIcon },
+  { href: "/insights", label: "Insights", icon: BarChart3 },
   { href: "/about", label: "About", icon: Info },
 ] as const;
+
+// On the bottom mobile nav, only these stay inline (Home is the core
+// loop; Insights is the most-visited secondary page) — the rest tuck
+// into the "More" sheet so the bar doesn't get crowded. Desktop has more
+// horizontal room and shows every item inline regardless.
+const MOBILE_PRIMARY_HREFS = new Set<string>(["/", "/insights"]);
 
 /** Exact match for "/", prefix match for everything else, so "/about" isn't
  * marked active by a stray "/" comparison and "/" isn't marked active for
@@ -20,25 +35,20 @@ function isActive(pathname: string, href: string): boolean {
   return pathname === href || pathname.startsWith(`${href}/`);
 }
 
-// lucide-react dropped brand/logo icons (no `Github` export in the
-// installed version), so this is a plain inline SVG instead — not worth
-// adding a second icon package just for one glyph.
-function GithubIcon({ size = 16 }: { size?: number }) {
-  return (
-    <svg
-      viewBox="0 0 24 24"
-      width={size}
-      height={size}
-      fill="currentColor"
-      aria-hidden="true"
-    >
-      <path d="M12 .5C5.73.5.5 5.73.5 12c0 5.08 3.29 9.39 7.86 10.91.57.1.78-.25.78-.55 0-.27-.01-1.17-.02-2.12-3.2.7-3.88-1.36-3.88-1.36-.52-1.33-1.28-1.69-1.28-1.69-1.04-.71.08-.7.08-.7 1.15.08 1.76 1.18 1.76 1.18 1.03 1.75 2.69 1.25 3.34.96.1-.75.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.29 1.18-3.09-.12-.29-.51-1.46.11-3.05 0 0 .96-.31 3.15 1.18a10.9 10.9 0 0 1 5.74 0c2.18-1.49 3.15-1.18 3.15-1.18.62 1.59.23 2.76.11 3.05.73.8 1.18 1.83 1.18 3.09 0 4.42-2.69 5.39-5.25 5.68.41.36.78 1.07.78 2.15 0 1.55-.01 2.8-.01 3.18 0 .3.2.66.79.55A10.5 10.5 0 0 0 23.5 12C23.5 5.73 18.27.5 12 .5Z" />
-    </svg>
-  );
+/** `display` carries only the display-related utilities (e.g. "flex" or
+ * "hidden md:flex") — kept separate so a caller never ends up stacking two
+ * unprefixed display utilities (e.g. both `flex` and `hidden`), which is
+ * ambiguous since class order in the attribute doesn't control the
+ * cascade, only their order in Tailwind's generated stylesheet does. */
+function navLinkClassName(active: boolean, display = "flex"): string {
+  return `${display} items-center gap-2.5 rounded-xl px-3 py-2 text-xs font-medium transition ${
+    active ? "bg-accent text-white" : "text-neutral-300 hover:bg-white/10 hover:text-white"
+  }`;
 }
 
-// lucide-react dropped brand/logo icons here too — same rationale as
-// GithubIcon above.
+// lucide-react dropped brand/logo icons (no `Google` export in the
+// installed version), so this is a plain inline SVG instead — not worth
+// adding a second icon package just for one glyph.
 function GoogleIcon({ size = 16 }: { size?: number }) {
   return (
     <svg viewBox="0 0 24 24" width={size} height={size} aria-hidden="true">
@@ -115,46 +125,184 @@ function AuthControl() {
   );
 }
 
-export default function NavBar() {
-  const pathname = usePathname();
+interface MoreSheetProps {
+  open: boolean;
+  items: Array<(typeof NAV_ITEMS)[number]>;
+  pathname: string;
+  onClose: () => void;
+  triggerRef: RefObject<HTMLButtonElement | null>;
+}
+
+function MoreSheet({ open, items, pathname, onClose, triggerRef }: MoreSheetProps) {
+  const sheetRef = useRef<HTMLDivElement>(null);
+  const closeButtonRef = useRef<HTMLButtonElement>(null);
+
+  // Move focus into the sheet when it opens, and back to the trigger when
+  // it closes, so keyboard users never lose their place.
+  useEffect(() => {
+    if (open) {
+      closeButtonRef.current?.focus();
+    } else {
+      triggerRef.current?.focus();
+    }
+    // triggerRef is a stable ref object — intentionally not a dependency.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [open]);
+
+  // Escape closes the sheet; Tab is trapped to the sheet's own focusable
+  // elements while it's open (it sits on top of the rest of the page).
+  useEffect(() => {
+    if (!open) return;
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        e.preventDefault();
+        onClose();
+        return;
+      }
+      if (e.key !== "Tab" || !sheetRef.current) return;
+      const focusable = sheetRef.current.querySelectorAll<HTMLElement>(
+        'a[href], button:not([disabled])'
+      );
+      if (focusable.length === 0) return;
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      if (e.shiftKey && document.activeElement === first) {
+        e.preventDefault();
+        last.focus();
+      } else if (!e.shiftKey && document.activeElement === last) {
+        e.preventDefault();
+        first.focus();
+      }
+    };
+    document.addEventListener("keydown", handleKeyDown);
+    return () => document.removeEventListener("keydown", handleKeyDown);
+  }, [open, onClose]);
 
   return (
-    <nav
-      aria-label="Primary"
-      className="fixed inset-x-0 bottom-4 z-1000000 mx-auto flex w-fit items-center gap-2 rounded-2xl border border-white/10 bg-black/40 p-2.5 shadow-lg shadow-black/40 backdrop-blur-lg md:bottom-auto md:top-4"
-    >
-      {NAV_ITEMS.map(({ href, label, icon: Icon }) => {
-        const active = isActive(pathname, href);
-        return (
-          <Link
-            key={href}
-            href={href}
-            aria-current={active ? "page" : undefined}
-            className={`flex items-center gap-2.5 rounded-xl px-3 py-2 text-xs font-medium transition ${
-              active
-                ? "bg-accent text-white"
-                : "text-neutral-300 hover:bg-white/10 hover:text-white"
-            }`}
-          >
-            <Icon size={16} strokeWidth={2} />
-            <span>{label}</span>
-          </Link>
-        );
-      })}
-
-      <a
-        href={GITHUB_URL}
-        target="_blank"
-        rel="noopener noreferrer"
-        className="flex items-center gap-1.5 rounded-xl px-3 py-2 text-xs font-medium text-neutral-300 transition hover:bg-white/10 hover:text-white"
+    <>
+      {/* Covers the full viewport (inset-0) so the blur is uniform behind
+          the nav bar too, not just above it — the nav bar stays crisp and
+          usable by sitting at a higher z-index (see the <nav> element)
+          than this backdrop, not by carving a hole out of the backdrop
+          itself, which previously left an unblurred strip at the bottom. */}
+      <div
+        aria-hidden="true"
+        onClick={onClose}
+        className={`fixed inset-0 z-1000001 bg-black/60 backdrop-blur-sm transition-opacity duration-200 motion-reduce:transition-none md:hidden ${
+          open ? "opacity-100" : "pointer-events-none opacity-0"
+        }`}
+      />
+      <div
+        ref={sheetRef}
+        role="dialog"
+        aria-modal="true"
+        aria-label="More navigation links"
+        inert={!open}
+        className={`fixed inset-x-4 bottom-24 z-1000003 rounded-2xl border border-white/10 bg-black/70 p-3 shadow-lg shadow-black/40 backdrop-blur-lg transition-transform duration-300 ease-out motion-reduce:transition-none md:hidden ${
+          open ? "translate-y-0" : "translate-y-[calc(100%+6rem)]"
+        }`}
       >
-        <GithubIcon size={16} />
-        <span>GitHub</span>
-      </a>
+        <div className="mb-2 flex items-center justify-between px-1">
+          <span className="text-xs font-medium uppercase tracking-wide text-neutral-500">
+            More
+          </span>
+          <button
+            ref={closeButtonRef}
+            type="button"
+            onClick={onClose}
+            aria-label="Close"
+            className="rounded-lg p-1.5 text-neutral-400 transition hover:bg-white/10 hover:text-white"
+          >
+            <X size={16} strokeWidth={2} />
+          </button>
+        </div>
+        <div className="flex flex-col gap-1">
+          {items.map(({ href, label, icon: Icon }) => {
+            const active = isActive(pathname, href);
+            return (
+              <Link
+                key={href}
+                href={href}
+                onClick={onClose}
+                aria-current={active ? "page" : undefined}
+                className={navLinkClassName(active)}
+              >
+                <Icon size={16} strokeWidth={2} />
+                <span>{label}</span>
+              </Link>
+            );
+          })}
+        </div>
+      </div>
+    </>
+  );
+}
 
-      <div className="mx-0.5 h-5 w-px bg-white/10" />
+export default function NavBar() {
+  const pathname = usePathname();
+  const [moreOpen, setMoreOpen] = useState(false);
+  const moreButtonRef = useRef<HTMLButtonElement>(null);
 
-      <AuthControl />
-    </nav>
+  const moreItems = NAV_ITEMS.filter((item) => !MOBILE_PRIMARY_HREFS.has(item.href));
+  const isMoreActive = moreItems.some((item) => isActive(pathname, item.href));
+
+  // If a route change happens out from under the sheet (a link inside it
+  // was activated, or back/forward navigation), close it.
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setMoreOpen(false);
+  }, [pathname]);
+
+  return (
+    <>
+      <nav
+        aria-label="Primary"
+        // z-1000002: above the More sheet's backdrop (z-1000001) so the nav
+        // stays crisp and clickable while the backdrop blurs everything
+        // behind it, itself included — not below the sheet (z-1000003),
+        // which they never overlap on screen anyway.
+        className="fixed inset-x-0 bottom-4 z-1000002 mx-auto flex w-fit items-center gap-2 rounded-2xl border border-white/10 bg-black/40 p-2.5 shadow-lg shadow-black/40 backdrop-blur-lg md:bottom-auto md:top-4"
+      >
+        {NAV_ITEMS.map(({ href, label, icon: Icon }) => {
+          const active = isActive(pathname, href);
+          const isPrimary = MOBILE_PRIMARY_HREFS.has(href);
+          return (
+            <Link
+              key={href}
+              href={href}
+              aria-current={active ? "page" : undefined}
+              className={navLinkClassName(active, isPrimary ? "flex" : "hidden md:flex")}
+            >
+              <Icon size={16} strokeWidth={2} />
+              <span>{label}</span>
+            </Link>
+          );
+        })}
+
+        <button
+          ref={moreButtonRef}
+          type="button"
+          onClick={() => setMoreOpen(true)}
+          aria-haspopup="dialog"
+          aria-expanded={moreOpen}
+          className={navLinkClassName(isMoreActive, "flex md:hidden")}
+        >
+          <MoreHorizontal size={16} strokeWidth={2} />
+          <span>More</span>
+        </button>
+
+        <div className="mx-0.5 h-5 w-px bg-white/10" />
+
+        <AuthControl />
+      </nav>
+
+      <MoreSheet
+        open={moreOpen}
+        items={moreItems}
+        pathname={pathname}
+        onClose={() => setMoreOpen(false)}
+        triggerRef={moreButtonRef}
+      />
+    </>
   );
 }

@@ -12,14 +12,16 @@ import {
   XAxis,
   YAxis,
 } from "recharts";
+import {
+  CHART_ACCENT as ACCENT,
+  CHART_AXIS_COLOR as AXIS_COLOR,
+  CHART_BG,
+  CHART_GRID_COLOR as GRID_COLOR,
+  CHART_TOOLTIP_BG as TOOLTIP_BG,
+} from "@/lib/chartTheme";
 import { formatRideDate } from "@/lib/stats";
 import type { RideMetadata, RidePoint } from "@/lib/types";
 
-const ACCENT = "#f97316";
-const GRID_COLOR = "#2a2a32";
-const AXIS_COLOR = "#8a8a94";
-const TOOLTIP_BG = "#1e1e24";
-const CHART_BG = "#16161a";
 const GRAVITY_MS2 = 9.81;
 
 // 4x the on-screen CSS pixel size. At this chart size (a few hundred px)
@@ -232,7 +234,7 @@ function ChartCard({
   onDownload,
 }: ChartCardProps) {
   return (
-    <div className="rounded-xl border border-border-subtle bg-surface p-4">
+    <div className="rounded-lg border border-border-subtle bg-surface p-4">
       <div className="mb-2 flex items-center justify-between">
         <span className="text-xs uppercase tracking-wide text-neutral-500">{title}</span>
         {/* <button

@@ -56,7 +56,7 @@ export default function UploadZone({ onLoaded }: UploadZoneProps) {
           const file = e.dataTransfer.files?.[0];
           if (file) handleFile(file);
         }}
-        className={`flex cursor-pointer flex-col items-center gap-3 rounded-2xl border-2 border-dashed p-10 text-center transition ${
+        className={`flex cursor-pointer flex-col items-center gap-3 rounded-xl border-2 border-dashed p-10 text-center transition ${
           dragActive
             ? "border-accent bg-accent/10"
             : "border-border-subtle bg-surface hover:border-neutral-600"

@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useCallback } from "react";
 import RidesLibrary from "@/components/RidesLibrary";
+import RouteHero from "@/components/RouteHero";
 import UploadZone from "@/components/UploadZone";
 import { useRides } from "@/hooks/useRides";
 import { stripZipExtension } from "@/lib/storage";
@@ -32,16 +33,35 @@ export default function Home() {
   );
 
   return (
-    <main className="flex-1 px-4 py-10 md:py-4 sm:px-8">
-      <div className="mx-auto mb-8 max-w-5xl text-center">
-        <h1 className="text-2xl font-semibold text-neutral-100">Ride Replay</h1>
-        <p className="mt-1 text-sm text-neutral-500">
-          Upload a Sensor Logger export to see your route, stats, and an animated replay.
-        </p>
-      </div>
+    <main className="flex-1 px-4 pb-16 pt-10 sm:px-8 md:pt-14">
+      <div className="mx-auto max-w-5xl">
+        <div className="grid gap-10 md:grid-cols-[1.05fr_0.95fr] md:items-center md:gap-12">
+          <div className="hero-fade-in order-2 md:order-1">
+            <h1 className="font-display text-4xl font-semibold leading-[1.05] tracking-tight text-neutral-100 sm:text-5xl">
+              Every ride, replayed as a line.
+            </h1>
+            <p className="mt-4 max-w-md text-sm leading-relaxed text-neutral-400">
+              Drop a Sensor Logger export and get a real map of the route, a
+              full stats readout, and a marker that retraces the ride in sync
+              with recorded speed.
+            </p>
+            <div className="mt-8">
+              <UploadZone onLoaded={handleLoaded} />
+            </div>
+          </div>
 
-      <UploadZone onLoaded={handleLoaded} />
-      <RidesLibrary onSelect={handleSelectSaved} />
+          <div
+            className="hero-fade-in order-1 aspect-[4/3] rounded-lg border border-border-subtle bg-surface p-4 sm:p-6 md:order-2 md:aspect-square"
+            style={{ animationDelay: "0.1s" }}
+          >
+            <RouteHero />
+          </div>
+        </div>
+
+        <div className="mt-16">
+          <RidesLibrary onSelect={handleSelectSaved} />
+        </div>
+      </div>
     </main>
   );
 }

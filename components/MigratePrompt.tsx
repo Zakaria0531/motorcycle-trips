@@ -12,7 +12,7 @@ export default function MigratePrompt() {
   const count = pendingMigration.length;
 
   return (
-    <div className="fixed inset-x-4 top-4 z-1000001 mx-auto max-w-md rounded-xl border border-border-subtle bg-surface-raised p-4 shadow-lg shadow-black/40 md:inset-x-auto md:right-4">
+    <div className="fixed inset-x-4 top-4 z-1000001 mx-auto max-w-md rounded-lg border border-border-subtle bg-surface-raised p-4 shadow-lg shadow-black/40 md:inset-x-auto md:right-4">
       <p className="text-sm text-neutral-200">
         You have {count} ride{count === 1 ? "" : "s"} saved in this browser. Add{" "}
         {count === 1 ? "it" : "them"} to your account so they sync across devices?
