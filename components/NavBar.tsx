@@ -211,7 +211,7 @@ function MoreSheet({ open, items, pathname, onClose, triggerRef }: MoreSheetProp
         aria-modal="true"
         aria-label="More navigation links"
         inert={!open}
-        className={`fixed inset-x-4 bottom-24 z-1000003 rounded-2xl border border-white/10 bg-black/70 p-3 shadow-lg shadow-black/40 backdrop-blur-lg transition-transform duration-300 ease-out motion-reduce:transition-none md:hidden ${
+        className={`glass-panel fixed inset-x-4 bottom-24 z-1000003 rounded-2xl p-3 transition-transform duration-300 ease-out motion-reduce:transition-none md:hidden ${
           open ? "translate-y-0" : "translate-y-[calc(100%+6rem)]"
         }`}
       >
@@ -279,8 +279,10 @@ export default function NavBar() {
         // z-1000002: above the More sheet's backdrop (z-1000001) so the nav
         // stays crisp and clickable while the backdrop blurs everything
         // behind it, itself included — not below the sheet (z-1000003),
-        // which they never overlap on screen anyway.
-        className="fixed inset-x-0 bottom-4 z-1000002 mx-auto flex w-fit items-center gap-2 rounded-2xl border border-white/10 bg-black/40 p-2 shadow-lg shadow-black/40 backdrop-blur-lg md:gap-3 md:p-2.5 md:bottom-auto md:top-4"
+        // which they never overlap on screen anyway. glass-panel (see
+        // globals.css) carries the frosted-glass background/blur/border/
+        // shadow; only layout utilities live here.
+        className="glass-panel fixed inset-x-0 bottom-4 z-1000002 mx-auto flex w-fit items-center gap-2 rounded-2xl p-2 md:gap-3 md:p-2.5 md:bottom-auto md:top-4"
       >
         {NAV_ITEMS.map(({ href, label, icon: Icon }) => {
           const active = isActive(pathname, href);

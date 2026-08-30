@@ -87,6 +87,24 @@ body {
   }
 }
 
+/* Frosted-glass panel shared by the floating nav bar and its "More"
+   sheet. A light, low-opacity tint — not a dark one — is what actually
+   reads as glass against this already-dark theme: a dark tint over an
+   already-dark page just blends into it instead of floating above it.
+   saturate() in the backdrop-filter is what makes blurred page content
+   (and the orange accent) read as vivid through the glass rather than
+   merely fogged over; the inset top highlight suggests light catching
+   the physical top edge of a glass surface; the outer shadow is what
+   lifts the panel off the page instead of sitting flush with it. */
+.glass-panel {
+  /* background: rgba(255, 255, 255, 0.1); */
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  backdrop-filter: blur(20px) saturate(180%);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow:
+    inset 0 .3px 0 0 rgba(255, 255, 255, 0.4)
+}
+
 /* Visible, on-brand keyboard focus everywhere — the default blue ring
    would clash with this palette and disappear on dark surfaces. */
 :focus-visible {
