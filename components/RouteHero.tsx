@@ -49,7 +49,8 @@ export default function RouteHero() {
   return (
     <svg
       viewBox="0 0 400 260"
-      className="h-full w-full"
+      preserveAspectRatio="xMidYMid meet"
+      className="block h-full w-full max-w-full"
       role="img"
       aria-label="An animated line tracing a winding road, previewing the ride replay feature"
     >

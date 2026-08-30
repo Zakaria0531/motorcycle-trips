@@ -39,9 +39,18 @@ function isActive(pathname: string, href: string): boolean {
  * "hidden md:flex") — kept separate so a caller never ends up stacking two
  * unprefixed display utilities (e.g. both `flex` and `hidden`), which is
  * ambiguous since class order in the attribute doesn't control the
- * cascade, only their order in Tailwind's generated stylesheet does. */
+ * cascade, only their order in Tailwind's generated stylesheet does.
+ *
+ * Padding/gap are tighter at the base (mobile) size and widen at md: —
+ * on an actual iPhone (verified via WebKit, not just Chromium) the
+ * mobile nav's total content doesn't fit at the old fixed px-3/gap-2.5
+ * sizing, so flexbox's default shrink-to-fit was silently wrapping
+ * "Sign in" onto two lines. shrink-0 + whitespace-nowrap turn that
+ * silent wrap into a hard requirement that the content actually fits,
+ * which the tighter mobile sizing now guarantees instead of merely
+ * hoping for. */
 function navLinkClassName(active: boolean, display = "flex"): string {
-  return `${display} items-center gap-2.5 rounded-xl px-3 py-2 text-xs font-medium transition ${
+  return `${display} shrink-0 items-center gap-1.5 whitespace-nowrap rounded-xl px-2 py-2 text-xs font-medium transition md:gap-2.5 md:px-3 ${
     active ? "bg-accent text-white" : "text-neutral-300 hover:bg-white/10 hover:text-white"
   }`;
 }
@@ -84,7 +93,7 @@ function AuthControl() {
       <button
         type="button"
         onClick={signInWithGoogle}
-        className="flex items-center gap-1.5 rounded-xl px-3 py-2 text-xs font-medium text-neutral-300 transition hover:bg-white/10 hover:text-white"
+        className="flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-xl px-2 py-2 text-xs font-medium text-neutral-300 transition hover:bg-white/10 hover:text-white md:px-3"
       >
         <GoogleIcon size={16} />
         <span>Sign in</span>
@@ -97,7 +106,7 @@ function AuthControl() {
   const avatarUrl = user.user_metadata?.avatar_url as string | undefined;
 
   return (
-    <div className="flex items-center gap-1.5 rounded-xl pl-1 pr-2 py-1">
+    <div className="flex shrink-0 items-center gap-1.5 rounded-xl pl-1 pr-2 py-1">
       {avatarUrl ? (
         // eslint-disable-next-line @next/next/no-img-element
         <img
@@ -109,7 +118,11 @@ function AuthControl() {
       ) : (
         <div className="h-6 w-6 shrink-0 rounded-full bg-accent/60" />
       )}
-      <span className="hidden max-w-[9rem] truncate text-xs font-medium text-neutral-300 sm:inline">
+      {/* No longer hidden below sm: — AuthControl now only ever renders in
+          roomy contexts (the desktop nav, or the full-width More sheet on
+          mobile), never in the cramped mobile bottom bar, so there's no
+          need to hide the name there anymore. */}
+      <span className="max-w-[9rem] truncate text-xs font-medium text-neutral-300">
         {label}
       </span>
       <button
@@ -233,6 +246,12 @@ function MoreSheet({ open, items, pathname, onClose, triggerRef }: MoreSheetProp
             );
           })}
         </div>
+
+        {/* Account state lives here on mobile instead of the bottom bar —
+            there's room to show the full name/email here, unlike the
+            cramped pill nav. */}
+        <div className="my-2 h-px w-full bg-white/10" />
+        <AuthControl />
       </div>
     </>
   );
@@ -261,7 +280,7 @@ export default function NavBar() {
         // stays crisp and clickable while the backdrop blurs everything
         // behind it, itself included — not below the sheet (z-1000003),
         // which they never overlap on screen anyway.
-        className="fixed inset-x-0 bottom-4 z-1000002 mx-auto flex w-fit items-center gap-2 rounded-2xl border border-white/10 bg-black/40 p-2.5 shadow-lg shadow-black/40 backdrop-blur-lg md:bottom-auto md:top-4"
+        className="fixed inset-x-0 bottom-4 z-1000002 mx-auto flex w-fit items-center gap-2 rounded-2xl border border-white/10 bg-black/40 p-2 shadow-lg shadow-black/40 backdrop-blur-lg md:gap-3 md:p-2.5 md:bottom-auto md:top-4"
       >
         {NAV_ITEMS.map(({ href, label, icon: Icon }) => {
           const active = isActive(pathname, href);
@@ -291,9 +310,14 @@ export default function NavBar() {
           <span>More</span>
         </button>
 
-        <div className="mx-0.5 h-5 w-px bg-white/10" />
-
-        <AuthControl />
+        {/* Account state moved into the More sheet on mobile — there's no
+            room for it in the bottom bar alongside Home/Insights/More, and
+            it's roomier there anyway (full name/email, not just an
+            avatar). Desktop keeps it inline; there's space and no sheet. */}
+        <div className="hidden items-center gap-2 md:flex">
+          <div className="mx-0.5 h-5 w-px shrink-0 bg-white/10" />
+          <AuthControl />
+        </div>
       </nav>
 
       <MoreSheet
