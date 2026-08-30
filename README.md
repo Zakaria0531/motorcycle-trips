@@ -2,7 +2,7 @@
 
 A Next.js app for turning a [Sensor Logger](https://www.tszheichoi.com/sensorlogger) (iOS) ZIP export from a motorcycle ride into cleaned ride stats, a real street map of the route, and an animated replay.
 
-Live at [https://motologger.vercel.app](https://motologger.vercel.app)
+Live at [https://ridereplay.vercel.app](https://ridereplay.vercel.app)
 
 ## Overview
 
@@ -35,7 +35,7 @@ Everything runs client-side — no backend, no accounts, nothing uploaded anywhe
 
 ## Getting started
 
-Or use the hosted version directly at [https://motologger.vercel.app](https://motologger.vercel.app), no setup required.
+Or use the hosted version directly at [https://ridereplay.vercel.app](https://ridereplay.vercel.app), no setup required.
 
 ```bash
 npm install
@@ -63,4 +63,4 @@ A `.zip` file exported from the Sensor Logger iOS app, containing at its root:
 
 ## Deployment
 
-Deployed on [Vercel](https://vercel.com) at [https://motologger.vercel.app](https://motologger.vercel.app). No environment variables or backend are required, so re-deploying your own copy (to Vercel or any other Next.js host) works out of the box — everything runs client-side.
+Deployed on [Vercel](https://vercel.com) at [https://ridereplay.vercel.app](https://ridereplay.vercel.app). No environment variables or backend are required, so re-deploying your own copy (to Vercel or any other Next.js host) works out of the box — everything runs client-side.
