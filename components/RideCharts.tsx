@@ -172,7 +172,7 @@ export default function RideCharts({ points, metadata }: RideChartsProps) {
       <div className="grid grid-cols-1 gap-3 lg:grid-cols-3">
         <ChartCard
           containerRef={speedRef}
-          title="Speed"
+          title="Speed (km/h)"
           unit="km/h"
           dataKey="speedKmh"
           data={chartData}
@@ -182,7 +182,7 @@ export default function RideCharts({ points, metadata }: RideChartsProps) {
         />
         <ChartCard
           containerRef={accelRef}
-          title="Acceleration"
+          title="Acceleration (m/s²)"
           unit="m/s²"
           dataKey="accelMag"
           data={chartData}
@@ -235,14 +235,14 @@ function ChartCard({
     <div className="rounded-xl border border-border-subtle bg-surface p-4">
       <div className="mb-2 flex items-center justify-between">
         <span className="text-xs uppercase tracking-wide text-neutral-500">{title}</span>
-        <button
+        {/* <button
           type="button"
           onClick={onDownload}
           disabled={disabled}
           className="rounded-md border border-border-subtle bg-surface-raised px-2 py-1 text-[11px] font-medium text-neutral-300 transition hover:text-neutral-100 disabled:cursor-default disabled:opacity-50"
         >
           {downloading ? "Exporting…" : "Download PNG"}
-        </button>
+        </button> */}
       </div>
 
       <div ref={containerRef} style={{ background: CHART_BG }} className="rounded-lg p-1">
