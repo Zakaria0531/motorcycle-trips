@@ -1,0 +1,146 @@
+import { assignSlug, type StoredRide } from "./storage";
+import { createClient } from "./supabase/client";
+import type { CleanedRide, RideEntry } from "./types";
+
+/** Every function below is only ever called once a Supabase user session
+ * exists, which itself requires a configured client — so a null client
+ * here means a caller bypassed that check. */
+function requireClient() {
+  const supabase = createClient();
+  if (!supabase) throw new Error("Supabase is not configured.");
+  return supabase;
+}
+
+interface RideRow {
+  id: string;
+  slug: string;
+  filename: string | null;
+  data: CleanedRide;
+  created_at: string;
+}
+
+const RIDE_ROW_COLUMNS = "id, slug, filename, data, created_at";
+
+function rowToEntry(row: RideRow): RideEntry {
+  return {
+    id: row.id,
+    slug: row.slug,
+    fileName: row.filename,
+    customName: null,
+    legacyName: null,
+    savedAt: new Date(row.created_at).getTime(),
+    ride: row.data,
+  };
+}
+
+function recordedAtOf(ride: CleanedRide): string | null {
+  return ride.metadata.recordingEpochMs
+    ? new Date(ride.metadata.recordingEpochMs).toISOString()
+    : null;
+}
+
+export async function loadCloudRides(): Promise<RideEntry[]> {
+  const supabase = requireClient();
+  const { data, error } = await supabase
+    .from("rides")
+    .select(RIDE_ROW_COLUMNS)
+    .order("created_at", { ascending: false });
+  if (error) throw error;
+  return (data ?? []).map(rowToEntry);
+}
+
+/** Looks up a saved ride by its /ride/[slug] URL slug. RLS already scopes
+ * this to the signed-in user's own rows. */
+export async function findCloudRideBySlug(slug: string): Promise<RideEntry | null> {
+  const supabase = requireClient();
+  const { data, error } = await supabase
+    .from("rides")
+    .select(RIDE_ROW_COLUMNS)
+    .eq("slug", slug)
+    .maybeSingle();
+  if (error) throw error;
+  return data ? rowToEntry(data) : null;
+}
+
+/** Saves a newly uploaded ride to the cloud. Re-uploading the same ZIP
+ * (same filename + same recording timestamp) overwrites the matching row
+ * in place, keeping its slug — mirrors the localStorage dedup logic.
+ * `existingRides` should be the caller's already-loaded ride list, used to
+ * detect that duplicate and to pick a slug that doesn't collide. */
+export async function saveCloudRide(
+  userId: string,
+  ride: CleanedRide,
+  fileName: string | null,
+  fallbackName: string,
+  existingRides: RideEntry[]
+): Promise<RideEntry> {
+  const duplicate = fileName
+    ? existingRides.find(
+        (r) =>
+          r.fileName === fileName &&
+          r.ride.metadata.recordingEpochMs === ride.metadata.recordingEpochMs
+      )
+    : undefined;
+
+  const takenSlugs = new Set(existingRides.map((r) => r.slug));
+  const slug = duplicate?.slug ?? assignSlug(fileName || fallbackName, takenSlugs).slug;
+
+  const supabase = requireClient();
+  const { data, error } = await supabase
+    .from("rides")
+    .upsert(
+      {
+        user_id: userId,
+        slug,
+        filename: fileName,
+        device_name: ride.metadata.deviceName,
+        recorded_at: recordedAtOf(ride),
+        data: ride,
+      },
+      { onConflict: "user_id,slug" }
+    )
+    .select(RIDE_ROW_COLUMNS)
+    .single();
+  if (error) throw error;
+  return rowToEntry(data);
+}
+
+export async function deleteCloudRide(id: string): Promise<void> {
+  const supabase = requireClient();
+  const { error } = await supabase.from("rides").delete().eq("id", id);
+  if (error) throw error;
+}
+
+/** Uploads a batch of guest (localStorage) rides to the cloud on first
+ * sign-in. Preserves each ride's existing slug when possible (so existing
+ * /ride/[slug] links keep working after migration), reassigning only on a
+ * collision with an already-cloud-saved ride or an earlier ride in this
+ * same batch. */
+export async function migrateGuestRidesToCloud(
+  userId: string,
+  guestRides: StoredRide[],
+  existingCloudRides: RideEntry[]
+): Promise<void> {
+  const supabase = requireClient();
+  const takenSlugs = new Set(existingCloudRides.map((r) => r.slug));
+
+  for (const guest of guestRides) {
+    const slug = takenSlugs.has(guest.slug)
+      ? assignSlug(guest.fileName || guest.name || "ride", takenSlugs).slug
+      : guest.slug;
+    takenSlugs.add(slug);
+
+    const { error } = await supabase.from("rides").upsert(
+      {
+        user_id: userId,
+        slug,
+        filename: guest.fileName,
+        device_name: guest.ride.metadata.deviceName,
+        recorded_at: recordedAtOf(guest.ride),
+        data: guest.ride,
+      },
+      { onConflict: "user_id,slug" }
+    );
+    if (error) throw error;
+  }
+}

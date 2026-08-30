@@ -4,27 +4,29 @@ import { useRouter } from "next/navigation";
 import { useCallback } from "react";
 import RidesLibrary from "@/components/RidesLibrary";
 import UploadZone from "@/components/UploadZone";
-import { saveStoredRide, stripZipExtension, type StoredRide } from "@/lib/storage";
+import { useRides } from "@/hooks/useRides";
+import { stripZipExtension } from "@/lib/storage";
 import { formatRideDate } from "@/lib/stats";
-import type { CleanedRide } from "@/lib/types";
+import type { CleanedRide, RideEntry } from "@/lib/types";
 
 export default function Home() {
   const router = useRouter();
+  const { saveRide } = useRides();
 
   const handleLoaded = useCallback(
-    (cleaned: CleanedRide, fileName: string) => {
+    async (cleaned: CleanedRide, fileName: string) => {
       const fallbackName = cleaned.metadata.deviceName
         ? `${formatRideDate(cleaned.metadata.recordingEpochMs, cleaned.metadata.recordingTimezone) ?? "Ride"} — ${cleaned.metadata.deviceName}`
         : (formatRideDate(cleaned.metadata.recordingEpochMs, cleaned.metadata.recordingTimezone) ?? "Ride");
-      const stored = saveStoredRide(cleaned, stripZipExtension(fileName), fallbackName);
-      router.push(`/ride/${stored.slug}`);
+      const entry = await saveRide(cleaned, stripZipExtension(fileName), fallbackName);
+      router.push(`/ride/${entry.slug}`);
     },
-    [router]
+    [router, saveRide]
   );
 
   const handleSelectSaved = useCallback(
-    (stored: StoredRide) => {
-      router.push(`/ride/${stored.slug}`);
+    (entry: RideEntry) => {
+      router.push(`/ride/${entry.slug}`);
     },
     [router]
   );

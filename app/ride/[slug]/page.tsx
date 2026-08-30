@@ -4,7 +4,9 @@ import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import { findStoredRideBySlug, getStoredRideLabel, type StoredRide } from "@/lib/storage";
+import { useRides } from "@/hooks/useRides";
+import { getRideEntryLabel } from "@/lib/rideEntry";
+import type { RideEntry } from "@/lib/types";
 
 const RideView = dynamic(() => import("@/components/RideView"), {
   ssr: false,
@@ -15,25 +17,37 @@ const RideView = dynamic(() => import("@/components/RideView"), {
   ),
 });
 
-// undefined = still checking localStorage, null = no match for this slug.
-type LookupState = StoredRide | null | undefined;
+// undefined = still checking (auth state or the lookup itself), null = no
+// match for this slug.
+type LookupState = RideEntry | null | undefined;
 
 export default function RidePage() {
   const params = useParams<{ slug: string }>();
   const router = useRouter();
-  const [stored, setStored] = useState<LookupState>(undefined);
+  const { authLoading, findRideBySlug } = useRides();
+  const [entry, setEntry] = useState<LookupState>(undefined);
 
-  // localStorage only exists client-side, so the lookup happens after mount
-  // — the same pattern used elsewhere in this app to avoid a server/client
-  // hydration mismatch (the server can't know what's in the visitor's
-  // localStorage, so both first paint the same "checking" state).
+  // Waits for auth state to resolve first — otherwise a signed-in user's
+  // ride would briefly (and incorrectly) look up against localStorage
+  // before their session loads.
   useEffect(() => {
+    if (authLoading) return;
     const slug = params?.slug;
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    setStored(typeof slug === "string" ? findStoredRideBySlug(slug) : null);
-  }, [params]);
+    if (typeof slug !== "string") {
+      // eslint-disable-next-line react-hooks/set-state-in-effect
+      setEntry(null);
+      return;
+    }
+    let active = true;
+    findRideBySlug(slug).then((found) => {
+      if (active) setEntry(found);
+    });
+    return () => {
+      active = false;
+    };
+  }, [authLoading, params, findRideBySlug]);
 
-  if (stored === undefined) {
+  if (entry === undefined) {
     return (
       <main className="flex-1 px-4 pb-10 sm:px-8">
         <div className="mx-auto max-w-5xl py-24 text-center text-sm text-neutral-500">
@@ -43,14 +57,14 @@ export default function RidePage() {
     );
   }
 
-  if (stored === null) {
+  if (entry === null) {
     return (
       <main className="flex-1 px-4 pb-10 sm:px-8">
         <div className="mx-auto max-w-md py-24 text-center">
           <h1 className="text-lg font-semibold text-neutral-100">Ride not found</h1>
           <p className="mt-2 text-sm text-neutral-500">
-            This ride isn&apos;t saved in this browser. Saved rides are stored in{" "}
-            <code>localStorage</code>, so they only exist in the browser that saved them.
+            This ride isn&apos;t saved in your account or in this browser&apos;s{" "}
+            <code>localStorage</code>.
           </p>
           <Link
             href="/"
@@ -66,8 +80,8 @@ export default function RidePage() {
   return (
     <main className="flex-1 px-4 py-10 sm:px-8">
       <RideView
-        ride={stored.ride}
-        rideLabel={getStoredRideLabel(stored)}
+        ride={entry.ride}
+        rideLabel={getRideEntryLabel(entry)}
         onReset={() => router.push("/")}
       />
     </main>

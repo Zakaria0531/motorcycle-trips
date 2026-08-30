@@ -1,5 +1,4 @@
-import { formatRideLabel } from "./stats";
-import type { CleanedRide } from "./types";
+import type { CleanedRide, RideEntry } from "./types";
 
 const STORAGE_KEY = "moto-ride-replay:rides:v1";
 const MAX_STORED_RIDES = 10;
@@ -37,7 +36,7 @@ function slugWithId(base: string, uniqueId: string): string {
  * every ride gets one, unconditionally. The while-loop below is just cheap
  * insurance against the near-impossible case of two random ids matching
  * within the same small list, not the actual disambiguation mechanism. */
-function assignSlug(base: string, takenSlugs: Set<string>): { uniqueId: string; slug: string } {
+export function assignSlug(base: string, takenSlugs: Set<string>): { uniqueId: string; slug: string } {
   let uniqueId = randomId();
   let slug = slugWithId(base, uniqueId);
   while (takenSlugs.has(slug)) {
@@ -72,21 +71,18 @@ export interface StoredRide {
   ride: CleanedRide;
 }
 
-/** The label to show for a saved ride: the user's custom name if they've
- * renamed it, else "<date>, <time> — <filename>" when a filename was
- * captured, falling back to the legacy pre-formatted date+device label for
- * rides saved before that field existed, falling back to a generic
- * placeholder if even that's missing. */
-export function getStoredRideLabel(stored: StoredRide): string {
-  if (stored.customName) return stored.customName;
-  if (stored.fileName) {
-    return formatRideLabel(
-      stored.ride.metadata.recordingEpochMs,
-      stored.ride.metadata.recordingTimezone,
-      stored.fileName
-    );
-  }
-  return stored.name || "Untitled ride";
+/** Converts a guest-mode localStorage record into the UI-facing RideEntry
+ * shape shared with cloud-backed rides. */
+export function toRideEntry(stored: StoredRide): RideEntry {
+  return {
+    id: stored.id,
+    slug: stored.slug,
+    fileName: stored.fileName,
+    customName: stored.customName,
+    legacyName: stored.name || null,
+    savedAt: stored.savedAt,
+    ride: stored.ride,
+  };
 }
 
 function isBrowser(): boolean {

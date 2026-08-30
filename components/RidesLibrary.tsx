@@ -1,62 +1,44 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import {
-  deleteStoredRide,
-  getStoredRideLabel,
-  loadStoredRides,
-  renameStoredRide,
-  type StoredRide,
-} from "@/lib/storage";
+import { useRides } from "@/hooks/useRides";
+import { getRideEntryLabel } from "@/lib/rideEntry";
+import type { RideEntry } from "@/lib/types";
 
 interface RidesLibraryProps {
-  onSelect: (stored: StoredRide) => void;
+  onSelect: (entry: RideEntry) => void;
 }
 
-// Note: parent should remount this component (e.g. via a `key` prop bump)
-// after saving a new ride, so the initial load below picks it up.
 export default function RidesLibrary({ onSelect }: RidesLibraryProps) {
-  const [rides, setRides] = useState<StoredRide[]>([]);
-  const [mounted, setMounted] = useState(false);
+  const { user, rides, ridesLoading, deleteRide, renameRide } = useRides();
   const [editingId, setEditingId] = useState<string | null>(null);
   const [draftName, setDraftName] = useState("");
   const inputRef = useRef<HTMLInputElement>(null);
-
-  // localStorage doesn't exist during SSR, so the list is only read after
-  // mount (client-only) — otherwise the server's empty render and the
-  // client's first render would produce different HTML and React would
-  // throw a hydration mismatch. There's no render-time alternative here:
-  // an effect is the only way to detect "we're on the client now".
-  useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    setRides(loadStoredRides());
-    setMounted(true);
-  }, []);
 
   useEffect(() => {
     if (editingId) inputRef.current?.select();
   }, [editingId]);
 
-  const startEditing = (r: StoredRide) => {
+  const startEditing = (r: RideEntry) => {
     setEditingId(r.id);
-    setDraftName(getStoredRideLabel(r));
+    setDraftName(getRideEntryLabel(r));
   };
 
   const commitRename = () => {
-    if (editingId) setRides(renameStoredRide(editingId, draftName));
+    if (editingId) renameRide(editingId, draftName);
     setEditingId(null);
   };
 
   const cancelEditing = () => setEditingId(null);
 
-  if (!mounted || rides.length === 0) return null;
+  if (ridesLoading || rides.length === 0) return null;
 
   return (
     <div className="mx-auto mt-6 max-w-xl">
       <div className="mb-2 text-xs uppercase tracking-wide text-neutral-500">Saved rides</div>
       <ul className="space-y-2">
         {rides.map((r) => {
-          const label = getStoredRideLabel(r);
+          const label = getRideEntryLabel(r);
           const isEditing = editingId === r.id;
           return (
             <li
@@ -85,17 +67,19 @@ export default function RidesLibrary({ onSelect }: RidesLibraryProps) {
                   {label}
                 </button>
               )}
+              {!user && (
+                <button
+                  type="button"
+                  onClick={() => startEditing(r)}
+                  className="ml-3 shrink-0 text-xs text-neutral-500 transition hover:text-accent"
+                  aria-label={`Rename ${label}`}
+                >
+                  Rename
+                </button>
+              )}
               <button
                 type="button"
-                onClick={() => startEditing(r)}
-                className="ml-3 shrink-0 text-xs text-neutral-500 transition hover:text-accent"
-                aria-label={`Rename ${label}`}
-              >
-                Rename
-              </button>
-              <button
-                type="button"
-                onClick={() => setRides(deleteStoredRide(r.id))}
+                onClick={() => deleteRide(r.id)}
                 className="ml-3 shrink-0 text-xs text-neutral-500 transition hover:text-red-400"
                 aria-label={`Delete ${label}`}
               >

@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
+import MigratePrompt from "@/components/MigratePrompt";
 import NavBar from "@/components/NavBar";
+import { RidesProvider } from "@/hooks/useRides";
 import "leaflet/dist/leaflet.css";
 import "./globals.css";
 
@@ -26,8 +28,11 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       className={`${geistSans.variable} ${geistMono.variable} h-full dark`}
     >
       <body className="min-h-full flex flex-col bg-neutral-950 text-neutral-100 antialiased pb-24 md:pb-0 md:pt-20">
-        <NavBar />
-        {children}
+        <RidesProvider>
+          <NavBar />
+          <MigratePrompt />
+          {children}
+        </RidesProvider>
       </body>
     </html>
   );

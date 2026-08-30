@@ -69,6 +69,20 @@ export interface CleanedRide {
   metadata: RideMetadata;
 }
 
+// A saved ride as shown in the UI, regardless of whether it's backed by
+// localStorage (guest mode) or the Supabase `rides` table (signed in).
+export interface RideEntry {
+  id: string;
+  slug: string;
+  fileName: string | null;
+  customName: string | null;
+  /** Legacy pre-fileName label, only ever set for guest-mode entries saved
+   * before fileName tracking existed. Null for every cloud entry. */
+  legacyName: string | null;
+  savedAt: number;
+  ride: CleanedRide;
+}
+
 export interface RideStats {
   durationSec: number;
   distanceKm: number;
