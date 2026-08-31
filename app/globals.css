@@ -153,6 +153,60 @@ body {
   background: var(--surface) !important;
 }
 
+/* leaflet-gesture-handling's hint overlay, restyled to match the app's
+   card language (same tokens as .leaflet-popup-content-wrapper) instead
+   of the plugin's default full-container black shroud. The plugin toggles
+   these two classes on .leaflet-container and reads the message text
+   from data-gesture-handling-*-content attributes it sets itself (see
+   GESTURE_HANDLING_OPTIONS in RideMapTileLayer.tsx); nothing renders
+   unless one of the classes is present, and the plugin removes it again
+   on its own (touch: next non-single-finger touch event; scroll: a
+   `duration`-ms timeout) — so this never gets stuck visible. */
+.leaflet-gesture-handling-touch-warning::after,
+.leaflet-gesture-handling-scroll-warning::after {
+  content: attr(data-gesture-handling-touch-content);
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  z-index: 500;
+  max-width: 80%;
+  padding: 10px 16px;
+  border-radius: 8px;
+  border: 1px solid var(--border-subtle);
+  background: var(--surface-raised);
+  color: var(--foreground);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.4);
+  font-family: var(--font-sans);
+  font-size: 13px;
+  line-height: 1.4;
+  text-align: center;
+  pointer-events: none;
+  transform: translate(-50%, -50%);
+  animation: leaflet-gesture-hint-fade-in 0.2s ease-out both;
+}
+
+.leaflet-gesture-handling-scroll-warning::after {
+  content: attr(data-gesture-handling-scroll-content);
+}
+
+@keyframes leaflet-gesture-hint-fade-in {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .leaflet-gesture-handling-touch-warning::after,
+  .leaflet-gesture-handling-scroll-warning::after {
+    animation: none;
+  }
+}
+
 /* Replay marker */
 .ride-replay-marker {
   will-change: transform;

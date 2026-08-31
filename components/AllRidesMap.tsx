@@ -7,7 +7,7 @@ import { MapContainer, Polyline, Tooltip } from "react-leaflet";
 import { routeColorForId } from "@/lib/colorScale";
 import { getRideEntryLabel } from "@/lib/rideEntry";
 import type { RideEntry } from "@/lib/types";
-import RideMapTileLayer from "./RideMapTileLayer";
+import RideMapTileLayer, { GESTURE_HANDLING_OPTIONS } from "./RideMapTileLayer";
 
 interface AllRidesMapProps {
   rides: RideEntry[];
@@ -73,6 +73,8 @@ export default function AllRidesMap({ rides, hiddenIds }: AllRidesMapProps) {
       zoom={11}
       className="h-full w-full"
       preferCanvas
+      gestureHandling
+      gestureHandlingOptions={GESTURE_HANDLING_OPTIONS}
     >
       <RideMapTileLayer />
 

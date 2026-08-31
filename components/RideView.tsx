@@ -101,10 +101,6 @@ export default function RideView({ rideId, ride, rideLabel, weather, onReset }: 
         </div>
       </div>
 
-      <StatsDashboard stats={stats} sourceLabel={rideLabel} deviceName={ride.metadata.deviceName} />
-
-      <WeatherCard state={weatherState} />
-
       <div className="h-[420px] overflow-hidden rounded-lg border border-border-subtle sm:h-[480px]">
         <RideMap ref={mapRef} points={ride.points} colorMode={colorMode} onReady={placeMarkerAtStart} />
       </div>
@@ -124,6 +120,11 @@ export default function RideView({ rideId, ride, rideLabel, weather, onReset }: 
         follow={follow}
         onToggleFollow={() => setFollow((f) => !f)}
       />
+      
+      <StatsDashboard stats={stats} sourceLabel={rideLabel} deviceName={ride.metadata.deviceName} />
+
+      <WeatherCard state={weatherState} />
+
 
       <RideCharts points={ride.points} metadata={ride.metadata} />
     </div>

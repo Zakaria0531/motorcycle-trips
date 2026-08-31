@@ -12,7 +12,7 @@ import {
 import { CircleMarker, MapContainer, Polyline, Popup } from "react-leaflet";
 import { colorForFraction } from "@/lib/colorScale";
 import type { RidePoint } from "@/lib/types";
-import RideMapTileLayer from "./RideMapTileLayer";
+import RideMapTileLayer, { GESTURE_HANDLING_OPTIONS } from "./RideMapTileLayer";
 
 export type ColorMode = "speed" | "lean";
 
@@ -158,6 +158,8 @@ function RideMapImpl(
       zoom={13}
       className="h-full w-full"
       preferCanvas
+      gestureHandling
+      gestureHandlingOptions={GESTURE_HANDLING_OPTIONS}
     >
       <RideMapTileLayer />
 

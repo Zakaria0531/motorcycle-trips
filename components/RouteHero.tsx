@@ -4,7 +4,9 @@ import { useEffect, useRef } from "react";
 
 // A hand-drawn stand-in for a canyon road, not a real ride — this is the
 // hero's demo of what an uploaded ride becomes, not a data visualization.
-const ROAD_PATH =
+// Exported so HeroRouteBackground (the mobile faded backdrop) can reuse
+// the identical line without duplicating the path data.
+export const ROAD_PATH =
   "M20,232 C68,196 46,124 108,112 C170,100 150,172 98,192 C46,212 88,250 150,230 C212,210 188,138 252,118 C316,98 302,48 372,36";
 
 const DRAW_IN_MS = 1600;
