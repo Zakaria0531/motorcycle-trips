@@ -71,6 +71,15 @@ export default function AllRidesMap({ rides, hiddenIds }: AllRidesMapProps) {
     return keepMouseDragAlwaysEnabled(map);
   }, [map]);
 
+  // Drop just the "Leaflet" link from the attribution control — the tile
+  // layer's own "OpenStreetMap contributors" attribution is required by
+  // OSM's data license (ODbL) and stays untouched, this only removes
+  // extra branding on top of it.
+  useEffect(() => {
+    if (!map) return;
+    map.attributionControl.setPrefix(false);
+  }, [map]);
+
   return (
     <MapContainer
       ref={setMap}
