@@ -1,46 +1,5 @@
-import {
-  Cloud,
-  CloudDrizzle,
-  CloudFog,
-  CloudLightning,
-  CloudRain,
-  CloudSnow,
-  CloudSun,
-  Sun,
-  type LucideIcon,
-} from "lucide-react";
 import type { WeatherState } from "@/hooks/useRideWeather";
-
-const WEATHER_ICONS: Record<number, LucideIcon> = {
-  0: Sun,
-  1: Sun,
-  2: CloudSun,
-  3: Cloud,
-  45: CloudFog,
-  48: CloudFog,
-  51: CloudDrizzle,
-  53: CloudDrizzle,
-  55: CloudDrizzle,
-  56: CloudDrizzle,
-  57: CloudDrizzle,
-  61: CloudRain,
-  63: CloudRain,
-  65: CloudRain,
-  66: CloudRain,
-  67: CloudRain,
-  71: CloudSnow,
-  73: CloudSnow,
-  75: CloudSnow,
-  77: CloudSnow,
-  80: CloudRain,
-  81: CloudRain,
-  82: CloudRain,
-  85: CloudSnow,
-  86: CloudSnow,
-  95: CloudLightning,
-  96: CloudLightning,
-  99: CloudLightning,
-};
+import { DEFAULT_WEATHER_ICON, WEATHER_ICONS } from "@/lib/weatherIcons";
 
 interface WeatherCardProps {
   state: WeatherState;
@@ -75,7 +34,8 @@ export default function WeatherCard({ state }: WeatherCardProps) {
     );
   }
 
-  const Icon = (weather.weatherCode != null && WEATHER_ICONS[weather.weatherCode]) || Cloud;
+  const Icon =
+    (weather.weatherCode != null && WEATHER_ICONS[weather.weatherCode]) || DEFAULT_WEATHER_ICON;
 
   return (
     <div className="w-full rounded-lg border border-border-subtle bg-surface p-4 sm:max-w-xs">

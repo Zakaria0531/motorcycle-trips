@@ -8,7 +8,7 @@ import UploadZone from "@/components/UploadZone";
 import { useRides } from "@/hooks/useRides";
 import { stripZipExtension } from "@/lib/storage";
 import { formatRideDate } from "@/lib/stats";
-import type { CleanedRide, RideEntry } from "@/lib/types";
+import type { CleanedRide } from "@/lib/types";
 
 export default function Home() {
   const router = useRouter();
@@ -23,13 +23,6 @@ export default function Home() {
       router.push(`/ride/${entry.slug}`);
     },
     [router, saveRide]
-  );
-
-  const handleSelectSaved = useCallback(
-    (entry: RideEntry) => {
-      router.push(`/ride/${entry.slug}`);
-    },
-    [router]
   );
 
   return (
@@ -68,7 +61,7 @@ export default function Home() {
         </div>
 
         <div className="mt-16">
-          <RidesLibrary onSelect={handleSelectSaved} />
+          <RidesLibrary />
         </div>
       </div>
     </main>

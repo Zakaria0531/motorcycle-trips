@@ -8,6 +8,7 @@ import {
   Map as MapIcon,
   MoreHorizontal,
   X,
+  type LucideIcon,
 } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -48,11 +49,28 @@ function isActive(pathname: string, href: string): boolean {
  * "Sign in" onto two lines. shrink-0 + whitespace-nowrap turn that
  * silent wrap into a hard requirement that the content actually fits,
  * which the tighter mobile sizing now guarantees instead of merely
- * hoping for. */
+ * hoping for.
+ *
+ * Active state is a soft accent tint + accent text — not a solid fill
+ * or a bright underline, either of which read as more emphasis than
+ * "you are here" needs against this nav's restrained frosted-glass
+ * treatment. */
 function navLinkClassName(active: boolean, display = "flex"): string {
   return `${display} shrink-0 items-center gap-1.5 whitespace-nowrap rounded-xl px-2 py-2 text-xs font-medium transition md:gap-2.5 md:px-3 ${
-    active ? "bg-accent text-white" : "text-neutral-300 hover:bg-white/10 hover:text-white"
+    active ? "bg-accent/15 text-accent" : "text-neutral-300 hover:bg-white/10 hover:text-white"
   }`;
+}
+
+/** Icon + label for a nav item. Shared across all three nav surfaces
+ * (top/bottom bar, "More" sheet) so the treatment can't drift between
+ * them. */
+function NavItemContent({ icon: Icon, label }: { icon: LucideIcon; label: string }) {
+  return (
+    <>
+      <Icon size={16} strokeWidth={2} />
+      <span>{label}</span>
+    </>
+  );
 }
 
 // lucide-react dropped brand/logo icons (no `Google` export in the
@@ -240,8 +258,7 @@ function MoreSheet({ open, items, pathname, onClose, triggerRef }: MoreSheetProp
                 aria-current={active ? "page" : undefined}
                 className={navLinkClassName(active)}
               >
-                <Icon size={16} strokeWidth={2} />
-                <span>{label}</span>
+                <NavItemContent icon={Icon} label={label} />
               </Link>
             );
           })}
@@ -294,8 +311,7 @@ export default function NavBar() {
               aria-current={active ? "page" : undefined}
               className={navLinkClassName(active, isPrimary ? "flex" : "hidden md:flex")}
             >
-              <Icon size={16} strokeWidth={2} />
-              <span>{label}</span>
+              <NavItemContent icon={Icon} label={label} />
             </Link>
           );
         })}
@@ -308,8 +324,7 @@ export default function NavBar() {
           aria-expanded={moreOpen}
           className={navLinkClassName(isMoreActive, "flex md:hidden")}
         >
-          <MoreHorizontal size={16} strokeWidth={2} />
-          <span>More</span>
+          <NavItemContent icon={MoreHorizontal} label="More" />
         </button>
 
         {/* Account state moved into the More sheet on mobile — there's no
