@@ -6,6 +6,7 @@ import {
   Info,
   Map as MapIcon,
   MoreHorizontal,
+  Motorbike,
   X,
   type LucideIcon,
 } from "lucide-react";
@@ -19,6 +20,7 @@ const NAV_ITEMS = [
   { href: "/", label: "Home", icon: Home },
   { href: "/map", label: "Map", icon: MapIcon },
   { href: "/insights", label: "Insights", icon: BarChart3 },
+  { href: "/my-bike", label: "My Bike", icon: Motorbike },
   { href: "/about", label: "About", icon: Info },
 ] as const;
 

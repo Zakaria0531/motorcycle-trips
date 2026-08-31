@@ -1,4 +1,8 @@
 @import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+
+@custom-variant dark (&:is(.dark *));
 
 /* Cool blue-charcoal body with one warm accent — the color contrast of a
    bike dash at night: dark plastic/metal bezels, amber backlighting. The
@@ -27,6 +31,32 @@
   --color-neutral-300: #cacdd4;
   --color-neutral-200: #dfe1e6;
   --color-neutral-100: #f0f1f3;
+
+  /* shadcn/ui component tokens (Calendar, Popover, Button) — mapped onto
+     the app's own existing surface/border/accent tokens above instead of
+     shadcn's default light-mode palette, so generated components inherit
+     this theme automatically rather than carrying their own competing
+     colors. --primary is the orange accent (selected day, primary button);
+     --ring reuses it too, matching the existing :focus-visible treatment
+     below. No --radius override here — the app uses Tailwind's own
+     rounded-* scale directly everywhere else, so shadcn components fall
+     back to those same built-in values rather than a separate scale. */
+  --card: var(--surface);
+  --card-foreground: var(--foreground);
+  --popover: var(--surface-raised);
+  --popover-foreground: var(--foreground);
+  --primary: var(--accent);
+  --primary-foreground: #fff7ed;
+  --secondary: var(--surface-raised);
+  --secondary-foreground: var(--foreground);
+  --muted: var(--surface-raised);
+  --muted-foreground: var(--color-neutral-400);
+  --accent-foreground: #fff7ed;
+  --destructive: var(--redline);
+  --destructive-foreground: #fff5f5;
+  --border: var(--border-subtle);
+  --input: var(--border-subtle);
+  --ring: var(--accent);
 }
 
 @theme inline {
@@ -41,6 +71,22 @@
   --font-sans: var(--font-body);
   --font-mono: var(--font-data);
   --font-display: var(--font-display-face);
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-destructive: var(--destructive);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
 }
 
 body {
@@ -368,4 +414,22 @@ input[type="range"].scrub-bar::-moz-range-thumb {
   background: var(--accent);
   cursor: pointer;
   border: 2px solid var(--background);
+}
+
+/* Native date input calendar icon (WebKit/Blink only — Chrome, Edge,
+   Safari). Browsers render this dark by default regardless of page
+   theme, making it nearly invisible against the app's dark background.
+   Inverted and dimmed to roughly match the muted secondary text used
+   for field labels/placeholders elsewhere, brightening on hover for the
+   same subtle interactive feedback other controls in the app give.
+   Firefox styles native date inputs differently and mostly ignores
+   this rule — known gap, not worth hacking around for one icon. */
+input[type="date"]::-webkit-calendar-picker-indicator {
+  filter: invert(1);
+  opacity: 0.7;
+  transition: opacity 0.15s ease-out;
+}
+
+input[type="date"]::-webkit-calendar-picker-indicator:hover {
+  opacity: 1;
 }
