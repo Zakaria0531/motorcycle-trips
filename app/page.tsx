@@ -1,15 +1,24 @@
 "use client";
 
+import dynamic from "next/dynamic";
 import { useRouter } from "next/navigation";
 import { useCallback } from "react";
 import HeroRouteBackground from "@/components/HeroRouteBackground";
 import RidesLibrary from "@/components/RidesLibrary";
-import RouteHero from "@/components/RouteHero";
 import UploadZone from "@/components/UploadZone";
 import { useRides } from "@/hooks/useRides";
 import { stripZipExtension } from "@/lib/storage";
 import { formatRideDate } from "@/lib/stats";
 import type { CleanedRide } from "@/lib/types";
+
+// RouteHero renders the real RideMap component (react-leaflet), which
+// calls into Leaflet at module scope (L.divIcon(...) for the replay
+// marker) — that breaks under SSR the same way it would for RideView on
+// /ride/[slug], which loads it the same ssr:false way.
+const RouteHero = dynamic(() => import("@/components/RouteHero"), {
+  ssr: false,
+  loading: () => <div className="h-full w-full motion-safe:animate-pulse bg-surface-raised" />,
+});
 
 export default function Home() {
   const router = useRouter();
@@ -32,12 +41,14 @@ export default function Home() {
         {/* grid-cols-1 is explicit on purpose — Tailwind's grid-cols-N
             utilities set `minmax(0, 1fr)`, capping each column's minimum
             size at 0. Without it (relying on the browser's implicit
-            single-column default) WebKit lets the RouteHero SVG's
-            intrinsic min-content width force the whole column — and
-            everything stacked in it, headline included — wider than the
-            viewport, overflowing the page on mobile Safari specifically
-            (not reproducible in Chromium, which is why this slipped
-            through untested until a real iPhone caught it). */}
+            single-column default) WebKit lets a column's content force
+            the whole column — and everything stacked in it, headline
+            included — wider than the viewport, overflowing the page on
+            mobile Safari specifically (not reproducible in Chromium,
+            which is why this slipped through untested until a real
+            iPhone caught it; originally found via the RouteHero SVG
+            illustration this column used to hold, before it became a
+            real Leaflet map — kept as a standing defensive fix). */}
         <div className="grid grid-cols-1 gap-10 md:grid-cols-[1.05fr_0.95fr] md:items-center md:gap-12">
           <div className="hero-fade-in relative order-2 min-w-0 md:order-1">
             {/* Mobile-only: faded route line as atmospheric texture behind
@@ -64,8 +75,16 @@ export default function Home() {
             </div>
           </div>
 
+          {/* No padding here (unlike the illustration this box used to
+              hold) — this is now a real map, and real maps go edge to
+              edge inside their card the same way the one on
+              /ride/[slug] does. pointer-events-none is the belt half of
+              "non-interactive": RideMap's own interactive={false} (set
+              inside RouteHero) already disables drag/scroll/zoom/click
+              at the Leaflet level, this additionally blocks the
+              attribution link, the one remaining real click target. */}
           <div
-            className="hero-fade-in order-1 hidden aspect-[4/3] w-full min-w-0 max-w-full overflow-hidden rounded-lg border border-border-subtle bg-surface p-4 sm:p-6 md:order-2 md:block md:aspect-square"
+            className="hero-fade-in pointer-events-none order-1 hidden aspect-[4/3] w-full min-w-0 max-w-full overflow-hidden rounded-lg border border-border-subtle bg-surface md:order-2 md:block md:aspect-square"
             style={{ animationDelay: "0.1s" }}
           >
             <RouteHero />

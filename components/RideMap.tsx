@@ -27,6 +27,11 @@ interface RideMapProps {
   points: RidePoint[];
   colorMode: ColorMode;
   onReady?: () => void;
+  /** Disables all user interaction (drag/scroll/zoom/click-to-popup) and
+   * hides the zoom control — used only by the homepage hero's decorative,
+   * always-fitted preview. Defaults to true, the ride-detail page's
+   * normal interactive behavior, which this prop leaves untouched. */
+  interactive?: boolean;
 }
 
 const REPLAY_ICON = L.divIcon({
@@ -46,7 +51,7 @@ const REPLAY_ICON = L.divIcon({
 });
 
 function RideMapImpl(
-  { points, colorMode, onReady }: RideMapProps,
+  { points, colorMode, onReady, interactive = true }: RideMapProps,
   ref: React.ForwardedRef<RideMapHandle>
 ) {
   const [map, setMap] = useState<L.Map | null>(null);
@@ -87,9 +92,9 @@ function RideMapImpl(
   }, [map, points]);
 
   useEffect(() => {
-    if (!map) return;
+    if (!map || !interactive) return;
     return keepMouseDragAlwaysEnabled(map);
-  }, [map]);
+  }, [map, interactive]);
 
   useImperativeHandle(
     ref,
@@ -163,8 +168,14 @@ function RideMapImpl(
       zoom={13}
       className="h-full w-full"
       preferCanvas
-      gestureHandling
-      gestureHandlingOptions={GESTURE_HANDLING_OPTIONS}
+      dragging={interactive}
+      scrollWheelZoom={interactive}
+      touchZoom={interactive}
+      doubleClickZoom={interactive}
+      boxZoom={interactive}
+      keyboard={interactive}
+      zoomControl={interactive}
+      {...(interactive ? { gestureHandling: true, gestureHandlingOptions: GESTURE_HANDLING_OPTIONS } : {})}
     >
       <RideMapTileLayer />
 
@@ -173,18 +184,22 @@ function RideMapImpl(
           key={seg.key}
           positions={seg.positions}
           pathOptions={{ color: seg.color, weight: 4, opacity: 0.9 }}
-          eventHandlers={{
-            click: () =>
-              setPopupInfo({
-                lat: seg.point.lat,
-                lon: seg.point.lon,
-                speedKmh: seg.point.speedKmh,
-                lean: seg.point.rollSmooth,
-                t: seg.point.t,
-              }),
-            mouseover: (e) => e.target.setStyle({ weight: 7 }),
-            mouseout: (e) => e.target.setStyle({ weight: 4 }),
-          }}
+          eventHandlers={
+            interactive
+              ? {
+                  click: () =>
+                    setPopupInfo({
+                      lat: seg.point.lat,
+                      lon: seg.point.lon,
+                      speedKmh: seg.point.speedKmh,
+                      lean: seg.point.rollSmooth,
+                      t: seg.point.t,
+                    }),
+                  mouseover: (e) => e.target.setStyle({ weight: 7 }),
+                  mouseout: (e) => e.target.setStyle({ weight: 4 }),
+                }
+              : undefined
+          }
         />
       ))}
 

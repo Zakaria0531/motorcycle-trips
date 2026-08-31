@@ -1,7 +1,7 @@
 "use client";
 
 import { motion, useReducedMotion, useScroll, useTransform } from "framer-motion";
-import { ROAD_PATH } from "@/components/RouteHero";
+import { DEMO_ROUTE_PATH } from "@/lib/demoRoute";
 
 // Mobile-only atmospheric backdrop: the same route line as the desktop
 // illustration, rendered full-bleed and faded behind the headline instead
@@ -33,7 +33,7 @@ export default function HeroRouteBackground() {
           preserveAspectRatio="xMidYMid meet"
           className="block h-full w-full opacity-[0.12]"
         >
-          <path d={ROAD_PATH} fill="none" stroke="var(--foreground)" strokeWidth={13} strokeLinecap="round" />
+          <path d={DEMO_ROUTE_PATH} fill="none" stroke="var(--foreground)" strokeWidth={13} strokeLinecap="round" />
         </svg>
       </motion.div>
     </div>
