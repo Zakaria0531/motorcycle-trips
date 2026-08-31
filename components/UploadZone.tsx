@@ -1,12 +1,16 @@
 "use client";
 
 import { useCallback, useRef, useState } from "react";
+import { toast } from "sonner";
 import { cleanAndMergeRide } from "@/lib/clean";
 import { parseRideZip } from "@/lib/parseZip";
 import type { CleanedRide } from "@/lib/types";
 
 interface UploadZoneProps {
-  onLoaded: (ride: CleanedRide, fileName: string) => void;
+  /** Awaited as part of the parse+save toast below — return its save
+   * promise (don't fire-and-forget it) so a save failure surfaces as an
+   * error toast, not a silent one. */
+  onLoaded: (ride: CleanedRide, fileName: string) => void | Promise<void>;
 }
 
 export default function UploadZone({ onLoaded }: UploadZoneProps) {
@@ -23,16 +27,31 @@ export default function UploadZone({ onLoaded }: UploadZoneProps) {
       }
       setLoading(true);
       setError(null);
-      try {
+
+      // One promise for the whole parse -> clean -> save flow, handed to
+      // both toast.promise (for the loading/success/error toast) and our
+      // own try/catch (for the existing inline dropzone error message) —
+      // same promise, two independent .then/.catch consumers, so the work
+      // itself only runs once.
+      const flow = (async () => {
         const raw = await parseRideZip(file);
         const cleaned = cleanAndMergeRide(raw);
         if (cleaned.points.length === 0) {
-          setError(
+          throw new Error(
             "No usable GPS fixes remained after cleaning (all fixes were low-accuracy or invalid). Check the export."
           );
-          return;
         }
-        onLoaded(cleaned, file.name);
+        await onLoaded(cleaned, file.name);
+      })();
+
+      toast.promise(flow, {
+        loading: "Parsing and saving ride…",
+        success: "Ride saved",
+        error: (err) => (err instanceof Error ? err.message : "Failed to parse the ride export."),
+      });
+
+      try {
+        await flow;
       } catch (err) {
         setError(err instanceof Error ? err.message : "Failed to parse the ride export.");
       } finally {

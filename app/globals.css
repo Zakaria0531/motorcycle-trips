@@ -204,6 +204,34 @@ body {
   outline-offset: 2px;
 }
 
+/* sonner toast theming — done entirely through the CSS custom
+   properties sonner itself reads (--normal-bg etc.), not by overriding
+   its rendered styles. Background/border match MigratePrompt's own
+   floating-card treatment (surface-raised + border-subtle); success and
+   error borders reuse the same green/red the route markers already use
+   for start/end points, so toasts read as part of the same system
+   rather than a bolted-on library default. --gray11 is sonner's own
+   loading-spinner color variable — repointing it at the accent orange
+   is what makes the loading state read as "in progress" the same way
+   the rest of the app uses orange for active/current state.
+   `body` in the selector isn't scoping, it's a specificity bump: sonner
+   ships its own `[data-sonner-toaster][data-sonner-theme='dark']` rule
+   (two attribute selectors) setting these same variables, which beats a
+   bare `[data-sonner-toaster]` regardless of stylesheet order. */
+body [data-sonner-toaster][data-sonner-theme="dark"] {
+  --normal-bg: var(--surface-raised);
+  --normal-border: var(--border-subtle);
+  --normal-text: var(--foreground);
+  --success-bg: var(--surface-raised);
+  --success-border: var(--signal);
+  --success-text: var(--foreground);
+  --error-bg: var(--surface-raised);
+  --error-border: var(--redline);
+  --error-text: var(--foreground);
+  --gray11: var(--accent);
+  font-family: var(--font-body);
+}
+
 /* Leaflet dark-theme adjustments */
 .leaflet-container {
   background: var(--background);

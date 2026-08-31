@@ -7,9 +7,11 @@ import {
   useContext,
   useEffect,
   useMemo,
+  useRef,
   useState,
   type ReactNode,
 } from "react";
+import { toast } from "sonner";
 import {
   deleteCloudRide,
   findCloudRideBySlug,
@@ -33,6 +35,13 @@ import { createClient } from "@/lib/supabase/client";
 import type { CleanedRide, RideEntry, RideWeather } from "@/lib/types";
 
 const MIGRATION_PROMPTED_KEY = "moto-ride-replay:migration-prompted:v1";
+
+/** Best available human-readable name from a Google OAuth session — Google
+ * populates full_name/name in user_metadata; email is the fallback for any
+ * provider that doesn't. */
+function displayNameForUser(user: User): string {
+  return user.user_metadata.full_name ?? user.user_metadata.name ?? user.email ?? "your account";
+}
 
 function readPromptedIds(): string[] {
   if (typeof window === "undefined") return [];
@@ -71,8 +80,12 @@ interface RidesContextValue {
     fileName: string | null,
     fallbackName: string
   ) => Promise<RideEntry>;
-  deleteRide: (id: string) => Promise<void>;
-  renameRide: (id: string, name: string) => Promise<void>;
+  /** Resolves to whether the delete succeeded — RidesLibrary uses this to
+   * revert a row's pending "Deleting…" state on failure (the error toast
+   * itself is already fired in here, this is just the outcome signal). */
+  deleteRide: (id: string) => Promise<boolean>;
+  /** Same success/failure signal as deleteRide, for the same reason. */
+  renameRide: (id: string, name: string) => Promise<boolean>;
   /** Caches a fetched ride-weather result — see hooks/useRideWeather.ts,
    * the only caller. Not awaited there (a failed cache write just means
    * the next visit re-fetches; it never blocks showing the weather that
@@ -89,6 +102,12 @@ const RidesContext = createContext<RidesContextValue | null>(null);
 export function RidesProvider({ children }: { children: ReactNode }) {
   const supabase = useMemo(() => createClient(), []);
   const [user, setUser] = useState<User | null>(null);
+  // Mirrors `user`'s id outside React state so the auth listener can tell
+  // whether an event actually changed who's signed in — see the comment
+  // above the listener for why this can't just read `user` from the
+  // effect's closure (stale) or compare inside setUser's updater (side
+  // effects there can double-fire under StrictMode's updater re-invoke).
+  const lastKnownUserIdRef = useRef<string | null>(null);
   const [authLoading, setAuthLoading] = useState(true);
   const [rides, setRides] = useState<RideEntry[]>([]);
   const [ridesLoading, setRidesLoading] = useState(true);
@@ -108,9 +127,45 @@ export function RidesProvider({ children }: { children: ReactNode }) {
       setUser(session?.user ?? null);
       setAuthLoading(false);
     });
-    const { data: sub } = supabase.auth.onAuthStateChange((_event, session) => {
-      setUser(session?.user ?? null);
+    // onAuthStateChange fires for housekeeping events too — not just
+    // genuine sign-in/sign-out. Reassigning `user` to a fresh object on
+    // those events, even though the signed-in user hasn't changed, would
+    // change reloadRides' identity (it depends on `user`) and re-trigger
+    // the reload effect below, causing a visible reload/flash of the ride
+    // log every time the tab regains focus. Comparing ids and returning
+    // the *same* `prev` reference when nothing actually changed makes
+    // React bail out of the state update entirely (Object.is on the
+    // returned value), so only a real user change propagates further.
+    //
+    // The toasts need the *same* id comparison, not just an event-name
+    // check — checking only `event === "SIGNED_IN"` looked sufficient
+    // (and was assumed so by an earlier version of this fix) but isn't:
+    // Supabase's GoTrueClient re-validates the session on tab focus via
+    // `_recoverAndRefresh`, and when the existing session is still valid
+    // (the common case — nowhere near expiry) it re-notifies subscribers
+    // with a literal "SIGNED_IN" event for the *same* user, not
+    // "TOKEN_REFRESHED". An event-name-only filter can't tell that apart
+    // from an actual sign-in, since both fire the identical event string.
+    // `lastKnownUserIdRef` (updated here, read fresh on every event —
+    // unlike `user` from this effect's closure, which would be frozen at
+    // whatever it was when the effect first ran) is what actually
+    // distinguishes "the id changed" from "Supabase re-confirmed the id
+    // that was already current".
+    const { data: sub } = supabase.auth.onAuthStateChange((event, session) => {
+      const nextUserId = session?.user?.id ?? null;
+      const idChanged = lastKnownUserIdRef.current !== nextUserId;
+      lastKnownUserIdRef.current = nextUserId;
+
+      setUser((prev) => (prev?.id === nextUserId ? prev : (session?.user ?? null)));
       setAuthLoading(false);
+
+      if (!idChanged) return;
+
+      if (event === "SIGNED_IN" && session?.user) {
+        toast.success(`Signed in as ${displayNameForUser(session.user)}`);
+      } else if (event === "SIGNED_OUT") {
+        toast.success("Signed out");
+      }
     });
     return () => {
       active = false;
@@ -195,24 +250,38 @@ export function RidesProvider({ children }: { children: ReactNode }) {
 
   const deleteRide = useCallback(
     async (id: string) => {
-      if (user) {
-        await deleteCloudRide(id);
-        await reloadRides();
-        return;
+      try {
+        if (user) {
+          await deleteCloudRide(id);
+          await reloadRides();
+        } else {
+          setRides(deleteStoredRide(id).map(toRideEntry));
+        }
+        toast.success("Ride deleted");
+        return true;
+      } catch (err) {
+        toast.error(err instanceof Error ? err.message : "Failed to delete ride");
+        return false;
       }
-      setRides(deleteStoredRide(id).map(toRideEntry));
     },
     [user, reloadRides]
   );
 
   const renameRide = useCallback(
     async (id: string, name: string) => {
-      if (user) {
-        await renameCloudRide(id, name);
-        await reloadRides();
-        return;
+      try {
+        if (user) {
+          await renameCloudRide(id, name);
+          await reloadRides();
+        } else {
+          setRides(renameStoredRide(id, name).map(toRideEntry));
+        }
+        toast.success(`Renamed to "${name}"`);
+        return true;
+      } catch (err) {
+        toast.error(err instanceof Error ? err.message : "Failed to rename ride");
+        return false;
       }
-      setRides(renameStoredRide(id, name).map(toRideEntry));
     },
     [user, reloadRides]
   );

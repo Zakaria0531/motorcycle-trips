@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { IBM_Plex_Mono, IBM_Plex_Sans, Rajdhani } from "next/font/google";
+import { Toaster } from "sonner";
 import MigratePrompt from "@/components/MigratePrompt";
 import NavBar from "@/components/NavBar";
 import { RidesProvider } from "@/hooks/useRides";
@@ -47,6 +48,15 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           <MigratePrompt />
           {children}
         </RidesProvider>
+        {/* top-center on every breakpoint — the bottom nav is fixed to
+            the bottom on mobile (bottom-4) and the top on desktop
+            (md:top-4), so top-center is the one position that never
+            sits under it; the offset below clears the desktop nav
+            pill's own height. richColors is required for sonner to
+            apply the success/error CSS variables set in globals.css at
+            all — without it every toast type renders with the same
+            neutral border and background, ignoring those overrides. */}
+        <Toaster theme="dark" position="top-center" offset={{ top: 88 }} richColors />
       </body>
     </html>
   );

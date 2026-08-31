@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { toast } from "sonner";
 import { useRides } from "@/hooks/useRides";
 
 export default function MigratePrompt() {
@@ -28,13 +29,15 @@ export default function MigratePrompt() {
         </button>
         <button
           type="button"
-          onClick={async () => {
+          onClick={() => {
             setMigrating(true);
-            try {
-              await migrateGuestRides();
-            } finally {
-              setMigrating(false);
-            }
+            toast.promise(migrateGuestRides(), {
+              loading: `Adding ${count} ride${count === 1 ? "" : "s"} to your account…`,
+              success: `Added ${count} ride${count === 1 ? "" : "s"} to your account`,
+              error: (err) =>
+                err instanceof Error ? err.message : "Failed to add rides to your account",
+              finally: () => setMigrating(false),
+            });
           }}
           disabled={migrating}
           className="rounded-lg bg-accent px-3 py-1.5 text-xs font-medium text-white transition disabled:opacity-50"

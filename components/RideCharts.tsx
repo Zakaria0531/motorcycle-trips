@@ -3,6 +3,7 @@
 import { toPng } from "html-to-image";
 import JSZip from "jszip";
 import { useMemo, useRef, useState } from "react";
+import { toast } from "sonner";
 import {
   CartesianGrid,
   Line,
@@ -124,8 +125,11 @@ export default function RideCharts({ points, metadata }: RideChartsProps) {
     try {
       const dataUrl = await exportChartPng(ref.current);
       triggerDownload(dataUrl, filename);
+      toast.success("Chart downloaded");
     } catch {
-      // Best-effort export; nothing else to do if the browser refuses.
+      // The busy-state progress UI already covers "in progress" — this
+      // only needs to report the final outcome.
+      toast.error("Failed to export chart");
     } finally {
       setBusy(null);
     }
@@ -151,8 +155,9 @@ export default function RideCharts({ points, metadata }: RideChartsProps) {
         formatRideDate(metadata.recordingEpochMs, metadata.recordingTimezone) ?? "ride"
       );
       triggerBlobDownload(blob, `ride-charts-${dateLabel}.zip`);
+      toast.success("Charts downloaded");
     } catch {
-      // Best-effort export; nothing else to do if the browser refuses.
+      toast.error("Failed to export charts");
     } finally {
       setBusy(null);
     }
