@@ -1,5 +1,6 @@
 "use client";
 
+import { motion } from "framer-motion";
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useRides } from "@/hooks/useRides";
@@ -279,7 +280,15 @@ export default function RidesLibrary() {
   if (rides.length === 0) return null;
 
   return (
-    <div>
+    // whileInView (not animate/mount) — this section sits below the hero
+    // and upload zone, not necessarily the first thing seen, and should
+    // only reveal once, the first time it's actually scrolled into view.
+    <motion.div
+      initial={{ opacity: 0, y: 10 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true }}
+      transition={{ duration: 0.4, ease: "easeOut" }}
+    >
       <div className="mb-3 flex items-baseline justify-between border-b border-border-subtle pb-2">
         <h2 className="font-display text-lg font-semibold tracking-wide text-neutral-200">
           Ride log
@@ -307,6 +316,6 @@ export default function RidesLibrary() {
           />
         ))}
       </ul>
-    </div>
+    </motion.div>
   );
 }

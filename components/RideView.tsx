@@ -1,5 +1,6 @@
 "use client";
 
+import { motion } from "framer-motion";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useReplay } from "@/hooks/useReplay";
 import { useRideWeather } from "@/hooks/useRideWeather";
@@ -101,32 +102,42 @@ export default function RideView({ rideId, ride, rideLabel, weather, onReset }: 
         </div>
       </div>
 
-      <div className="h-[420px] overflow-hidden rounded-lg border border-border-subtle sm:h-[480px]">
-        <RideMap ref={mapRef} points={ride.points} colorMode={colorMode} onReady={placeMarkerAtStart} />
-      </div>
+      {/* One coordinated reveal for the page's primary content, not five
+          independently staggered ones — mount-triggered (this content is
+          already the page's main content on load, not something scrolled
+          into view later). */}
+      <motion.div
+        initial={{ opacity: 0, y: 10 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.4, ease: "easeOut" }}
+        className="flex flex-col gap-4"
+      >
+        <div className="h-[420px] overflow-hidden rounded-lg border border-border-subtle sm:h-[480px]">
+          <RideMap ref={mapRef} points={ride.points} colorMode={colorMode} onReady={placeMarkerAtStart} />
+        </div>
 
-      <ReplayControls
-        playing={replay.playing}
-        onToggle={replay.toggle}
-        playheadTime={replay.playheadTime}
-        startT={replay.startT}
-        endT={replay.endT}
-        durationSec={replay.durationSec}
-        elapsedSec={replay.elapsedSec}
-        onSeek={replay.seek}
-        speedMultiplier={replay.speedMultiplier}
-        onSpeedChange={replay.setSpeedMultiplier}
-        current={replay.current}
-        follow={follow}
-        onToggleFollow={() => setFollow((f) => !f)}
-      />
-      
-      <StatsDashboard stats={stats} sourceLabel={rideLabel} deviceName={ride.metadata.deviceName} />
+        <ReplayControls
+          playing={replay.playing}
+          onToggle={replay.toggle}
+          playheadTime={replay.playheadTime}
+          startT={replay.startT}
+          endT={replay.endT}
+          durationSec={replay.durationSec}
+          elapsedSec={replay.elapsedSec}
+          onSeek={replay.seek}
+          speedMultiplier={replay.speedMultiplier}
+          onSpeedChange={replay.setSpeedMultiplier}
+          current={replay.current}
+          follow={follow}
+          onToggleFollow={() => setFollow((f) => !f)}
+        />
 
-      <WeatherCard state={weatherState} />
+        <StatsDashboard stats={stats} sourceLabel={rideLabel} deviceName={ride.metadata.deviceName} />
 
+        <WeatherCard state={weatherState} />
 
-      <RideCharts points={ride.points} metadata={ride.metadata} />
+        <RideCharts points={ride.points} metadata={ride.metadata} />
+      </motion.div>
     </div>
   );
 }

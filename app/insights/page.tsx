@@ -1,5 +1,6 @@
 "use client";
 
+import { motion } from "framer-motion";
 import Link from "next/link";
 import { useMemo } from "react";
 import RideCalendarHeatmap from "@/components/RideCalendarHeatmap";
@@ -81,7 +82,13 @@ export default function InsightsPage() {
           Lifetime totals, personal records, and ride history across every saved ride.
         </p>
 
-        <section className="mt-8">
+        <motion.section
+          className="mt-8"
+          initial={{ opacity: 0, y: 10 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true }}
+          transition={{ duration: 0.4, ease: "easeOut" }}
+        >
           <h2 className="font-display text-lg font-semibold tracking-wide text-neutral-200">
             Lifetime totals
           </h2>
@@ -90,9 +97,15 @@ export default function InsightsPage() {
             <StatTile label="Distance" value={totals.totalDistanceKm.toFixed(1)} unit="km" />
             <StatTile label="Time ridden" value={formatDuration(totals.totalDurationSec)} />
           </div>
-        </section>
+        </motion.section>
 
-        <section className="mt-10 border-t border-border-subtle pt-8">
+        <motion.section
+          className="mt-10 border-t border-border-subtle pt-8"
+          initial={{ opacity: 0, y: 10 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true }}
+          transition={{ duration: 0.4, ease: "easeOut" }}
+        >
           <h2 className="font-display text-lg font-semibold tracking-wide text-neutral-200">
             Personal records
           </h2>
@@ -127,7 +140,7 @@ export default function InsightsPage() {
               format={(v) => formatDuration(v)}
             />
           </div>
-        </section>
+        </motion.section>
 
         <section className="mt-10 border-t border-border-subtle pt-8">
           <h2 className="font-display text-lg font-semibold tracking-wide text-neutral-200">

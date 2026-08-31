@@ -1,3 +1,6 @@
+"use client";
+
+import { motion } from "framer-motion";
 import { routeColorForId } from "@/lib/colorScale";
 import { getRideEntryLabel } from "@/lib/rideEntry";
 import type { RideEntry } from "@/lib/types";
@@ -10,7 +13,13 @@ interface RideVisibilityListProps {
 
 export default function RideVisibilityList({ rides, hiddenIds, onToggle }: RideVisibilityListProps) {
   return (
-    <ul className="space-y-2">
+    <motion.ul
+      className="space-y-2"
+      initial={{ opacity: 0, y: 10 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true }}
+      transition={{ duration: 0.4, ease: "easeOut" }}
+    >
       {rides.map((entry) => {
         const visible = !hiddenIds.has(entry.id);
         return (
@@ -36,6 +45,6 @@ export default function RideVisibilityList({ rides, hiddenIds, onToggle }: RideV
           </li>
         );
       })}
-    </ul>
+    </motion.ul>
   );
 }
