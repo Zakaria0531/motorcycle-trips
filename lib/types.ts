@@ -69,6 +69,17 @@ export interface CleanedRide {
   metadata: RideMetadata;
 }
 
+// Weather at the ride's start time/location, fetched once from
+// Open-Meteo's historical archive and cached alongside the ride (see
+// lib/storage.ts / lib/rides-cloud.ts) — never re-fetched once set.
+export interface RideWeather {
+  temperature: number | null; // °C
+  precipitation: number | null; // mm, for the fix's hour
+  windSpeed: number | null; // km/h
+  weatherCode: number | null; // WMO weather code
+  label: string; // short human label, e.g. "Light rain"
+}
+
 // A saved ride as shown in the UI, regardless of whether it's backed by
 // localStorage (guest mode) or the Supabase `rides` table (signed in).
 export interface RideEntry {
@@ -81,6 +92,8 @@ export interface RideEntry {
   legacyName: string | null;
   savedAt: number;
   ride: CleanedRide;
+  /** Null until fetched (or if the fetch failed/was never attempted). */
+  weather: RideWeather | null;
 }
 
 export interface RideStats {

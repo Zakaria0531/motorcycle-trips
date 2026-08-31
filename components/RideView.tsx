@@ -2,24 +2,29 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useReplay } from "@/hooks/useReplay";
+import { useRideWeather } from "@/hooks/useRideWeather";
 import type { InterpolatedState } from "@/lib/replay";
 import { computeRideStats } from "@/lib/stats";
-import type { CleanedRide } from "@/lib/types";
+import type { CleanedRide, RideWeather } from "@/lib/types";
 import ReplayControls from "./ReplayControls";
 import RideCharts from "./RideCharts";
 import RideMap, { type ColorMode, type RideMapHandle } from "./RideMap";
 import StatsDashboard from "./StatsDashboard";
+import WeatherCard from "./WeatherCard";
 
 const FOLLOW_PAN_INTERVAL_MS = 300;
 
 interface RideViewProps {
+  rideId: string;
   ride: CleanedRide;
   rideLabel: string;
+  weather: RideWeather | null;
   onReset: () => void;
 }
 
-export default function RideView({ ride, rideLabel, onReset }: RideViewProps) {
+export default function RideView({ rideId, ride, rideLabel, weather, onReset }: RideViewProps) {
   const mapRef = useRef<RideMapHandle>(null);
+  const weatherState = useRideWeather(rideId, ride, weather);
   const [colorMode, setColorMode] = useState<ColorMode>("speed");
   const [follow, setFollow] = useState(true);
   const followRef = useRef(follow);
@@ -97,6 +102,8 @@ export default function RideView({ ride, rideLabel, onReset }: RideViewProps) {
       </div>
 
       <StatsDashboard stats={stats} sourceLabel={rideLabel} deviceName={ride.metadata.deviceName} />
+
+      <WeatherCard state={weatherState} />
 
       <div className="h-[420px] overflow-hidden rounded-lg border border-border-subtle sm:h-[480px]">
         <RideMap ref={mapRef} points={ride.points} colorMode={colorMode} onReady={placeMarkerAtStart} />

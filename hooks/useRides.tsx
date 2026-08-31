@@ -15,7 +15,9 @@ import {
   findCloudRideBySlug,
   loadCloudRides,
   migrateGuestRidesToCloud,
+  renameCloudRide,
   saveCloudRide,
+  setCloudRideWeather,
 } from "@/lib/rides-cloud";
 import {
   deleteStoredRide,
@@ -23,11 +25,12 @@ import {
   loadStoredRides,
   renameStoredRide,
   saveStoredRide,
+  setStoredRideWeather,
   toRideEntry,
   type StoredRide,
 } from "@/lib/storage";
 import { createClient } from "@/lib/supabase/client";
-import type { CleanedRide, RideEntry } from "@/lib/types";
+import type { CleanedRide, RideEntry, RideWeather } from "@/lib/types";
 
 const MIGRATION_PROMPTED_KEY = "moto-ride-replay:migration-prompted:v1";
 
@@ -69,9 +72,12 @@ interface RidesContextValue {
     fallbackName: string
   ) => Promise<RideEntry>;
   deleteRide: (id: string) => Promise<void>;
-  /** Guest mode only — the cloud `rides` table has no rename column, so
-   * this is a no-op while signed in. */
-  renameRide: (id: string, name: string) => void;
+  renameRide: (id: string, name: string) => Promise<void>;
+  /** Caches a fetched ride-weather result — see hooks/useRideWeather.ts,
+   * the only caller. Not awaited there (a failed cache write just means
+   * the next visit re-fetches; it never blocks showing the weather that
+   * was already fetched this visit). */
+  setRideWeather: (id: string, weather: RideWeather) => Promise<void>;
   findRideBySlug: (slug: string) => Promise<RideEntry | null>;
   pendingMigration: StoredRide[] | null;
   migrateGuestRides: () => Promise<void>;
@@ -200,11 +206,27 @@ export function RidesProvider({ children }: { children: ReactNode }) {
   );
 
   const renameRide = useCallback(
-    (id: string, name: string) => {
-      if (user) return;
+    async (id: string, name: string) => {
+      if (user) {
+        await renameCloudRide(id, name);
+        await reloadRides();
+        return;
+      }
       setRides(renameStoredRide(id, name).map(toRideEntry));
     },
-    [user]
+    [user, reloadRides]
+  );
+
+  const setRideWeather = useCallback(
+    async (id: string, weather: RideWeather) => {
+      if (user) {
+        await setCloudRideWeather(id, weather);
+        await reloadRides();
+        return;
+      }
+      setRides(setStoredRideWeather(id, weather).map(toRideEntry));
+    },
+    [user, reloadRides]
   );
 
   const findRideBySlug = useCallback(
@@ -226,6 +248,7 @@ export function RidesProvider({ children }: { children: ReactNode }) {
     saveRide,
     deleteRide,
     renameRide,
+    setRideWeather,
     findRideBySlug,
     pendingMigration,
     migrateGuestRides,

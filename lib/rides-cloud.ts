@@ -1,6 +1,6 @@
 import { assignSlug, type StoredRide } from "./storage";
 import { createClient } from "./supabase/client";
-import type { CleanedRide, RideEntry } from "./types";
+import type { CleanedRide, RideEntry, RideWeather } from "./types";
 
 /** Every function below is only ever called once a Supabase user session
  * exists, which itself requires a configured client — so a null client
@@ -15,21 +15,24 @@ interface RideRow {
   id: string;
   slug: string;
   filename: string | null;
+  display_name: string | null;
+  weather: RideWeather | null;
   data: CleanedRide;
   created_at: string;
 }
 
-const RIDE_ROW_COLUMNS = "id, slug, filename, data, created_at";
+const RIDE_ROW_COLUMNS = "id, slug, filename, display_name, weather, data, created_at";
 
 function rowToEntry(row: RideRow): RideEntry {
   return {
     id: row.id,
     slug: row.slug,
     fileName: row.filename,
-    customName: null,
+    customName: row.display_name,
     legacyName: null,
     savedAt: new Date(row.created_at).getTime(),
     ride: row.data,
+    weather: row.weather ?? null,
   };
 }
 
@@ -111,6 +114,37 @@ export async function deleteCloudRide(id: string): Promise<void> {
   if (error) throw error;
 }
 
+/** Caches the fetched weather for a cloud-saved ride, so it's never
+ * re-fetched on a later visit — the cloud equivalent of
+ * lib/storage.ts's setStoredRideWeather. */
+export async function setCloudRideWeather(id: string, weather: RideWeather): Promise<RideEntry> {
+  const supabase = requireClient();
+  const { data, error } = await supabase
+    .from("rides")
+    .update({ weather })
+    .eq("id", id)
+    .select(RIDE_ROW_COLUMNS)
+    .single();
+  if (error) throw error;
+  return rowToEntry(data);
+}
+
+/** Sets (or clears, when `displayName` is blank) the user-chosen display
+ * name for a cloud-saved ride — the cloud equivalent of
+ * lib/storage.ts's renameStoredRide. */
+export async function renameCloudRide(id: string, displayName: string): Promise<RideEntry> {
+  const supabase = requireClient();
+  const trimmed = displayName.trim();
+  const { data, error } = await supabase
+    .from("rides")
+    .update({ display_name: trimmed || null })
+    .eq("id", id)
+    .select(RIDE_ROW_COLUMNS)
+    .single();
+  if (error) throw error;
+  return rowToEntry(data);
+}
+
 /** Uploads a batch of guest (localStorage) rides to the cloud on first
  * sign-in. Preserves each ride's existing slug when possible (so existing
  * /ride/[slug] links keep working after migration), reassigning only on a
@@ -138,6 +172,9 @@ export async function migrateGuestRidesToCloud(
         device_name: guest.ride.metadata.deviceName,
         recorded_at: recordedAtOf(guest.ride),
         data: guest.ride,
+        // Carries over any already-fetched weather so it isn't re-fetched
+        // right after migrating to the cloud.
+        weather: guest.weather ?? null,
       },
       { onConflict: "user_id,slug" }
     );

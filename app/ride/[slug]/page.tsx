@@ -82,8 +82,10 @@ export default function RidePage() {
   return (
     <main className="flex-1 px-4 py-10 sm:px-8">
       <RideView
+        rideId={entry.id}
         ride={entry.ride}
         rideLabel={getRideEntryLabel(entry)}
+        weather={entry.weather}
         onReset={() => router.push("/")}
       />
     </main>

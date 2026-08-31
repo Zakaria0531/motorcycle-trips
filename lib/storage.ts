@@ -1,4 +1,4 @@
-import type { CleanedRide, RideEntry } from "./types";
+import type { CleanedRide, RideEntry, RideWeather } from "./types";
 
 const STORAGE_KEY = "moto-ride-replay:rides:v1";
 const MAX_STORED_RIDES = 10;
@@ -67,6 +67,10 @@ export interface StoredRide {
   /** User-chosen display name set via rename, shown verbatim in place of the
    * derived label. Null when the ride hasn't been renamed. */
   customName: string | null;
+  /** Weather at the ride's start, fetched once and cached here. Undefined
+   * (not just null) for rides saved before this field existed — toRideEntry
+   * normalizes that to null. */
+  weather?: RideWeather | null;
   savedAt: number;
   ride: CleanedRide;
 }
@@ -82,6 +86,7 @@ export function toRideEntry(stored: StoredRide): RideEntry {
     legacyName: stored.name || null,
     savedAt: stored.savedAt,
     ride: stored.ride,
+    weather: stored.weather ?? null,
   };
 }
 
@@ -187,6 +192,7 @@ export function saveStoredRide(
     name: fallbackName,
     fileName,
     customName: null,
+    weather: null,
     savedAt: Date.now(),
     ride,
   };
@@ -208,6 +214,14 @@ export function renameStoredRide(id: string, customName: string): StoredRide[] {
   const next = loadStoredRides().map((r) =>
     r.id === id ? { ...r, customName: trimmed || null } : r
   );
+  writeStoredRides(next);
+  return next;
+}
+
+/** Caches the fetched weather for a saved ride, so it's never re-fetched
+ * on a later visit. */
+export function setStoredRideWeather(id: string, weather: RideWeather): StoredRide[] {
+  const next = loadStoredRides().map((r) => (r.id === id ? { ...r, weather } : r));
   writeStoredRides(next);
   return next;
 }

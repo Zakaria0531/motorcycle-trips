@@ -15,7 +15,6 @@ interface RideRowProps {
   entry: RideEntry;
   isEditing: boolean;
   draftName: string;
-  canRename: boolean;
   onSelect: (entry: RideEntry) => void;
   onStartEditing: (entry: RideEntry) => void;
   onDraftNameChange: (value: string) => void;
@@ -29,7 +28,6 @@ function RideRow({
   entry,
   isEditing,
   draftName,
-  canRename,
   onSelect,
   onStartEditing,
   onDraftNameChange,
@@ -80,7 +78,7 @@ function RideRow({
       </div>
 
       <div className="flex shrink-0 items-center gap-3 self-end sm:self-auto">
-        {canRename && !isEditing && (
+        {!isEditing && (
           <button
             type="button"
             onClick={() => onStartEditing(entry)}
@@ -104,7 +102,7 @@ function RideRow({
 }
 
 export default function RidesLibrary({ onSelect }: RidesLibraryProps) {
-  const { user, rides, ridesLoading, deleteRide, renameRide } = useRides();
+  const { rides, ridesLoading, deleteRide, renameRide } = useRides();
   const [editingId, setEditingId] = useState<string | null>(null);
   const [draftName, setDraftName] = useState("");
   const inputRef = useRef<HTMLInputElement>(null);
@@ -144,7 +142,6 @@ export default function RidesLibrary({ onSelect }: RidesLibraryProps) {
             entry={r}
             isEditing={editingId === r.id}
             draftName={draftName}
-            canRename={!user}
             onSelect={onSelect}
             onStartEditing={startEditing}
             onDraftNameChange={setDraftName}
