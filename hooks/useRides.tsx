@@ -33,15 +33,9 @@ import {
 } from "@/lib/storage";
 import { createClient } from "@/lib/supabase/client";
 import type { CleanedRide, RideEntry, RideWeather } from "@/lib/types";
+import { displayNameForUser } from "@/lib/userDisplay";
 
 const MIGRATION_PROMPTED_KEY = "moto-ride-replay:migration-prompted:v1";
-
-/** Best available human-readable name from a Google OAuth session — Google
- * populates full_name/name in user_metadata; email is the fallback for any
- * provider that doesn't. */
-function displayNameForUser(user: User): string {
-  return user.user_metadata.full_name ?? user.user_metadata.name ?? user.email ?? "your account";
-}
 
 function readPromptedIds(): string[] {
   if (typeof window === "undefined") return [];
@@ -75,6 +69,11 @@ interface RidesContextValue {
   ridesLoading: boolean;
   signInWithGoogle: () => Promise<void>;
   signOut: () => Promise<void>;
+  /** Sets (or, given a blank string, clears) the user's custom display
+   * name override — see lib/userDisplay.ts. Resolves to whether it
+   * succeeded; fires its own error toast on failure, same convention as
+   * deleteRide/renameRide. */
+  updateDisplayName: (displayName: string) => Promise<boolean>;
   saveRide: (
     ride: CleanedRide,
     fileName: string | null,
@@ -234,6 +233,29 @@ export function RidesProvider({ children }: { children: ReactNode }) {
     await supabase?.auth.signOut();
   }, [supabase]);
 
+  // Updates local `user` state directly from updateUser's response,
+  // rather than relying on the onAuthStateChange listener above — that
+  // listener deliberately bails out on same-id events (see the comment
+  // on it) to avoid an unrelated reload/flash, which would otherwise
+  // also swallow this genuine metadata change.
+  const updateDisplayName = useCallback(
+    async (displayName: string): Promise<boolean> => {
+      if (!supabase) return false;
+      const trimmed = displayName.trim();
+      const { data, error } = await supabase.auth.updateUser({
+        data: { display_name: trimmed || null },
+      });
+      if (error) {
+        toast.error(error.message || "Failed to update display name");
+        return false;
+      }
+      if (data.user) setUser(data.user);
+      toast.success("Display name updated");
+      return true;
+    },
+    [supabase]
+  );
+
   const saveRide = useCallback(
     async (ride: CleanedRide, fileName: string | null, fallbackName: string) => {
       if (user) {
@@ -314,6 +336,7 @@ export function RidesProvider({ children }: { children: ReactNode }) {
     ridesLoading,
     signInWithGoogle,
     signOut,
+    updateDisplayName,
     saveRide,
     deleteRide,
     renameRide,

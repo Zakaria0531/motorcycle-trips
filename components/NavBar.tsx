@@ -4,7 +4,6 @@ import {
   BarChart3,
   Home,
   Info,
-  LogOut,
   Map as MapIcon,
   MoreHorizontal,
   X,
@@ -14,6 +13,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState, type RefObject } from "react";
 import { useRides } from "@/hooks/useRides";
+import { displayNameForUser } from "@/lib/userDisplay";
 
 const NAV_ITEMS = [
   { href: "/", label: "Home", icon: Home },
@@ -100,7 +100,7 @@ function GoogleIcon({ size = 16 }: { size?: number }) {
 }
 
 function AuthControl() {
-  const { user, authLoading, signInWithGoogle, signOut } = useRides();
+  const { user, authLoading, signInWithGoogle } = useRides();
 
   if (authLoading) {
     return <div className="h-8 w-8 shrink-0 rounded-full bg-white/5" />;
@@ -119,12 +119,17 @@ function AuthControl() {
     );
   }
 
-  const label =
-    (user.user_metadata?.full_name as string | undefined) ?? user.email ?? "Account";
+  const label = displayNameForUser(user);
   const avatarUrl = user.user_metadata?.avatar_url as string | undefined;
 
   return (
-    <div className="flex shrink-0 items-center gap-1.5 rounded-xl pl-1 pr-2 py-1">
+    // Account management (rename, stats, sign out, delete account) now
+    // lives on /account instead of inline here — this is just the entry
+    // point into it.
+    <Link
+      href="/account"
+      className="group flex shrink-0 items-center gap-1.5 rounded-xl pl-1 pr-3 py-1 transition hover:bg-white/10"
+    >
       {avatarUrl ? (
         // eslint-disable-next-line @next/next/no-img-element
         <img
@@ -140,19 +145,10 @@ function AuthControl() {
           roomy contexts (the desktop nav, or the full-width More sheet on
           mobile), never in the cramped mobile bottom bar, so there's no
           need to hide the name there anymore. */}
-      <span className="max-w-[9rem] truncate text-xs font-medium text-neutral-300">
+      <span className="max-w-[9rem] truncate text-xs font-medium text-neutral-300 transition group-hover:text-white">
         {label}
       </span>
-      <button
-        type="button"
-        onClick={signOut}
-        aria-label="Sign out"
-        title="Sign out"
-        className="ml-1 flex items-center rounded-lg p-1 text-neutral-400 transition hover:bg-white/10 hover:text-white"
-      >
-        <LogOut size={14} strokeWidth={2} />
-      </button>
-    </div>
+    </Link>
   );
 }
 
