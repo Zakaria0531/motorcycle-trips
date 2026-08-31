@@ -12,7 +12,7 @@ import {
 import { CircleMarker, MapContainer, Polyline, Popup } from "react-leaflet";
 import { colorForFraction } from "@/lib/colorScale";
 import type { RidePoint } from "@/lib/types";
-import RideMapTileLayer, { GESTURE_HANDLING_OPTIONS } from "./RideMapTileLayer";
+import RideMapTileLayer, { GESTURE_HANDLING_OPTIONS, keepMouseDragAlwaysEnabled } from "./RideMapTileLayer";
 
 export type ColorMode = "speed" | "lean";
 
@@ -85,6 +85,11 @@ function RideMapImpl(
     boundsRef.current = bounds;
     map.fitBounds(bounds, { padding: [32, 32] });
   }, [map, points]);
+
+  useEffect(() => {
+    if (!map) return;
+    return keepMouseDragAlwaysEnabled(map);
+  }, [map]);
 
   useImperativeHandle(
     ref,

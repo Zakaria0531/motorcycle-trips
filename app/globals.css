@@ -49,7 +49,10 @@ body {
 }
 
 /* One deliberate load-in moment: the hero route trace draws itself on
-   mount. Everything else stays still. */
+   mount, then (desktop hero only — see RouteHero.tsx) a replay marker
+   loops the same path continuously. The loop's animation-delay (1.8s)
+   matches this draw-in's duration so it starts right as the line
+   finishes, with no JS timing coordination between the two. */
 @keyframes draw-route {
   from {
     stroke-dashoffset: var(--route-length, 1000);
@@ -70,11 +73,87 @@ body {
 
 .route-draw {
   stroke-dasharray: var(--route-length, 1000);
-  animation: draw-route 1.6s cubic-bezier(0.65, 0, 0.35, 1) forwards;
+  animation: draw-route 1.8s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
 .hero-fade-in {
   animation: fade-in 0.5s ease-out 0.2s both;
+}
+
+/* Desktop hero replay marker: travels the road via offset-path/
+   offset-distance (composited, no per-frame JS) rather than the old
+   requestAnimationFrame + getPointAtLength loop. 5s travel + 1.5s pause
+   at each end = 8s per lap; offset-rotate: auto orients the arrowhead
+   along the path's own tangent automatically. The 81.24%/81.25% pair is
+   an intentional near-zero-duration jump — an instant reset back to the
+   start, not an animated slide backward. */
+@keyframes hero-marker-travel {
+  0% {
+    offset-distance: 0%;
+    opacity: 0;
+  }
+  3% {
+    opacity: 1;
+  }
+  62.5% {
+    offset-distance: 100%;
+    opacity: 1;
+  }
+  81.24% {
+    offset-distance: 100%;
+    /* Explicit here (and below) so opacity stays put through both
+       pauses — the base rule's opacity: 0 would otherwise become an
+       implicit 100% keyframe (no explicit opacity after 62.5%), fading
+       the marker out across the whole hold instead of keeping it lit. */
+    opacity: 1;
+  }
+  81.25% {
+    offset-distance: 0%;
+    opacity: 1;
+  }
+  100% {
+    offset-distance: 0%;
+    opacity: 1;
+  }
+}
+
+.hero-marker-loop {
+  offset-rotate: auto;
+  offset-distance: 0%;
+  opacity: 0;
+  animation: hero-marker-travel 8000ms linear 1800ms infinite;
+}
+
+/* Start-point glow, timed to peak while the marker is resting there
+   between laps (the 81.25%-100% pause above). */
+@keyframes hero-start-glow-pulse {
+  0%,
+  70% {
+    opacity: 0.15;
+    transform: scale(1);
+  }
+  85% {
+    opacity: 0.6;
+    transform: scale(1.3);
+  }
+  100% {
+    opacity: 0.15;
+    transform: scale(1);
+  }
+}
+
+.hero-start-glow {
+  transform-box: fill-box;
+  transform-origin: center;
+  opacity: 0.15;
+  animation: hero-start-glow-pulse 8000ms ease-in-out 1800ms infinite;
+}
+
+/* Mouse-parallax target (set imperatively in RouteHero.tsx on
+   mousemove) — the transition is what makes it read as smoothed/eased
+   drift rather than an instant snap to the cursor. */
+.hero-parallax-group {
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -84,6 +163,19 @@ body {
   }
   .hero-fade-in {
     animation: none;
+  }
+  /* Exactly the pre-animation static hero: fully drawn flat-orange
+     line, no marker, no glow, no parallax drift. */
+  .hero-marker-loop,
+  .hero-start-glow {
+    animation: none;
+    opacity: 0;
+  }
+  .hero-route-trace {
+    stroke: var(--accent);
+  }
+  .hero-parallax-group {
+    transition: none;
   }
 }
 

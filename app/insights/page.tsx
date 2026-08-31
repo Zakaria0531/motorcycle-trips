@@ -24,23 +24,13 @@ function RecordTile({
   if (!record) return <StatTile label={label} value="—" />;
 
   return (
-    <Link
+    <StatTile
+      label={label}
+      value={format(record.value)}
+      unit={unit}
+      caption={getRideEntryLabel(record.entry)}
       href={`/ride/${record.entry.slug}`}
-      className="group block min-w-0 rounded-lg border border-border-subtle bg-surface p-4 transition hover:border-accent/40"
-    >
-      <div className="font-mono text-[11px] uppercase tracking-wider text-neutral-500">
-        {label}
-      </div>
-      <div className="mt-1.5 flex items-baseline gap-1">
-        <span className="font-mono text-2xl font-medium tabular-nums text-neutral-100 transition group-hover:text-accent">
-          {format(record.value)}
-        </span>
-        {unit && <span className="font-mono text-sm text-neutral-500">{unit}</span>}
-      </div>
-      <div className="mt-1 truncate text-[11px] text-neutral-500 transition group-hover:text-neutral-400">
-        {getRideEntryLabel(record.entry)}
-      </div>
-    </Link>
+    />
   );
 }
 

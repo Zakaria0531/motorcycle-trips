@@ -7,7 +7,7 @@ import { MapContainer, Polyline, Tooltip } from "react-leaflet";
 import { routeColorForId } from "@/lib/colorScale";
 import { getRideEntryLabel } from "@/lib/rideEntry";
 import type { RideEntry } from "@/lib/types";
-import RideMapTileLayer, { GESTURE_HANDLING_OPTIONS } from "./RideMapTileLayer";
+import RideMapTileLayer, { GESTURE_HANDLING_OPTIONS, keepMouseDragAlwaysEnabled } from "./RideMapTileLayer";
 
 interface AllRidesMapProps {
   rides: RideEntry[];
@@ -65,6 +65,11 @@ export default function AllRidesMap({ rides, hiddenIds }: AllRidesMapProps) {
     const bounds = L.latLngBounds(routes.flatMap((r) => r.positions));
     map.fitBounds(bounds, { padding: [32, 32] });
   }, [map, routes]);
+
+  useEffect(() => {
+    if (!map) return;
+    return keepMouseDragAlwaysEnabled(map);
+  }, [map]);
 
   return (
     <MapContainer
