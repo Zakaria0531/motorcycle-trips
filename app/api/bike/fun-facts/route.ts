@@ -107,11 +107,27 @@ export async function POST(request: Request) {
       );
     }
 
-    const prompt = `Give 4-5 short, genuinely interesting fun facts about this motorcycle: "${subject}".
+    const prompt = `Give 4-5 short, punchy, fun facts about this motorcycle: "${subject}".
 
-Focus on well-known, general information: production history, notable specs, and brand trivia — not obscure specifics you might be uncertain about. If you're not fully confident about a particular detail, hedge it (e.g. "reportedly", "is said to have") rather than stating it as unqualified fact.
+Write like a motorcycle enthusiast hyping up the bike to a friend, not
+like an encyclopedia entry. Be a little exaggerated, playful, and
+opinionated. Use second person ("you") and casual language. Think:
+"This bike has insane power and is a complete wheelie machine!" or
+"If you need a bike to run from the cops, this bike will do just fine
+with its 120hp." That's the tone, match it.
 
-Respond with ONLY a JSON array of strings and nothing else — no markdown code fence, no preamble, no explanation. Each string is one self-contained fact, 1-2 sentences. Example of the exact expected format: ["fact one", "fact two", "fact three"]`;
+You can still include real specs and history, but deliver them with
+attitude, not dryly. Numbers and objective facts (engine size, year,
+horsepower) should be accurate, but the framing and language around
+them should be fun and a bit cocky, not hedged or cautious. Save the
+hedging ("reportedly", "is said to") only for genuinely uncertain
+claims, not for the tone itself, don't undercut a fun claim by
+softening it into trivia-speak.
+
+Respond with ONLY a JSON array of strings and nothing else — no markdown
+code fence, no preamble, no explanation. Each string is one self-
+contained fact, 1-2 sentences. Example of the exact expected format:
+["fact one", "fact two", "fact three"]`;
 
     let upstream: Response;
     try {
