@@ -227,7 +227,56 @@
     "rideFrequency": "Ritfrequentie",
     "rideFrequencySubtext": "Laatste 12 maanden, gearceerd naar afgelegde afstand per dag.",
     "ridesOverTime": "Ritten over tijd",
-    "noDatedRides": "Nog geen ritten met datum om te tonen."
+    "noDatedRides": "Nog geen ritten met datum om te tonen.",
+    "achievements": {
+      "title": "Prestaties",
+      "subtitle": "Mijlpalen die je hebt behaald over al je opgeslagen ritten.",
+      "unlocked": "Ontgrendeld",
+      "categories": {
+        "distance": "Afstand",
+        "speed": "Snelheid",
+        "lean": "Leunhoek",
+        "rides": "Aantal ritten",
+        "acceleration": "Versnelling",
+        "weather": "Weer",
+        "bike": "Motor"
+      },
+      "progress": {
+        "distance": "{current} / {target} km",
+        "speed": "{current} / {target} {unit}",
+        "lean": "{current} / {target}°",
+        "rides": "{current} / {target}",
+        "acceleration": "{current} / {target} m/s²",
+        "weather": "{current} / {target}",
+        "bike": "{current} / {target}"
+      },
+      "items": {
+        "firstSteps": { "title": "Eerste Stappen", "description": "Rijd in totaal 10 km." },
+        "gettingSomewhere": { "title": "Op Weg", "description": "Rijd in totaal 100 km." },
+        "explorer": { "title": "Ontdekkingsreiziger", "description": "Rijd in totaal 500 km." },
+        "longHauler": { "title": "Kilometervreter", "description": "Rijd in totaal 1.000 km." },
+        "toTheMoon": { "title": "Naar de Maan", "description": "Rijd in totaal 5.000 km." },
+        "quick": { "title": "Vlot", "description": "Haal 100 km/u tijdens een rit." },
+        "fast": { "title": "Snel", "description": "Haal 150 km/u tijdens een rit." },
+        "blisteringlyFast": { "title": "Bloedsnel", "description": "Haal 200 km/u tijdens een rit." },
+        "gettingAFeelForIt": { "title": "Het Gevoel Te Pakken", "description": "Leun 20° naar een van beide kanten." },
+        "confident": { "title": "Zelfverzekerd", "description": "Leun 35° naar een van beide kanten." },
+        "kneeDown": { "title": "Knie Op de Grond", "description": "Leun 50° naar een van beide kanten." },
+        "firstRide": { "title": "Eerste Rit", "description": "Registreer je eerste rit." },
+        "regular": { "title": "Vaste Rijder", "description": "Registreer 10 ritten." },
+        "dedicated": { "title": "Toegewijd", "description": "Registreer 50 ritten." },
+        "heavyBraking": { "title": "Hard Remmen", "description": "Haal 12 m/s² piek-G-kracht tijdens een rit." },
+        "whiteKnuckle": { "title": "Hart in de Keel", "description": "Haal 16 m/s² piek-G-kracht tijdens een rit." },
+        "rainOrShine": { "title": "Weer of Geen Weer", "description": "Registreer een rit met regen in de opgeslagen weersgegevens." },
+        "coldStart": { "title": "Koude Start", "description": "Registreer een rit met een opgeslagen temperatuur onder de 5°C." },
+        "sunnyRide": { "title": "Zonnige Rit", "description": "Registreer een rit met helder of zonnig opgeslagen weer." },
+        "bonded": {
+          "title": "Verbonden",
+          "description": "Voeg een motor toe aan je account.",
+          "lockedMessage": "<link>Voeg je motor toe</link> aan je account om deze mijlpaal te behalen."
+        }
+      }
+    }
   },
   "map": {
     "loading": "Kaart laden…",

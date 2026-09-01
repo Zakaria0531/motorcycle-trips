@@ -53,3 +53,22 @@ export const WEATHER_ICONS: Record<number, LucideIcon> = {
 };
 
 export const DEFAULT_WEATHER_ICON: LucideIcon = Cloud;
+
+/** Rain/clear classification reused by weather achievements (see
+ * lib/insights.ts) — derived from WEATHER_ICONS above rather than a
+ * separate hand-maintained code list, so it can never drift from the
+ * rain/sun icon this same code already gets shown with everywhere else
+ * (WeatherCard, the ride log's per-row indicator). "Rain" here matches
+ * whatever code renders the CloudRain icon (drizzle intentionally
+ * excluded — it gets its own CloudDrizzle icon, a lighter condition);
+ * "clear" matches whatever renders the plain Sun icon. */
+function codesForIcon(icon: LucideIcon): Set<number> {
+  return new Set(
+    Object.entries(WEATHER_ICONS)
+      .filter(([, mapped]) => mapped === icon)
+      .map(([code]) => Number(code))
+  );
+}
+
+export const RAIN_WEATHER_CODES = codesForIcon(CloudRain);
+export const CLEAR_WEATHER_CODES = codesForIcon(Sun);

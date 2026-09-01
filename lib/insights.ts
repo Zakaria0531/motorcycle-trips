@@ -1,5 +1,6 @@
 import { computeRideStats } from "./stats";
 import type { RideEntry } from "./types";
+import { CLEAR_WEATHER_CODES, RAIN_WEATHER_CODES } from "./weatherIcons";
 
 // Computing full per-ride stats for every saved ride, every time this page
 // loads, is fine at personal scale (a handful to dozens of rides). If this
@@ -24,6 +25,7 @@ export interface PersonalRecords {
   deepestLeanRight: RideRecord | null;
   longestByDistance: RideRecord | null;
   longestByDuration: RideRecord | null;
+  maxPeakAccel: RideRecord | null;
 }
 
 export interface RideOverTimePoint {
@@ -56,6 +58,7 @@ export function computeInsights(rides: RideEntry[], locale: string, rideFallback
     deepestLeanRight: null,
     longestByDistance: null,
     longestByDuration: null,
+    maxPeakAccel: null,
   };
 
   const overTime: RideOverTimePoint[] = [];
@@ -77,6 +80,7 @@ export function computeInsights(rides: RideEntry[], locale: string, rideFallback
     records.deepestLeanRight = updateRecord(records.deepestLeanRight, stats.maxLeanRightDeg, entry);
     records.longestByDistance = updateRecord(records.longestByDistance, stats.distanceKm, entry);
     records.longestByDuration = updateRecord(records.longestByDuration, stats.durationSec, entry);
+    records.maxPeakAccel = updateRecord(records.maxPeakAccel, stats.maxPeakAccel, entry);
 
     const epochMs = entry.ride.metadata.recordingEpochMs;
     if (epochMs != null) {
@@ -92,6 +96,37 @@ export function computeInsights(rides: RideEntry[], locale: string, rideFallback
   overTime.sort((a, b) => a.epochMs - b.epochMs);
 
   return { totals, records, overTime };
+}
+
+export interface WeatherAchievementFlags {
+  hasRain: boolean;
+  hasClear: boolean;
+  hasCold: boolean;
+}
+
+/** "Cached weather indicates cold" threshold, °C. */
+const COLD_THRESHOLD_C = 5;
+
+/** Cheap metadata-only pass (not a raw-ride-data recompute — `weather` is
+ * already cached per RideEntry, fetched lazily the first time a ride is
+ * opened; see hooks/useRideWeather.ts). Rides never opened simply have no
+ * cached weather and are skipped, not treated as a failure. Reuses the
+ * same rain/clear code classification as the rest of the app's weather
+ * display (see lib/weatherIcons.ts) rather than re-deriving one. */
+export function computeWeatherAchievementFlags(rides: RideEntry[]): WeatherAchievementFlags {
+  let hasRain = false;
+  let hasClear = false;
+  let hasCold = false;
+
+  for (const entry of rides) {
+    const weather = entry.weather;
+    if (!weather) continue;
+    if (weather.weatherCode != null && RAIN_WEATHER_CODES.has(weather.weatherCode)) hasRain = true;
+    if (weather.weatherCode != null && CLEAR_WEATHER_CODES.has(weather.weatherCode)) hasClear = true;
+    if (weather.temperature != null && weather.temperature < COLD_THRESHOLD_C) hasCold = true;
+  }
+
+  return { hasRain, hasClear, hasCold };
 }
 
 /** YYYY-MM-DD in the given timezone (or the runtime's local timezone if

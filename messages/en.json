@@ -227,7 +227,56 @@
     "rideFrequency": "Ride frequency",
     "rideFrequencySubtext": "Last 12 months, shaded by distance ridden that day.",
     "ridesOverTime": "Rides over time",
-    "noDatedRides": "No dated rides to chart yet."
+    "noDatedRides": "No dated rides to chart yet.",
+    "achievements": {
+      "title": "Achievements",
+      "subtitle": "Milestones earned across every saved ride.",
+      "unlocked": "Unlocked",
+      "categories": {
+        "distance": "Distance",
+        "speed": "Speed",
+        "lean": "Lean angle",
+        "rides": "Ride count",
+        "acceleration": "Acceleration",
+        "weather": "Weather",
+        "bike": "Bike"
+      },
+      "progress": {
+        "distance": "{current} / {target} km",
+        "speed": "{current} / {target} {unit}",
+        "lean": "{current} / {target}°",
+        "rides": "{current} / {target}",
+        "acceleration": "{current} / {target} m/s²",
+        "weather": "{current} / {target}",
+        "bike": "{current} / {target}"
+      },
+      "items": {
+        "firstSteps": { "title": "First Steps", "description": "Ride 10 km total." },
+        "gettingSomewhere": { "title": "Getting Somewhere", "description": "Ride 100 km total." },
+        "explorer": { "title": "Explorer", "description": "Ride 500 km total." },
+        "longHauler": { "title": "Long Hauler", "description": "Ride 1,000 km total." },
+        "toTheMoon": { "title": "To the Moon", "description": "Ride 5,000 km total." },
+        "quick": { "title": "Quick", "description": "Hit 100 km/h on a ride." },
+        "fast": { "title": "Fast", "description": "Hit 150 km/h on a ride." },
+        "blisteringlyFast": { "title": "Blisteringly Fast", "description": "Hit 200 km/h on a ride." },
+        "gettingAFeelForIt": { "title": "Getting a Feel For It", "description": "Lean 20° to either side." },
+        "confident": { "title": "Confident", "description": "Lean 35° to either side." },
+        "kneeDown": { "title": "Knee Down", "description": "Lean 50° to either side." },
+        "firstRide": { "title": "First Ride", "description": "Log your first ride." },
+        "regular": { "title": "Regular", "description": "Log 10 rides." },
+        "dedicated": { "title": "Dedicated", "description": "Log 50 rides." },
+        "heavyBraking": { "title": "Heavy Braking", "description": "Hit 12 m/s² of peak G-force on a ride." },
+        "whiteKnuckle": { "title": "White Knuckle", "description": "Hit 16 m/s² of peak G-force on a ride." },
+        "rainOrShine": { "title": "Rain or Shine", "description": "Log a ride with rain in its cached weather." },
+        "coldStart": { "title": "Cold Start", "description": "Log a ride with a cached temperature below 5°C." },
+        "sunnyRide": { "title": "Sunny Ride", "description": "Log a ride with clear or sunny cached weather." },
+        "bonded": {
+          "title": "Bonded",
+          "description": "Add a bike to your account.",
+          "lockedMessage": "<link>Add your bike</link> to your account to achieve this milestone."
+        }
+      }
+    }
   },
   "map": {
     "loading": "Loading map…",
