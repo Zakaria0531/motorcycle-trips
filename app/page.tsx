@@ -5,6 +5,7 @@ import dynamic from "next/dynamic";
 import { useRouter } from "next/navigation";
 import { useCallback } from "react";
 import HeroRouteBackground from "@/components/HeroRouteBackground";
+import HomeSignInCard from "@/components/HomeSignInCard";
 import RidesLibrary from "@/components/RidesLibrary";
 import UploadZone from "@/components/UploadZone";
 import { useRides } from "@/hooks/useRides";
@@ -25,7 +26,7 @@ const RouteHero = dynamic(() => import("@/components/RouteHero"), {
 
 export default function Home() {
   const router = useRouter();
-  const { saveRide } = useRides();
+  const { saveRide, user, authLoading } = useRides();
   const t = useTranslations("home");
   const tStats = useTranslations("statsDashboard");
   const locale = useLocale() as AppLocale;
@@ -101,6 +102,12 @@ export default function Home() {
             <RouteHero />
           </div>
         </div>
+
+        {!authLoading && !user && (
+          <div className="mt-10">
+            <HomeSignInCard />
+          </div>
+        )}
 
         <div className="mt-16">
           <RidesLibrary />

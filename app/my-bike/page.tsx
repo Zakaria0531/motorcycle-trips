@@ -2,11 +2,11 @@
 
 import { motion, useReducedMotion } from "framer-motion";
 import { useLocale, useTranslations } from "next-intl";
-import { useRouter } from "next/navigation";
 import { useEffect, useState, type SubmitEvent } from "react";
 import BikeForm, { EMPTY_BIKE_FORM_VALUES, type BikeFormValues } from "@/components/BikeForm";
 import BikeFunFacts from "@/components/BikeFunFacts";
 import BikeSkeleton from "@/components/BikeSkeleton";
+import GoogleIcon from "@/components/GoogleIcon";
 import StatTile from "@/components/StatTile";
 import { useRides } from "@/hooks/useRides";
 import type { AppLocale } from "@/i18n/request";
@@ -229,18 +229,32 @@ function MyBikeHeader() {
   );
 }
 
+function SignInPrompt() {
+  const { signInWithGoogle } = useRides();
+  const t = useTranslations("myBike");
+
+  return (
+    <div className="mt-16 py-8 text-center">
+      <p className="text-sm text-neutral-400">{t("signIn.message")}</p>
+      <button
+        type="button"
+        onClick={signInWithGoogle}
+        className="mt-6 inline-flex items-center justify-center gap-2 rounded-lg border border-border-subtle bg-surface-raised px-4 py-2 text-sm font-medium text-neutral-200 transition hover:text-white cursor-pointer"
+      >
+        <GoogleIcon size={16} />
+        {t("signIn.button")}
+      </button>
+    </div>
+  );
+}
+
 export default function MyBikePage() {
   const { user, authLoading } = useRides();
-  const router = useRouter();
   const t = useTranslations("myBike");
   const shouldReduceMotion = useReducedMotion();
   // undefined = not loaded yet, null = loaded, no bike record exists.
   const [bike, setBike] = useState<Bike | null | undefined>(undefined);
   const [loadError, setLoadError] = useState<string | null>(null);
-
-  useEffect(() => {
-    if (!authLoading && !user) router.replace("/");
-  }, [authLoading, user, router]);
 
   useEffect(() => {
     if (!user) return;
@@ -257,7 +271,37 @@ export default function MyBikePage() {
     };
   }, [user, t]);
 
-  if (authLoading || !user || (bike === undefined && !loadError)) {
+  if (authLoading) {
+    return (
+      <main className="flex-1 px-4 pb-16 pt-10 sm:px-8 md:pt-14">
+        <div className="mx-auto max-w-2xl">
+          <MyBikeHeader />
+          <div className="mt-8">
+            <BikeSkeleton />
+          </div>
+        </div>
+      </main>
+    );
+  }
+
+  // Signed-out visitors stay on this page — no manual redirect — and see
+  // an inline prompt explaining what "My Bike" is and how to add one,
+  // rather than getting bounced to "/". Once signInWithGoogle completes,
+  // `user` flips to non-null through the normal auth listener in
+  // useRides, and this component re-renders straight into the bike-loading
+  // effect above, no extra wiring needed.
+  if (!user) {
+    return (
+      <main className="flex-1 px-4 pb-16 pt-10 sm:px-8 md:pt-14">
+        <div className="mx-auto max-w-2xl">
+          <MyBikeHeader />
+          <SignInPrompt />
+        </div>
+      </main>
+    );
+  }
+
+  if (bike === undefined && !loadError) {
     return (
       <main className="flex-1 px-4 pb-16 pt-10 sm:px-8 md:pt-14">
         <div className="mx-auto max-w-2xl">

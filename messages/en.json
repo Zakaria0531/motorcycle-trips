@@ -23,6 +23,10 @@
     "hero": {
       "headline": "Every ride, replayed as a line.",
       "subtext": "Drop a Sensor Logger export and get a real map of the route, a full stats readout, and a marker that retraces the ride in sync with recorded speed."
+    },
+    "signIn": {
+      "message": "Sign in with Google to keep your rides synced across devices and add your own bike to your account.",
+      "button": "Sign in with Google"
     }
   },
   "upload": {
@@ -197,7 +201,11 @@
     "lookingUp": "Looking up…",
     "lookupErrorFallback": "Lookup failed",
     "notFoundNotice": "Couldn't automatically retrieve vehicle information for this plate. Enter the details manually below.",
-    "weightUnit": "kg"
+    "weightUnit": "kg",
+    "signIn": {
+      "message": "Sign in with Google to add your bike",
+      "button": "Sign in with Google"
+    }
   },
   "insights": {
     "loading": "Loading insights…",

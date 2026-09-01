@@ -23,6 +23,10 @@
     "hero": {
       "headline": "Elke rit, afgespeeld als een lijn.",
       "subtext": "Zet er een Sensor Logger-export in en krijg een echte kaart van de route, een volledig statistiekenoverzicht en een marker die de rit naspeelt op basis van de opgenomen snelheid."
+    },
+    "signIn": {
+      "message": "Log in met Google om je ritten te synchroniseren tussen apparaten en je eigen motor aan je account toe te voegen.",
+      "button": "Inloggen met Google"
     }
   },
   "upload": {
@@ -32,7 +36,7 @@
     "toastSuccess": "Rit opgeslagen",
     "toastErrorFallback": "Kon de rit-export niet verwerken.",
     "loadingTitle": "Ritgegevens verwerken…",
-    "loadingSubtext": "Uitpakken, GPS-punten opschonen en sensordata samenvoegen",
+    "loadingSubtext": "Verwerken, GPS-punten opschonen en sensordata samenvoegen",
     "idleTitle": "Sleep hier een Sensor Logger-export naartoe, of klik om te bladeren",
     "idleSubtext": "Verwacht een .zip met Location.csv, Orientation.csv, Accelerometer.csv, Metadata.csv"
   },
@@ -42,7 +46,7 @@
     "saved": "{count} opgeslagen",
     "statsLine": "{distance} km · {speed} km/u max",
     "untitled": "Naamloze rit",
-    "rename": "Hernoemen",
+    "rename": "Naam wijzigen",
     "renameAria": "Hernoem {label}",
     "delete": "Verwijderen",
     "deleting": "Verwijderen…",
@@ -66,8 +70,8 @@
     "maxLeanLeft": "Max. hoek links",
     "maxLeanRight": "Max. hoek rechts",
     "maxPeakAccel": "Max. piekversnelling",
-    "leanCaveat": "Benadering — ervan uitgaande dat de telefoon stevig en waterpas gemonteerd was. Links/rechts is niet geverifieerd tegen een bocht met bekende richting.",
-    "peakAccelNote": "Korte pieken kunnen ook drempels zijn, geen aanhoudende g-krachten"
+    "leanCaveat": "Benadering — ervan uitgaande dat de telefoon stevig en verticaal gemonteerd was.",
+    "peakAccelNote": "Korte pieken kunnen ook drempel of trillingen zijn, geen aanhoudende g-krachten"
   },
   "replayControls": {
     "pause": "Pauzeren",
@@ -197,7 +201,11 @@
     "lookingUp": "Opzoeken…",
     "lookupErrorFallback": "Opzoeken mislukt",
     "notFoundNotice": "Kon voor dit kenteken geen voertuiggegevens ophalen. Vul de gegevens hieronder handmatig in.",
-    "weightUnit": "kg"
+    "weightUnit": "kg",
+    "signIn": {
+      "message": "Log in met Google om je motor toe te voegen",
+      "button": "Inloggen met Google"
+    }
   },
   "insights": {
     "loading": "Inzichten laden…",
@@ -245,14 +253,14 @@
     "metaTitle": "Over — Ride Replay",
     "title": "Over deze app",
     "intro": "Ride Replay maakt van een Sensor Logger-export van een motorrit opgeschoonde statistieken, een echte plattegrond van de route en een geanimeerde herhaling gesynchroniseerd met de opgenomen snelheid.",
-    "builtBy": "Gemaakt door Zakaria Hader — een motorrijder die zijn rittenn op een mooie manier wilde terugkijken, niet alleen een telefoon vol ruwe GPS-punten.",
+    "builtBy": "Gemaakt door Zakaria Hader — een motorrijder die zijn ritten op een mooie manier wilde terugkijken, niet alleen een telefoon vol ruwe GPS-punten.",
     "howItWorksTitle": "Hoe het werkt",
-    "howItWorksBody": "Sensordata wordt vastgelegd met <sensorLoggerLink>Sensor Logger</sensorLoggerLink>, een gratis telefoon-app die GPS-locatie, oriëntatie en versnellingsmetergegevens vastlegt terwijl hij op de motor gemonteerd is. Upload de geëxporteerde .zip en de Location-, Orientation-, Accelerometer- en Metadata-CSV's worden geparsed en samengevoegd tot één tijdlijn per seconde — waarbij onderweg snelheid, hoek, versnellingspieken en rij-/stilstandstatus worden berekend. Het resultaat is een echte plattegrond van de route, een volledig statistiekendashboard en een marker die de rit naspeelt op basis van de opgenomen snelheid.",
+    "howItWorksBody": "Sensordata wordt vastgelegd met <sensorLoggerLink>Sensor Logger</sensorLoggerLink>, een gratis telefoon-app die GPS-locatie, oriëntatie en versnellingsmetergegevens vastlegt terwijl hij op de motor gemonteerd is. Upload de geëxporteerde .zip en de Location-, Orientation-, Accelerometer- en Metadata-CSV's worden geanalyseerd en samengevoegd waarbij onderweg snelheid, hoek, versnellingspieken en rij-/stilstandstatus worden berekend. Het resultaat is een echte plattegrond van de route, een volledig statistiekendashboard en een marker die de rit naspeelt op basis van de opgenomen snelheid.",
     "downloadIos": "Downloaden voor iOS",
     "downloadAndroid": "Downloaden voor Android",
     "creditsTitle": "Credits & techniek",
-    "creditsBody": "Gebouwd met Next.js, React en TypeScript, gestyled met Tailwind CSS. Kaarten draaien op Leaflet en OpenStreetMap, met leaflet-gesture-handling die ervoor zorgt dat paginascroll en kaartinteractie elkaar niet in de weg zitten op touch en trackpad. Grafieken worden gerenderd met Recharts. Rit-exports worden geparsed met PapaParse en uitgepakt met JSZip. Ingelogde accounts en cloudopslag van ritten draaien op Supabase; het weer op het startmoment van elke rit komt van Open-Meteo.",
-    "sourceTitle": "Broncode",
+    "creditsBody": "Ontwikkeld met Next.js, React en TypeScript, gestyled met Tailwind CSS. Kaarten draaien op Leaflet en OpenStreetMap. Grafieken worden gerenderd met Recharts. Rit-exports worden geparsed met PapaParse en uitgepakt met JSZip. Ingelogde accounts en cloudopslag van ritten draaien op Supabase; het weer op het startmoment van elke rit komt van Open-Meteo.",
+    "sourceTitle": "Source code",
     "sourceBody": "Ride Replay is open source. Bekijk de code, meld issues, of draag bij op GitHub."
   },
   "account": {
@@ -296,8 +304,8 @@
     "displayNameErrorFallback": "Kon weergavenaam niet bijwerken",
     "rideDeleted": "Rit verwijderd",
     "rideDeleteErrorFallback": "Kon rit niet verwijderen",
-    "rideRenamed": "Hernoemd naar \"{name}\"",
-    "rideRenameErrorFallback": "Kon rit niet hernoemen",
+    "rideRenamed": "Naam gewijzigd in \"{name}\"",
+    "rideRenameErrorFallback": "Kon naam niet wijzigen",
     "yourAccount": "je account"
   },
   "apiErrors": {
