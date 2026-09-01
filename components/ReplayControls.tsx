@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { PLAYBACK_SPEEDS, type PlaybackSpeed } from "@/hooks/useReplay";
 import type { InterpolatedState } from "@/lib/replay";
 
@@ -44,6 +45,8 @@ export default function ReplayControls({
   follow,
   onToggleFollow,
 }: ReplayControlsProps) {
+  const t = useTranslations("replayControls");
+  const tUnits = useTranslations("units");
   return (
     <div className="flex flex-col gap-3 rounded-lg border border-border-subtle bg-surface p-4">
       <div className="flex items-center gap-3">
@@ -51,7 +54,7 @@ export default function ReplayControls({
           type="button"
           onClick={onToggle}
           className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-accent text-white transition hover:brightness-110 active:brightness-95"
-          aria-label={playing ? "Pause" : "Play"}
+          aria-label={playing ? t("pause") : t("play")}
         >
           {playing ? (
             <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor">
@@ -82,7 +85,7 @@ export default function ReplayControls({
 
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-2">
-          <span className="text-xs text-neutral-500">Speed</span>
+          <span className="text-xs text-neutral-500">{t("speed")}</span>
           <div className="flex overflow-hidden rounded-lg border border-border-subtle">
             {PLAYBACK_SPEEDS.map((s) => (
               <button
@@ -109,17 +112,17 @@ export default function ReplayControls({
                 : "border-border-subtle bg-surface-raised text-neutral-400 hover:text-neutral-200"
             }`}
           >
-            Follow map {follow ? "on" : "off"}
+            {follow ? t("followOn") : t("followOff")}
           </button>
         </div>
 
         <div className="flex items-center gap-4 font-mono text-xs text-neutral-300">
           <span>
-            <span className="text-neutral-500">Speed </span>
-            {current ? current.speedKmh.toFixed(0) : "0"} km/h
+            <span className="text-neutral-500">{t("currentSpeed")} </span>
+            {current ? current.speedKmh.toFixed(0) : "0"} {tUnits("kmh")}
           </span>
           <span>
-            <span className="text-neutral-500">Lean </span>
+            <span className="text-neutral-500">{t("currentLean")} </span>
             {current ? current.rollSmooth.toFixed(0) : "0"}&deg;
           </span>
         </div>

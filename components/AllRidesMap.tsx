@@ -1,13 +1,16 @@
 "use client";
 
 import L from "leaflet";
+import { useLocale, useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 import { MapContainer, Polyline, Tooltip } from "react-leaflet";
+import type { AppLocale } from "@/i18n/request";
 import { routeColorForId } from "@/lib/colorScale";
+import { intlLocaleFor } from "@/lib/locale-format";
 import { getRideEntryLabel } from "@/lib/rideEntry";
 import type { RideEntry } from "@/lib/types";
-import RideMapTileLayer, { GESTURE_HANDLING_OPTIONS, keepMouseDragAlwaysEnabled } from "./RideMapTileLayer";
+import RideMapTileLayer, { keepMouseDragAlwaysEnabled, useGestureHandlingOptions } from "./RideMapTileLayer";
 
 interface AllRidesMapProps {
   rides: RideEntry[];
@@ -26,6 +29,9 @@ interface Route {
 
 export default function AllRidesMap({ rides, hiddenIds }: AllRidesMapProps) {
   const router = useRouter();
+  const t = useTranslations("rideLog");
+  const intlLocale = intlLocaleFor(useLocale() as AppLocale);
+  const gestureHandlingOptions = useGestureHandlingOptions();
   const [map, setMap] = useState<L.Map | null>(null);
   const [hoveredId, setHoveredId] = useState<string | null>(null);
 
@@ -47,9 +53,9 @@ export default function AllRidesMap({ rides, hiddenIds }: AllRidesMapProps) {
           entry: r,
           positions: r.ride.points.map((p): [number, number] => [p.lat, p.lon]),
           color: routeColorForId(r.id),
-          label: getRideEntryLabel(r),
+          label: getRideEntryLabel(r, intlLocale, t("untitled")),
         })),
-    [rides]
+    [rides, intlLocale, t]
   );
 
   const visibleRoutes = useMemo(
@@ -88,7 +94,7 @@ export default function AllRidesMap({ rides, hiddenIds }: AllRidesMapProps) {
       className="h-full w-full"
       preferCanvas
       gestureHandling
-      gestureHandlingOptions={GESTURE_HANDLING_OPTIONS}
+      gestureHandlingOptions={gestureHandlingOptions}
     >
       <RideMapTileLayer />
 

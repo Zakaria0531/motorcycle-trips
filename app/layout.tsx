@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import { IBM_Plex_Mono, IBM_Plex_Sans, Rajdhani } from "next/font/google";
+import { NextIntlClientProvider } from "next-intl";
+import { getLocale, getMessages } from "next-intl/server";
 import { Toaster } from "sonner";
 import MigratePrompt from "@/components/MigratePrompt";
 import NavBar from "@/components/NavBar";
@@ -36,18 +38,23 @@ export const metadata: Metadata = {
   description: "Motorcycle ride replay and analysis from Sensor Logger exports",
 };
 
-export default function RootLayout({ children }: LayoutProps<"/">) {
+export default async function RootLayout({ children }: LayoutProps<"/">) {
+  const locale = await getLocale();
+  const messages = await getMessages();
+
   return (
     <html
-      lang="en"
+      lang={locale}
       className={`${bodyFont.variable} ${dataFont.variable} ${displayFont.variable} h-full dark`}
     >
       <body className="min-h-full flex flex-col bg-neutral-950 text-neutral-100 antialiased pb-24 md:pb-0 md:pt-20">
-        <RidesProvider>
-          <NavBar />
-          <MigratePrompt />
-          {children}
-        </RidesProvider>
+        <NextIntlClientProvider locale={locale} messages={messages}>
+          <RidesProvider>
+            <NavBar />
+            <MigratePrompt />
+            {children}
+          </RidesProvider>
+        </NextIntlClientProvider>
         {/* top-center on every breakpoint — the bottom nav is fixed to
             the bottom on mobile (bottom-4) and the top on desktop
             (md:top-4), so top-center is the one position that never

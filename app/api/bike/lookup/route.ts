@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { getTranslations } from "next-intl/server";
 
 const RDW_URL = "https://opendata.rdw.nl/resource/m9d7-ebf2.json";
 
@@ -27,12 +28,13 @@ function parseRdwDate(raw: string | undefined): string | null {
  * lookup/field-mapping logic in one place, even though the endpoint
  * itself needs no API key. */
 export async function GET(request: Request) {
+  const t = await getTranslations("apiErrors");
   const { searchParams } = new URL(request.url);
   const raw = searchParams.get("kenteken");
   const kenteken = raw?.replace(/[\s-]/g, "").toUpperCase() ?? "";
 
   if (!kenteken) {
-    return NextResponse.json({ error: "kenteken is required" }, { status: 400 });
+    return NextResponse.json({ error: t("kentekenRequired") }, { status: 400 });
   }
 
   const url = new URL(RDW_URL);
@@ -42,11 +44,11 @@ export async function GET(request: Request) {
   try {
     upstream = await fetch(url.toString());
   } catch {
-    return NextResponse.json({ error: "Could not reach the RDW vehicle registry" }, { status: 502 });
+    return NextResponse.json({ error: t("rdwUnreachable") }, { status: 502 });
   }
 
   if (!upstream.ok) {
-    return NextResponse.json({ error: "RDW rejected the request" }, { status: 502 });
+    return NextResponse.json({ error: t("rdwRejected") }, { status: 502 });
   }
 
   const results: RdwVehicle[] = await upstream.json();

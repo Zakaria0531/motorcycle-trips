@@ -1,8 +1,12 @@
 "use client";
 
+import { enUS, nl } from "date-fns/locale";
+import { useLocale } from "next-intl";
 import { useState } from "react";
 import { Calendar } from "@/components/ui/calendar";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import type { AppLocale } from "@/i18n/request";
+import { intlLocaleFor } from "@/lib/locale-format";
 
 interface DatePickerProps {
   /** ISO "YYYY-MM-DD", or "" for no selection — matches the plain
@@ -31,14 +35,12 @@ function toIsoDate(date: Date): string {
  * BikeForm.tsx) so it doesn't read as a different kind of control
  * sitting in the same form, opening a calendar popover instead of the
  * browser's native (and, per the prior fix, barely-visible) picker. */
-export default function DatePicker({
-  value,
-  onChange,
-  disabled,
-  placeholder = "Select date",
-}: DatePickerProps) {
+export default function DatePicker({ value, onChange, disabled, placeholder }: DatePickerProps) {
   const [open, setOpen] = useState(false);
   const selected = parseIsoDate(value);
+  const locale = useLocale() as AppLocale;
+  const intlLocale = intlLocaleFor(locale);
+  const dateFnsLocale = locale === "nl" ? nl : enUS;
 
   return (
     <Popover open={open} onOpenChange={setOpen}>
@@ -47,7 +49,7 @@ export default function DatePicker({
         className="w-full rounded-lg border border-border-subtle bg-transparent px-3 py-2 text-left text-sm text-neutral-200 transition focus:border-accent/50 focus:outline-none disabled:opacity-50 aria-expanded:border-accent/50"
       >
         {selected ? (
-          new Intl.DateTimeFormat(undefined, { dateStyle: "medium" }).format(selected)
+          new Intl.DateTimeFormat(intlLocale, { dateStyle: "medium" }).format(selected)
         ) : (
           <span className="text-neutral-500">{placeholder}</span>
         )}
@@ -57,6 +59,7 @@ export default function DatePicker({
           mode="single"
           selected={selected}
           defaultMonth={selected}
+          locale={dateFnsLocale}
           autoFocus
           onSelect={(date) => {
             if (!date) return;

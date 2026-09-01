@@ -1,32 +1,35 @@
 "use client";
 
+import { useLocale, useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import StatTile from "@/components/StatTile";
 import { useRides } from "@/hooks/useRides";
+import type { AppLocale } from "@/i18n/request";
+import { intlLocaleFor } from "@/lib/locale-format";
 import { formatRideDate } from "@/lib/stats";
 import { displayNameForUser } from "@/lib/userDisplay";
 
 const INPUT_CLASS =
   "w-full rounded-lg border border-border-subtle bg-transparent px-3 py-2 text-sm text-neutral-200 transition focus:border-accent/50 focus:outline-none disabled:opacity-50";
 
-const DELETE_CONFIRM_PHRASE = "DELETE";
-
 function ProfileSection() {
   const { user, updateDisplayName } = useRides();
-  const [draft, setDraft] = useState(() => (user ? displayNameForUser(user) : ""));
+  const t = useTranslations("account.profile");
+  const tToasts = useTranslations("toasts");
+  const [draft, setDraft] = useState(() => (user ? displayNameForUser(user, tToasts("yourAccount")) : ""));
   const [saving, setSaving] = useState(false);
 
   // Keep the field in sync if `user` changes out from under it (e.g. a
   // save from another tab comes back through getSession on refocus).
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect
-    if (user) setDraft(displayNameForUser(user));
-  }, [user]);
+    if (user) setDraft(displayNameForUser(user, tToasts("yourAccount")));
+  }, [user, tToasts]);
 
   if (!user) return null;
 
-  const currentName = displayNameForUser(user);
+  const currentName = displayNameForUser(user, tToasts("yourAccount"));
   const googleName =
     (user.user_metadata?.full_name as string | undefined) ??
     (user.user_metadata?.name as string | undefined) ??
@@ -43,7 +46,7 @@ function ProfileSection() {
   return (
     <section>
       <h2 className="font-display text-lg font-semibold tracking-wide text-neutral-200">
-        Profile
+        {t("title")}
       </h2>
 
       <div className="mt-4 flex items-center gap-3">
@@ -66,7 +69,7 @@ function ProfileSection() {
 
       <div className="mt-5">
         <label htmlFor="display-name" className="block text-xs font-medium text-neutral-400">
-          Display name
+          {t("displayName")}
         </label>
         <div className="mt-1.5 flex flex-col gap-2 sm:flex-row">
           <input
@@ -75,7 +78,7 @@ function ProfileSection() {
             value={draft}
             disabled={saving}
             onChange={(e) => setDraft(e.target.value)}
-            placeholder={googleName ?? "Your name"}
+            placeholder={googleName ?? t("namePlaceholder")}
             className={INPUT_CLASS}
           />
           <button
@@ -84,14 +87,11 @@ function ProfileSection() {
             disabled={saving || unchanged}
             className="shrink-0 rounded-lg border border-border-subtle bg-surface-raised px-4 py-2 text-sm font-medium text-neutral-200 transition hover:text-white disabled:cursor-not-allowed disabled:opacity-50"
           >
-            {saving ? "Saving…" : "Save"}
+            {saving ? t("saving") : t("save")}
           </button>
         </div>
         {googleName && (
-          <p className="mt-1.5 text-xs text-neutral-500">
-            Google account name: {googleName}. Leave this field blank to use it instead of a
-            custom name.
-          </p>
+          <p className="mt-1.5 text-xs text-neutral-500">{t("googleNameNote", { name: googleName })}</p>
         )}
       </div>
     </section>
@@ -100,18 +100,20 @@ function ProfileSection() {
 
 function StatsSection() {
   const { rides, ridesLoading, user } = useRides();
+  const t = useTranslations("account.stats");
+  const intlLocale = intlLocaleFor(useLocale() as AppLocale);
   if (!user) return null;
 
-  const memberSince = formatRideDate(new Date(user.created_at).getTime(), null) ?? "—";
+  const memberSince = formatRideDate(new Date(user.created_at).getTime(), null, intlLocale) ?? "—";
 
   return (
     <section className="mt-10 border-t border-border-subtle pt-8">
       <h2 className="font-display text-lg font-semibold tracking-wide text-neutral-200">
-        Account stats
+        {t("title")}
       </h2>
       <div className="mt-3 grid grid-cols-2 gap-3">
-        <StatTile label="Rides saved" value={ridesLoading ? "…" : String(rides.length)} />
-        <StatTile label="Member since" value={memberSince} />
+        <StatTile label={t("ridesSaved")} value={ridesLoading ? "…" : String(rides.length)} />
+        <StatTile label={t("memberSince")} value={memberSince} />
       </div>
     </section>
   );
@@ -120,6 +122,7 @@ function StatsSection() {
 function SignOutSection() {
   const { signOut } = useRides();
   const router = useRouter();
+  const t = useTranslations("account.signOut");
   const [signingOut, setSigningOut] = useState(false);
 
   const handleSignOut = async () => {
@@ -131,24 +134,24 @@ function SignOutSection() {
   return (
     <section className="mt-10 border-t border-border-subtle pt-8">
       <h2 className="font-display text-lg font-semibold tracking-wide text-neutral-200">
-        Sign out
+        {t("title")}
       </h2>
-      <p className="mt-2 text-sm text-neutral-400">
-        Sign out of this device. Your rides stay saved in the cloud.
-      </p>
+      <p className="mt-2 text-sm text-neutral-400">{t("description")}</p>
       <button
         type="button"
         onClick={handleSignOut}
         disabled={signingOut}
         className="mt-3 rounded-lg border border-border-subtle bg-surface-raised px-4 py-2 text-sm font-medium text-neutral-200 transition hover:text-white disabled:cursor-not-allowed disabled:opacity-50"
       >
-        {signingOut ? "Signing out…" : "Sign out"}
+        {signingOut ? t("signingOut") : t("button")}
       </button>
     </section>
   );
 }
 
 function DangerZoneSection() {
+  const t = useTranslations("account.dangerZone");
+  const confirmPhrase = t("confirmPhrase");
   const [expanded, setExpanded] = useState(false);
   const [confirmText, setConfirmText] = useState("");
   const [deleting, setDeleting] = useState(false);
@@ -156,7 +159,7 @@ function DangerZoneSection() {
   const { signOut } = useRides();
   const router = useRouter();
 
-  const canDelete = confirmText === DELETE_CONFIRM_PHRASE && !deleting;
+  const canDelete = confirmText === confirmPhrase && !deleting;
 
   const handleDelete = async () => {
     if (!canDelete) return;
@@ -165,7 +168,7 @@ function DangerZoneSection() {
     try {
       const res = await fetch("/api/account/delete", { method: "POST" });
       const json = await res.json().catch(() => ({}));
-      if (!res.ok) throw new Error(json.error || "Failed to delete account");
+      if (!res.ok) throw new Error(json.error || t("errorFallback"));
       // The account is already gone server-side by this point — this
       // call just clears the now-invalid local session, best-effort.
       // Awaiting it first means the auth listener's SIGNED_OUT update to
@@ -178,7 +181,7 @@ function DangerZoneSection() {
       }
       router.push("/");
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Failed to delete account");
+      setError(err instanceof Error ? err.message : t("errorFallback"));
       setDeleting(false);
     }
   };
@@ -186,12 +189,9 @@ function DangerZoneSection() {
   return (
     <section className="mt-10 border-t border-redline/30 pt-8">
       <h2 className="font-display text-lg font-semibold tracking-wide text-redline">
-        Danger zone
+        {t("title")}
       </h2>
-      <p className="mt-2 text-sm text-neutral-400">
-        Permanently delete your account and every ride you&apos;ve saved. This cannot be
-        undone.
-      </p>
+      <p className="mt-2 text-sm text-neutral-400">{t("description")}</p>
 
       {!expanded ? (
         <button
@@ -199,20 +199,22 @@ function DangerZoneSection() {
           onClick={() => setExpanded(true)}
           className="mt-3 rounded-lg border border-redline/40 bg-redline/10 px-4 py-2 text-sm font-medium text-redline transition hover:bg-redline/20"
         >
-          Delete account
+          {t("deleteAccount")}
         </button>
       ) : (
         <div className="mt-3 rounded-lg border border-redline/40 bg-redline/5 p-4">
           <p className="text-sm text-neutral-300">
-            This will permanently delete your account and all saved rides. Type{" "}
-            <span className="font-mono text-redline">{DELETE_CONFIRM_PHRASE}</span> to confirm.
+            {t.rich("confirmPrompt", {
+              phrase: confirmPhrase,
+              styled: (chunks) => <span className="font-mono text-redline">{chunks}</span>,
+            })}
           </p>
           <input
             type="text"
             value={confirmText}
             disabled={deleting}
             onChange={(e) => setConfirmText(e.target.value)}
-            placeholder={DELETE_CONFIRM_PHRASE}
+            placeholder={confirmPhrase}
             className={`${INPUT_CLASS} mt-3 max-w-xs font-mono`}
           />
           {error && <p className="mt-2 text-xs text-redline">{error}</p>}
@@ -223,7 +225,7 @@ function DangerZoneSection() {
               disabled={!canDelete}
               className="rounded-lg bg-redline px-4 py-2 text-sm font-medium text-white transition hover:bg-redline/90 disabled:cursor-not-allowed disabled:opacity-50"
             >
-              {deleting ? "Deleting…" : "Permanently delete account"}
+              {deleting ? t("deleting") : t("confirmButton")}
             </button>
             <button
               type="button"
@@ -235,7 +237,7 @@ function DangerZoneSection() {
               disabled={deleting}
               className="rounded-lg border border-border-subtle px-4 py-2 text-sm font-medium text-neutral-300 transition hover:text-white disabled:cursor-not-allowed disabled:opacity-50"
             >
-              Cancel
+              {t("cancel")}
             </button>
           </div>
         </div>
@@ -247,6 +249,7 @@ function DangerZoneSection() {
 export default function AccountPage() {
   const { user, authLoading } = useRides();
   const router = useRouter();
+  const t = useTranslations("account");
 
   useEffect(() => {
     if (!authLoading && !user) router.replace("/");
@@ -256,7 +259,7 @@ export default function AccountPage() {
     return (
       <main className="flex-1 px-4 pb-16 pt-10 sm:px-8 md:pt-14">
         <div className="mx-auto max-w-2xl py-24 text-center font-mono text-sm text-neutral-500">
-          Loading account…
+          {t("loading")}
         </div>
       </main>
     );
@@ -266,7 +269,7 @@ export default function AccountPage() {
     <main className="flex-1 px-4 pb-16 pt-10 sm:px-8 md:pt-14">
       <div className="mx-auto max-w-2xl">
         <h1 className="font-display text-3xl font-semibold tracking-tight text-neutral-100 sm:text-4xl">
-          Account
+          {t("title")}
         </h1>
 
         <div className="mt-8">

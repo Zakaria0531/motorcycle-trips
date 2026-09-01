@@ -1,6 +1,7 @@
 "use client";
 
 import { motion, useReducedMotion } from "framer-motion";
+import { useLocale, useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
 import { useEffect, useState, type SubmitEvent } from "react";
 import BikeForm, { EMPTY_BIKE_FORM_VALUES, type BikeFormValues } from "@/components/BikeForm";
@@ -8,7 +9,9 @@ import BikeFunFacts from "@/components/BikeFunFacts";
 import BikeSkeleton from "@/components/BikeSkeleton";
 import StatTile from "@/components/StatTile";
 import { useRides } from "@/hooks/useRides";
+import type { AppLocale } from "@/i18n/request";
 import { loadBike, saveBike, type Bike, type BikeInput } from "@/lib/bike-cloud";
+import { intlLocaleFor } from "@/lib/locale-format";
 
 interface LookupResult {
   found: boolean;
@@ -21,11 +24,11 @@ interface LookupResult {
   firstRegistered?: string | null;
 }
 
-function formatDateReadable(iso: string | null): string {
+function formatDateReadable(iso: string | null, intlLocale: string): string {
   if (!iso) return "—";
   const date = new Date(`${iso}T00:00:00`);
   if (Number.isNaN(date.getTime())) return "—";
-  return new Intl.DateTimeFormat(undefined, { dateStyle: "medium" }).format(date);
+  return new Intl.DateTimeFormat(intlLocale, { dateStyle: "medium" }).format(date);
 }
 
 function bikeToFormValues(bike: Bike): BikeFormValues {
@@ -61,6 +64,8 @@ function BikeSetupFlow({
   userId: string;
   onSaved: (bike: Bike) => void;
 }) {
+  const t = useTranslations("myBike");
+  const tBikeForm = useTranslations("bikeForm");
   const [kenteken, setKenteken] = useState("");
   const [looking, setLooking] = useState(false);
   const [lookupResult, setLookupResult] = useState<LookupResult | null>(null);
@@ -75,10 +80,10 @@ function BikeSetupFlow({
     try {
       const res = await fetch(`/api/bike/lookup?kenteken=${encodeURIComponent(kenteken)}`);
       const json = await res.json().catch(() => ({}));
-      if (!res.ok) throw new Error(json.error || "Lookup failed");
+      if (!res.ok) throw new Error(json.error || t("lookupErrorFallback"));
       setLookupResult(json as LookupResult);
     } catch (err) {
-      setLookupError(err instanceof Error ? err.message : "Lookup failed");
+      setLookupError(err instanceof Error ? err.message : t("lookupErrorFallback"));
     } finally {
       setLooking(false);
     }
@@ -91,10 +96,7 @@ function BikeSetupFlow({
 
   return (
     <section className="mt-8">
-      <p className="text-sm leading-relaxed text-neutral-400">
-        Enter your motorcycle&apos;s license plate to automatically pull its details from the
-        Dutch RDW vehicle registry.
-      </p>
+      <p className="text-sm leading-relaxed text-neutral-400">{t("lookupIntro")}</p>
 
       <form onSubmit={handleLookup} className="mt-4 flex flex-col gap-2 sm:flex-row">
         <input
@@ -102,7 +104,7 @@ function BikeSetupFlow({
           value={kenteken}
           disabled={looking}
           onChange={(e) => setKenteken(e.target.value)}
-          placeholder="License plate (kenteken)"
+          placeholder={t("lookupPlaceholder")}
           className="w-full max-w-xs rounded-lg border border-border-subtle bg-transparent px-3 py-2 text-sm uppercase tracking-wide text-neutral-200 transition focus:border-accent/50 focus:outline-none disabled:opacity-50"
         />
         <button
@@ -110,7 +112,7 @@ function BikeSetupFlow({
           disabled={looking || !kenteken.trim()}
           className="shrink-0 rounded-lg border border-border-subtle bg-surface-raised px-4 py-2 text-sm font-medium text-neutral-200 transition hover:text-white disabled:cursor-not-allowed disabled:opacity-50"
         >
-          {looking ? "Looking up…" : "Look up"}
+          {looking ? t("lookingUp") : t("lookUp")}
         </button>
       </form>
       {lookupError && <p className="mt-2 text-sm text-redline">{lookupError}</p>}
@@ -127,12 +129,8 @@ function BikeSetupFlow({
               ? lookupToFormValues(lookupResult)
               : { ...EMPTY_BIKE_FORM_VALUES, licensePlate: kenteken.replace(/[\s-]/g, "").toUpperCase() }
           }
-          notice={
-            lookupResult.found
-              ? undefined
-              : "Couldn't automatically retrieve vehicle information for this plate. Enter the details manually below."
-          }
-          submitLabel="Save bike"
+          notice={lookupResult.found ? undefined : t("notFoundNotice")}
+          submitLabel={tBikeForm("saveBike")}
           onSubmit={handleSave}
         />
       )}
@@ -149,9 +147,12 @@ function BikeProfile({
   bike: Bike;
   onUpdated: (bike: Bike) => void;
 }) {
+  const t = useTranslations("myBike");
+  const tBikeForm = useTranslations("bikeForm");
+  const intlLocale = intlLocaleFor(useLocale() as AppLocale);
   const [editing, setEditing] = useState(false);
 
-  const heading = bike.nickname || [bike.brand, bike.model].filter(Boolean).join(" ") || "My bike";
+  const heading = bike.nickname || [bike.brand, bike.model].filter(Boolean).join(" ") || t("defaultHeading");
 
   const handleSave = async (input: BikeInput) => {
     const updated = await saveBike(userId, input);
@@ -164,7 +165,7 @@ function BikeProfile({
       <section className="mt-8">
         <BikeForm
           initialValues={bikeToFormValues(bike)}
-          submitLabel="Save changes"
+          submitLabel={tBikeForm("saveChanges")}
           onCancel={() => setEditing(false)}
           onSubmit={handleSave}
         />
@@ -184,21 +185,24 @@ function BikeProfile({
             onClick={() => setEditing(true)}
             className="shrink-0 text-xs font-medium text-neutral-400 transition hover:text-accent"
           >
-            Edit
+            {t("edit")}
           </button>
         </div>
         <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-3">
-          <StatTile label="License plate" value={bike.licensePlate || "—"} />
-          <StatTile label="Brand" value={bike.brand || "—"} />
-          <StatTile label="Model" value={bike.model || "—"} />
-          <StatTile label="Vehicle type" value={bike.vehicleType || "—"} />
-          <StatTile label="Color" value={bike.color || "—"} />
+          <StatTile label={tBikeForm("licensePlate")} value={bike.licensePlate || "—"} />
+          <StatTile label={tBikeForm("brand")} value={bike.brand || "—"} />
+          <StatTile label={tBikeForm("model")} value={bike.model || "—"} />
+          <StatTile label={tBikeForm("vehicleType")} value={bike.vehicleType || "—"} />
+          <StatTile label={tBikeForm("color")} value={bike.color || "—"} />
           <StatTile
-            label="Weight"
+            label={tBikeForm("weight")}
             value={bike.weightKg != null ? String(bike.weightKg) : "—"}
-            unit={bike.weightKg != null ? "kg" : undefined}
+            unit={bike.weightKg != null ? t("weightUnit") : undefined}
           />
-          <StatTile label="First registered" value={formatDateReadable(bike.firstRegistered)} />
+          <StatTile
+            label={tBikeForm("firstRegistered")}
+            value={formatDateReadable(bike.firstRegistered, intlLocale)}
+          />
         </div>
       </section>
 
@@ -214,14 +218,13 @@ function BikeProfile({
 }
 
 function MyBikeHeader() {
+  const t = useTranslations("myBike");
   return (
     <>
       <h1 className="font-display text-3xl font-semibold tracking-tight text-neutral-100 sm:text-4xl">
-        My Bike
+        {t("title")}
       </h1>
-      <p className="mt-2 max-w-md text-sm leading-relaxed text-neutral-400">
-        A just-for-fun profile of your motorcycle — not tied to any of your saved rides.
-      </p>
+      <p className="mt-2 max-w-md text-sm leading-relaxed text-neutral-400">{t("subtitle")}</p>
     </>
   );
 }
@@ -229,6 +232,7 @@ function MyBikeHeader() {
 export default function MyBikePage() {
   const { user, authLoading } = useRides();
   const router = useRouter();
+  const t = useTranslations("myBike");
   const shouldReduceMotion = useReducedMotion();
   // undefined = not loaded yet, null = loaded, no bike record exists.
   const [bike, setBike] = useState<Bike | null | undefined>(undefined);
@@ -246,12 +250,12 @@ export default function MyBikePage() {
         if (active) setBike(loaded);
       })
       .catch((err) => {
-        if (active) setLoadError(err instanceof Error ? err.message : "Failed to load your bike");
+        if (active) setLoadError(err instanceof Error ? err.message : t("loadErrorFallback"));
       });
     return () => {
       active = false;
     };
-  }, [user]);
+  }, [user, t]);
 
   if (authLoading || !user || (bike === undefined && !loadError)) {
     return (

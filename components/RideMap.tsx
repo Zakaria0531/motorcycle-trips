@@ -12,7 +12,7 @@ import {
 import { CircleMarker, MapContainer, Polyline, Popup } from "react-leaflet";
 import { colorForFraction } from "@/lib/colorScale";
 import type { RidePoint } from "@/lib/types";
-import RideMapTileLayer, { GESTURE_HANDLING_OPTIONS, keepMouseDragAlwaysEnabled } from "./RideMapTileLayer";
+import RideMapTileLayer, { keepMouseDragAlwaysEnabled, useGestureHandlingOptions } from "./RideMapTileLayer";
 
 export type ColorMode = "speed" | "lean";
 
@@ -55,6 +55,7 @@ function RideMapImpl(
   ref: React.ForwardedRef<RideMapHandle>
 ) {
   const [map, setMap] = useState<L.Map | null>(null);
+  const gestureHandlingOptions = useGestureHandlingOptions();
   const markerRef = useRef<L.Marker | null>(null);
   const boundsRef = useRef<L.LatLngBounds | null>(null);
   const [popupInfo, setPopupInfo] = useState<{
@@ -184,7 +185,7 @@ function RideMapImpl(
       boxZoom={interactive}
       keyboard={interactive}
       zoomControl={interactive}
-      {...(interactive ? { gestureHandling: true, gestureHandlingOptions: GESTURE_HANDLING_OPTIONS } : {})}
+      {...(interactive ? { gestureHandling: true, gestureHandlingOptions } : {})}
     >
       <RideMapTileLayer />
 

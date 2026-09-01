@@ -1,5 +1,6 @@
 "use client";
 
+import { useLocale, useTranslations } from "next-intl";
 import dynamic from "next/dynamic";
 import { useRouter } from "next/navigation";
 import { useCallback } from "react";
@@ -9,7 +10,9 @@ import UploadZone from "@/components/UploadZone";
 import { useRides } from "@/hooks/useRides";
 import { stripZipExtension } from "@/lib/storage";
 import { formatRideDate } from "@/lib/stats";
+import { intlLocaleFor } from "@/lib/locale-format";
 import type { CleanedRide } from "@/lib/types";
+import type { AppLocale } from "@/i18n/request";
 
 // RouteHero renders the real RideMap component (react-leaflet), which
 // calls into Leaflet at module scope (L.divIcon(...) for the replay
@@ -23,16 +26,26 @@ const RouteHero = dynamic(() => import("@/components/RouteHero"), {
 export default function Home() {
   const router = useRouter();
   const { saveRide } = useRides();
+  const t = useTranslations("home");
+  const tStats = useTranslations("statsDashboard");
+  const locale = useLocale() as AppLocale;
+  const intlLocale = intlLocaleFor(locale);
 
   const handleLoaded = useCallback(
     async (cleaned: CleanedRide, fileName: string) => {
+      const date =
+        formatRideDate(
+          cleaned.metadata.recordingEpochMs,
+          cleaned.metadata.recordingTimezone,
+          intlLocale
+        ) ?? tStats("rideFallback");
       const fallbackName = cleaned.metadata.deviceName
-        ? `${formatRideDate(cleaned.metadata.recordingEpochMs, cleaned.metadata.recordingTimezone) ?? "Ride"} — ${cleaned.metadata.deviceName}`
-        : (formatRideDate(cleaned.metadata.recordingEpochMs, cleaned.metadata.recordingTimezone) ?? "Ride");
+        ? `${date} — ${cleaned.metadata.deviceName}`
+        : date;
       const entry = await saveRide(cleaned, stripZipExtension(fileName), fallbackName);
       router.push(`/ride/${entry.slug}`);
     },
-    [router, saveRide]
+    [router, saveRide, intlLocale, tStats]
   );
 
   return (
@@ -63,12 +76,10 @@ export default function Home() {
             />
 
             <h1 className="font-display text-4xl font-semibold leading-[1.05] tracking-tight text-neutral-100 sm:text-5xl">
-              Every ride, replayed as a line.
+              {t("hero.headline")}
             </h1>
             <p className="mt-4 max-w-md text-sm leading-relaxed text-neutral-400">
-              Drop a Sensor Logger export and get a real map of the route, a
-              full stats readout, and a marker that retraces the ride in sync
-              with recorded speed.
+              {t("hero.subtext")}
             </p>
             <div className="mt-8">
               <UploadZone onLoaded={handleLoaded} />

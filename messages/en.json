@@ -1,0 +1,317 @@
+{
+  "units": {
+    "kmh": "km/h"
+  },
+  "nav": {
+    "home": "Home",
+    "map": "Map",
+    "insights": "Insights",
+    "myBike": "My Bike",
+    "about": "About",
+    "more": "More",
+    "close": "Close",
+    "primaryLabel": "Primary",
+    "moreNavLabel": "More navigation links",
+    "signIn": "Sign in",
+    "language": {
+      "en": "EN",
+      "nl": "NL",
+      "label": "Language"
+    }
+  },
+  "home": {
+    "hero": {
+      "headline": "Every ride, replayed as a line.",
+      "subtext": "Drop a Sensor Logger export and get a real map of the route, a full stats readout, and a marker that retraces the ride in sync with recorded speed."
+    }
+  },
+  "upload": {
+    "notAZip": "Please upload a .zip file exported from Sensor Logger.",
+    "noUsableFixes": "No usable GPS fixes remained after cleaning (all fixes were low-accuracy or invalid). Check the export.",
+    "toastLoading": "Parsing and saving ride…",
+    "toastSuccess": "Ride saved",
+    "toastErrorFallback": "Failed to parse the ride export.",
+    "loadingTitle": "Parsing ride data…",
+    "loadingSubtext": "Unzipping, cleaning GPS fixes, and merging sensor streams",
+    "idleTitle": "Drop a Sensor Logger export here, or click to browse",
+    "idleSubtext": "Expects a .zip with Location.csv, Orientation.csv, Accelerometer.csv, Metadata.csv"
+  },
+  "rideLog": {
+    "title": "Ride log",
+    "loadingLabel": "Loading ride log",
+    "saved": "{count} saved",
+    "statsLine": "{distance} km · {speed} km/h max",
+    "untitled": "Untitled ride",
+    "rename": "Rename",
+    "renameAria": "Rename {label}",
+    "delete": "Delete",
+    "deleting": "Deleting…",
+    "deleteAria": "Delete {label}"
+  },
+  "rideView": {
+    "backToUpload": "← Upload another ride",
+    "colorBy": "Color by",
+    "speed": "Speed",
+    "lean": "Lean ⓘ",
+    "leanTitle": "Lean angle is approximate: it assumes the phone was mounted rigidly and level on the bike."
+  },
+  "statsDashboard": {
+    "rideFallback": "Ride",
+    "recordedOn": "Recorded on {deviceName}",
+    "duration": "Duration",
+    "distance": "Distance",
+    "maxSpeed": "Max speed",
+    "avgMovingSpeed": "Avg moving speed",
+    "timeStopped": "Time stopped",
+    "maxLeanLeft": "Max lean left",
+    "maxLeanRight": "Max lean right",
+    "maxPeakAccel": "Max peak accel",
+    "leanCaveat": "Approximate — assumes phone mounted rigidly and level. Left/right isn't verified against a real known-direction corner.",
+    "peakAccelNote": "Brief spikes may be road bumps, not sustained g-force"
+  },
+  "replayControls": {
+    "pause": "Pause",
+    "play": "Play",
+    "speed": "Speed",
+    "followOn": "Follow map on",
+    "followOff": "Follow map off",
+    "currentSpeed": "Speed",
+    "currentLean": "Lean"
+  },
+  "rideCharts": {
+    "title": "Charts",
+    "downloadAll": "Download All",
+    "exporting": "Exporting…",
+    "elapsed": "Elapsed {time}",
+    "speedTitle": "Speed (km/h)",
+    "accelTitle": "Acceleration (m/s²)",
+    "gforceTitle": "G-force",
+    "toastDownloaded": "Chart downloaded",
+    "toastDownloadFailed": "Failed to export chart",
+    "toastAllDownloaded": "Charts downloaded",
+    "toastAllDownloadFailed": "Failed to export charts"
+  },
+  "weather": {
+    "label": "Weather",
+    "loading": "Loading…",
+    "unavailable": "Weather unavailable",
+    "wind": "Wind {value} km/h",
+    "precip": "Precip {value} mm",
+    "codes": {
+      "0": "Clear",
+      "1": "Mostly clear",
+      "2": "Partly cloudy",
+      "3": "Overcast",
+      "45": "Fog",
+      "48": "Fog",
+      "51": "Light drizzle",
+      "53": "Drizzle",
+      "55": "Heavy drizzle",
+      "56": "Freezing drizzle",
+      "57": "Freezing drizzle",
+      "61": "Light rain",
+      "63": "Rain",
+      "65": "Heavy rain",
+      "66": "Freezing rain",
+      "67": "Freezing rain",
+      "71": "Light snow",
+      "73": "Snow",
+      "75": "Heavy snow",
+      "77": "Snow grains",
+      "80": "Rain showers",
+      "81": "Rain showers",
+      "82": "Heavy showers",
+      "85": "Snow showers",
+      "86": "Snow showers",
+      "95": "Thunderstorm",
+      "96": "Thunderstorm",
+      "99": "Severe thunderstorm",
+      "unknown": "Unknown"
+    }
+  },
+  "calendarHeatmap": {
+    "less": "Less",
+    "more": "More",
+    "months": {
+      "jan": "Jan",
+      "feb": "Feb",
+      "mar": "Mar",
+      "apr": "Apr",
+      "may": "May",
+      "jun": "Jun",
+      "jul": "Jul",
+      "aug": "Aug",
+      "sep": "Sep",
+      "oct": "Oct",
+      "nov": "Nov",
+      "dec": "Dec"
+    },
+    "dayTitleNoRides": "{date} — no rides",
+    "dayTitleWithRides": "{date} — {count, plural, one {# ride} other {# rides}}, {distance} km"
+  },
+  "migratePrompt": {
+    "message": "You have {count, plural, one {# ride} other {# rides}} saved in this browser. Add {count, plural, one {it} other {them}} to your account so they sync across devices?",
+    "notNow": "Not now",
+    "addToAccount": "Add to my account",
+    "adding": "Adding…",
+    "toastLoading": "Adding {count, plural, one {# ride} other {# rides}} to your account…",
+    "toastSuccess": "Added {count, plural, one {# ride} other {# rides}} to your account",
+    "toastErrorFallback": "Failed to add rides to your account"
+  },
+  "bikeForm": {
+    "licensePlate": "License plate",
+    "nickname": "Nickname",
+    "brand": "Brand",
+    "model": "Model",
+    "vehicleType": "Vehicle type",
+    "color": "Color",
+    "weight": "Weight (kg)",
+    "firstRegistered": "First registered",
+    "licensePlatePlaceholder": "e.g. AB12CD",
+    "nicknamePlaceholder": "What do you call it?",
+    "save": "Save",
+    "saveChanges": "Save changes",
+    "saveBike": "Save bike",
+    "saving": "Saving…",
+    "cancel": "Cancel",
+    "errorFallback": "Failed to save bike details",
+    "datePickerPlaceholder": "Select date"
+  },
+  "bikeFunFacts": {
+    "title": "Fun facts",
+    "regenerate": "Regenerate",
+    "regenerating": "Regenerating…",
+    "generating": "Generating fun facts…",
+    "needsBrandOrModel": "Add a brand or model above to generate fun facts.",
+    "errorFallback": "Failed to generate fun facts"
+  },
+  "myBike": {
+    "title": "My Bike",
+    "subtitle": "A just-for-fun profile of your motorcycle — not tied to any of your saved rides.",
+    "loadErrorFallback": "Failed to load your bike",
+    "defaultHeading": "My bike",
+    "edit": "Edit",
+    "lookupIntro": "Enter your motorcycle's license plate to automatically pull its details from the Dutch RDW vehicle registry.",
+    "lookupPlaceholder": "License plate (kenteken)",
+    "lookUp": "Look up",
+    "lookingUp": "Looking up…",
+    "lookupErrorFallback": "Lookup failed",
+    "notFoundNotice": "Couldn't automatically retrieve vehicle information for this plate. Enter the details manually below.",
+    "weightUnit": "kg"
+  },
+  "insights": {
+    "loading": "Loading insights…",
+    "emptyTitle": "No rides yet",
+    "emptySubtext": "Upload a ride to start building your lifetime totals, records, and history.",
+    "uploadLink": "← Upload a ride",
+    "title": "Insights",
+    "subtitle": "Lifetime totals, personal records, and ride history across every saved ride.",
+    "lifetimeTotals": "Lifetime totals",
+    "ridesLogged": "Rides logged",
+    "distance": "Distance",
+    "timeRidden": "Time ridden",
+    "personalRecords": "Personal records",
+    "fastestSpeed": "Fastest speed",
+    "deepestLeanLeft": "Deepest lean left",
+    "deepestLeanRight": "Deepest lean right",
+    "longestByDistance": "Longest ride (distance)",
+    "longestByDuration": "Longest ride (duration)",
+    "rideFrequency": "Ride frequency",
+    "rideFrequencySubtext": "Last 12 months, shaded by distance ridden that day.",
+    "ridesOverTime": "Rides over time",
+    "noDatedRides": "No dated rides to chart yet."
+  },
+  "map": {
+    "loading": "Loading map…",
+    "emptyTitle": "No rides yet",
+    "emptySubtext": "Upload a ride to see its route appear on the map.",
+    "uploadLink": "← Upload a ride",
+    "title": "Map",
+    "subtitle": "Every saved ride's route in one place. Hover a route to see which ride it is, click to open it.",
+    "ridesShown": "Rides shown",
+    "gestureTouch": "Use two fingers to move the map",
+    "gestureScroll": "Use ctrl + scroll to zoom the map",
+    "gestureScrollMac": "Use ⌘ + scroll to zoom the map"
+  },
+  "ridePage": {
+    "loading": "Loading ride…",
+    "loadingMap": "Loading map…",
+    "notFoundTitle": "Ride not found",
+    "notFoundBodyPrefix": "This ride isn't saved in your account or in this browser's",
+    "notFoundBodySuffix": ".",
+    "backToUpload": "← Back to upload"
+  },
+  "about": {
+    "metaTitle": "About — Ride Replay",
+    "title": "About this app",
+    "intro": "Ride Replay turns a Sensor Logger export from a motorcycle ride into cleaned stats, a real street map of the route, and an animated replay synced to recorded speed.",
+    "builtBy": "Built by Zakaria Hader — a motorcycle rider who wanted a proper replay of his rides, not just a phone full of raw GPS points.",
+    "howItWorksTitle": "How it works",
+    "howItWorksBody": "Sensor data is captured with <sensorLoggerLink>Sensor Logger</sensorLoggerLink>, a free phone app that records GPS location, orientation, and accelerometer readings while mounted on the bike. Upload the exported .zip and its Location, Orientation, Accelerometer, and Metadata CSVs are parsed and merged into a single per-second timeline — computing speed, lean angle, acceleration spikes, and moving/stopped state along the way. The result renders as a real street map of the route, a full stats dashboard, and a marker that retraces the ride in sync with recorded speed.",
+    "downloadIos": "Download for iOS",
+    "downloadAndroid": "Download for Android",
+    "creditsTitle": "Credits & tech stack",
+    "creditsBody": "Built with Next.js, React, and TypeScript, styled with Tailwind CSS. Maps run on Leaflet and OpenStreetMap, with leaflet-gesture-handling keeping page scroll and map interaction from fighting each other on touch and trackpad. Charts are rendered with Recharts. Ride exports are parsed with PapaParse and unzipped with JSZip. Signed-in accounts and cloud ride storage are backed by Supabase; weather at each ride's start time comes from Open-Meteo.",
+    "sourceTitle": "Source code",
+    "sourceBody": "Ride Replay is open source. Browse the code, file issues, or contribute on GitHub."
+  },
+  "account": {
+    "loading": "Loading account…",
+    "title": "Account",
+    "profile": {
+      "title": "Profile",
+      "displayName": "Display name",
+      "namePlaceholder": "Your name",
+      "save": "Save",
+      "saving": "Saving…",
+      "googleNameNote": "Google account name: {name}. Leave this field blank to use it instead of a custom name."
+    },
+    "stats": {
+      "title": "Account stats",
+      "ridesSaved": "Rides saved",
+      "memberSince": "Member since"
+    },
+    "signOut": {
+      "title": "Sign out",
+      "description": "Sign out of this device. Your rides stay saved in the cloud.",
+      "button": "Sign out",
+      "signingOut": "Signing out…"
+    },
+    "dangerZone": {
+      "title": "Danger zone",
+      "description": "Permanently delete your account and every ride you've saved. This cannot be undone.",
+      "deleteAccount": "Delete account",
+      "confirmPhrase": "DELETE",
+      "confirmPrompt": "This will permanently delete your account and all saved rides. Type <styled>{phrase}</styled> to confirm.",
+      "confirmButton": "Permanently delete account",
+      "deleting": "Deleting…",
+      "cancel": "Cancel",
+      "errorFallback": "Failed to delete account"
+    }
+  },
+  "toasts": {
+    "signedInAs": "Signed in as {name}",
+    "signedOut": "Signed out",
+    "displayNameUpdated": "Display name updated",
+    "displayNameErrorFallback": "Failed to update display name",
+    "rideDeleted": "Ride deleted",
+    "rideDeleteErrorFallback": "Failed to delete ride",
+    "rideRenamed": "Renamed to \"{name}\"",
+    "rideRenameErrorFallback": "Failed to rename ride",
+    "yourAccount": "your account"
+  },
+  "apiErrors": {
+    "notSignedIn": "Not signed in",
+    "kentekenRequired": "kenteken is required",
+    "rdwUnreachable": "Could not reach the RDW vehicle registry",
+    "rdwRejected": "RDW rejected the request",
+    "funFactsNotConfigured": "Fun facts aren't configured on this deployment (missing API key).",
+    "funFactsNeedsSubject": "Add a brand or model above before generating fun facts.",
+    "funFactsNetworkError": "Could not reach the fun facts service (network error).",
+    "funFactsUpstreamError": "The fun facts service returned an error ({detail}).",
+    "funFactsBadFormat": "The fun facts service returned an unexpected response format.",
+    "funFactsNoText": "The fun facts service response didn't include any text content.",
+    "funFactsUnparseable": "Couldn't parse the fun facts response from the AI service. Try Regenerate.",
+    "funFactsUnexpected": "Something went wrong generating fun facts."
+  }
+}

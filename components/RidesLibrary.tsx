@@ -1,10 +1,13 @@
 "use client";
 
 import { motion } from "framer-motion";
+import { useLocale, useTranslations } from "next-intl";
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useRides } from "@/hooks/useRides";
 import { useRideWeather } from "@/hooks/useRideWeather";
+import type { AppLocale } from "@/i18n/request";
+import { intlLocaleFor } from "@/lib/locale-format";
 import { getRideEntryLabel } from "@/lib/rideEntry";
 import { computeRideStats } from "@/lib/stats";
 import type { RideEntry } from "@/lib/types";
@@ -69,8 +72,14 @@ function RideRow({
   onDelete,
   inputRef,
 }: RideRowProps) {
-  const label = getRideEntryLabel(entry);
-  const stats = useMemo(() => computeRideStats(entry.ride), [entry.ride]);
+  const t = useTranslations("rideLog");
+  const locale = useLocale() as AppLocale;
+  const intlLocale = intlLocaleFor(locale);
+  const label = useMemo(
+    () => getRideEntryLabel(entry, intlLocale, t("untitled")),
+    [entry, intlLocale, t]
+  );
+  const stats = useMemo(() => computeRideStats(entry.ride, intlLocale), [entry.ride, intlLocale]);
   const weatherState = useRideWeather(
     entry.id,
     entry.ride,
@@ -84,7 +93,7 @@ function RideRow({
   const statsLine = (
     <span className="mt-0.5 flex w-full items-center gap-1.5">
       <span className="min-w-0 truncate font-mono text-xs text-neutral-500">
-        {stats.distanceKm.toFixed(1)} km · {stats.maxSpeedKmh.toFixed(0)} km/h max
+        {t("statsLine", { distance: stats.distanceKm.toFixed(1), speed: stats.maxSpeedKmh.toFixed(0) })}
       </span>
       {/* Only shown once fetched — omitted (not a placeholder or error
           note) while loading, errored, or unavailable, so a dense list
@@ -154,9 +163,9 @@ function RideRow({
             type="button"
             onClick={() => onStartEditing(entry)}
             className={`${ACTION_BUTTON_CLASS} hover:text-accent`}
-            aria-label={`Rename ${label}`}
+            aria-label={t("renameAria", { label })}
           >
-            Rename
+            {t("rename")}
           </button>
         )}
         <button
@@ -164,9 +173,9 @@ function RideRow({
           onClick={() => onDelete(entry.id)}
           disabled={isDeleting}
           className={`${ACTION_BUTTON_CLASS} hover:text-redline`}
-          aria-label={`Delete ${label}`}
+          aria-label={t("deleteAria", { label })}
         >
-          {isDeleting ? "Deleting…" : "Delete"}
+          {isDeleting ? t("deleting") : t("delete")}
         </button>
       </div>
     </li>
@@ -196,6 +205,9 @@ function RideRowSkeleton() {
 
 export default function RidesLibrary() {
   const { rides, ridesLoading, deleteRide, renameRide } = useRides();
+  const t = useTranslations("rideLog");
+  const locale = useLocale() as AppLocale;
+  const intlLocale = intlLocaleFor(locale);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [draftName, setDraftName] = useState("");
   // Which row's rename commit is currently in flight — separate from
@@ -215,7 +227,7 @@ export default function RidesLibrary() {
 
   const startEditing = (r: RideEntry) => {
     setEditingId(r.id);
-    setDraftName(getRideEntryLabel(r));
+    setDraftName(getRideEntryLabel(r, intlLocale, t("untitled")));
   };
 
   const commitRename = async () => {
@@ -259,10 +271,10 @@ export default function RidesLibrary() {
 
   if (ridesLoading) {
     return (
-      <div role="status" aria-label="Loading ride log">
+      <div role="status" aria-label={t("loadingLabel")}>
         <div className="mb-3 flex items-baseline justify-between border-b border-border-subtle pb-2">
           <h2 className="font-display text-lg font-semibold tracking-wide text-neutral-200">
-            Ride log
+            {t("title")}
           </h2>
         </div>
         <ul className="space-y-2">
@@ -291,10 +303,10 @@ export default function RidesLibrary() {
     >
       <div className="mb-3 flex items-baseline justify-between border-b border-border-subtle pb-2">
         <h2 className="font-display text-lg font-semibold tracking-wide text-neutral-200">
-          Ride log
+          {t("title")}
         </h2>
         <span className="font-mono text-xs text-neutral-500">
-          {rides.length} saved
+          {t("saved", { count: rides.length })}
         </span>
       </div>
       <ul className="space-y-2">

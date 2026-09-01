@@ -10,18 +10,20 @@ import {
   X,
   type LucideIcon,
 } from "lucide-react";
+import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState, type RefObject } from "react";
+import LanguageToggle from "@/components/LanguageToggle";
 import { useRides } from "@/hooks/useRides";
 import { displayNameForUser } from "@/lib/userDisplay";
 
 const NAV_ITEMS = [
-  { href: "/", label: "Home", icon: Home },
-  { href: "/map", label: "Map", icon: MapIcon },
-  { href: "/insights", label: "Insights", icon: BarChart3 },
-  { href: "/my-bike", label: "My Bike", icon: Motorbike },
-  { href: "/about", label: "About", icon: Info },
+  { href: "/", labelKey: "home", icon: Home },
+  { href: "/map", labelKey: "map", icon: MapIcon },
+  { href: "/insights", labelKey: "insights", icon: BarChart3 },
+  { href: "/my-bike", labelKey: "myBike", icon: Motorbike },
+  { href: "/about", labelKey: "about", icon: Info },
 ] as const;
 
 // On the bottom mobile nav, only these stay inline (Home is the core
@@ -103,6 +105,8 @@ function GoogleIcon({ size = 16 }: { size?: number }) {
 
 function AuthControl() {
   const { user, authLoading, signInWithGoogle } = useRides();
+  const t = useTranslations("nav");
+  const tToasts = useTranslations("toasts");
 
   if (authLoading) {
     return <div className="h-8 w-8 shrink-0 rounded-full bg-white/5" />;
@@ -116,12 +120,12 @@ function AuthControl() {
         className="flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-xl px-2 py-2 text-xs font-medium text-neutral-300 transition hover:bg-white/10 hover:text-white md:px-3"
       >
         <GoogleIcon size={16} />
-        <span>Sign in</span>
+        <span>{t("signIn")}</span>
       </button>
     );
   }
 
-  const label = displayNameForUser(user);
+  const label = displayNameForUser(user, tToasts("yourAccount"));
   const avatarUrl = user.user_metadata?.avatar_url as string | undefined;
 
   return (
@@ -163,6 +167,7 @@ interface MoreSheetProps {
 }
 
 function MoreSheet({ open, items, pathname, onClose, triggerRef }: MoreSheetProps) {
+  const t = useTranslations("nav");
   const sheetRef = useRef<HTMLDivElement>(null);
   const closeButtonRef = useRef<HTMLButtonElement>(null);
 
@@ -225,7 +230,7 @@ function MoreSheet({ open, items, pathname, onClose, triggerRef }: MoreSheetProp
         ref={sheetRef}
         role="dialog"
         aria-modal="true"
-        aria-label="More navigation links"
+        aria-label={t("moreNavLabel")}
         inert={!open}
         className={`glass-panel fixed inset-x-4 bottom-24 z-1000003 rounded-2xl p-3 transition-transform duration-300 ease-out motion-reduce:transition-none md:hidden ${
           open ? "translate-y-0" : "translate-y-[calc(100%+6rem)]"
@@ -233,20 +238,20 @@ function MoreSheet({ open, items, pathname, onClose, triggerRef }: MoreSheetProp
       >
         <div className="mb-2 flex items-center justify-between px-1">
           <span className="text-xs font-medium uppercase tracking-wide text-neutral-500">
-            More
+            {t("more")}
           </span>
           <button
             ref={closeButtonRef}
             type="button"
             onClick={onClose}
-            aria-label="Close"
+            aria-label={t("close")}
             className="rounded-lg p-1.5 text-neutral-400 transition hover:bg-white/10 hover:text-white"
           >
             <X size={16} strokeWidth={2} />
           </button>
         </div>
         <div className="flex flex-col gap-1">
-          {items.map(({ href, label, icon: Icon }) => {
+          {items.map(({ href, labelKey, icon: Icon }) => {
             const active = isActive(pathname, href);
             return (
               <Link
@@ -256,10 +261,20 @@ function MoreSheet({ open, items, pathname, onClose, triggerRef }: MoreSheetProp
                 aria-current={active ? "page" : undefined}
                 className={navLinkClassName(active)}
               >
-                <NavItemContent icon={Icon} label={label} />
+                <NavItemContent icon={Icon} label={t(labelKey)} />
               </Link>
             );
           })}
+        </div>
+
+        {/* Language toggle lives here on mobile alongside the other
+            secondary links, not in the main always-visible bottom bar. */}
+        <div className="my-2 h-px w-full bg-white/10" />
+        <div className="flex items-center justify-between px-1">
+          <span className="text-xs font-medium uppercase tracking-wide text-neutral-500">
+            {t("language.label")}
+          </span>
+          <LanguageToggle />
         </div>
 
         {/* Account state lives here on mobile instead of the bottom bar —
@@ -274,6 +289,7 @@ function MoreSheet({ open, items, pathname, onClose, triggerRef }: MoreSheetProp
 
 export default function NavBar() {
   const pathname = usePathname();
+  const t = useTranslations("nav");
   const [moreOpen, setMoreOpen] = useState(false);
   const moreButtonRef = useRef<HTMLButtonElement>(null);
 
@@ -290,7 +306,7 @@ export default function NavBar() {
   return (
     <>
       <nav
-        aria-label="Primary"
+        aria-label={t("primaryLabel")}
         // z-1000002: above the More sheet's backdrop (z-1000001) so the nav
         // stays crisp and clickable while the backdrop blurs everything
         // behind it, itself included — not below the sheet (z-1000003),
@@ -299,7 +315,7 @@ export default function NavBar() {
         // shadow; only layout utilities live here.
         className="glass-panel fixed inset-x-0 bottom-4 z-1000002 mx-auto flex w-fit items-center gap-2 rounded-2xl p-2 md:gap-3 md:p-2.5 md:bottom-auto md:top-4"
       >
-        {NAV_ITEMS.map(({ href, label, icon: Icon }) => {
+        {NAV_ITEMS.map(({ href, labelKey, icon: Icon }) => {
           const active = isActive(pathname, href);
           const isPrimary = MOBILE_PRIMARY_HREFS.has(href);
           return (
@@ -309,7 +325,7 @@ export default function NavBar() {
               aria-current={active ? "page" : undefined}
               className={navLinkClassName(active, isPrimary ? "flex" : "hidden md:flex")}
             >
-              <NavItemContent icon={Icon} label={label} />
+              <NavItemContent icon={Icon} label={t(labelKey)} />
             </Link>
           );
         })}
@@ -322,14 +338,15 @@ export default function NavBar() {
           aria-expanded={moreOpen}
           className={navLinkClassName(isMoreActive, "flex md:hidden")}
         >
-          <NavItemContent icon={MoreHorizontal} label="More" />
+          <NavItemContent icon={MoreHorizontal} label={t("more")} />
         </button>
 
-        {/* Account state moved into the More sheet on mobile — there's no
-            room for it in the bottom bar alongside Home/Insights/More, and
-            it's roomier there anyway (full name/email, not just an
-            avatar). Desktop keeps it inline; there's space and no sheet. */}
+        {/* Language toggle + account state are desktop-only inline —
+            mobile gets both inside the More sheet instead (no room in the
+            cramped bottom bar). */}
         <div className="hidden items-center gap-2 md:flex">
+          <div className="mx-0.5 h-5 w-px shrink-0 bg-white/10" />
+          <LanguageToggle />
           <div className="mx-0.5 h-5 w-px shrink-0 bg-white/10" />
           <AuthControl />
         </div>

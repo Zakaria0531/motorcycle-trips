@@ -1,7 +1,10 @@
 "use client";
 
 import { motion } from "framer-motion";
+import { useLocale, useTranslations } from "next-intl";
+import type { AppLocale } from "@/i18n/request";
 import { routeColorForId } from "@/lib/colorScale";
+import { intlLocaleFor } from "@/lib/locale-format";
 import { getRideEntryLabel } from "@/lib/rideEntry";
 import type { RideEntry } from "@/lib/types";
 
@@ -12,6 +15,8 @@ interface RideVisibilityListProps {
 }
 
 export default function RideVisibilityList({ rides, hiddenIds, onToggle }: RideVisibilityListProps) {
+  const t = useTranslations("rideLog");
+  const intlLocale = intlLocaleFor(useLocale() as AppLocale);
   return (
     <motion.ul
       className="space-y-2"
@@ -39,7 +44,7 @@ export default function RideVisibilityList({ rides, hiddenIds, onToggle }: RideV
                 style={{ backgroundColor: routeColorForId(entry.id) }}
               />
               <span className="min-w-0 flex-1 truncate text-sm text-neutral-200">
-                {getRideEntryLabel(entry)}
+                {getRideEntryLabel(entry, intlLocale, t("untitled"))}
               </span>
             </label>
           </li>

@@ -1,6 +1,7 @@
 "use client";
 
 import type { User } from "@supabase/supabase-js";
+import { useTranslations } from "next-intl";
 import {
   createContext,
   useCallback,
@@ -99,6 +100,7 @@ interface RidesContextValue {
 const RidesContext = createContext<RidesContextValue | null>(null);
 
 export function RidesProvider({ children }: { children: ReactNode }) {
+  const t = useTranslations("toasts");
   const supabase = useMemo(() => createClient(), []);
   const [user, setUser] = useState<User | null>(null);
   // Mirrors `user`'s id outside React state so the auth listener can tell
@@ -161,16 +163,16 @@ export function RidesProvider({ children }: { children: ReactNode }) {
       if (!idChanged) return;
 
       if (event === "SIGNED_IN" && session?.user) {
-        toast.success(`Signed in as ${displayNameForUser(session.user)}`);
+        toast.success(t("signedInAs", { name: displayNameForUser(session.user, t("yourAccount")) }));
       } else if (event === "SIGNED_OUT") {
-        toast.success("Signed out");
+        toast.success(t("signedOut"));
       }
     });
     return () => {
       active = false;
       sub.subscription.unsubscribe();
     };
-  }, [supabase]);
+  }, [supabase, t]);
 
   const reloadRides = useCallback(async () => {
     setRidesLoading(true);
@@ -246,14 +248,14 @@ export function RidesProvider({ children }: { children: ReactNode }) {
         data: { display_name: trimmed || null },
       });
       if (error) {
-        toast.error(error.message || "Failed to update display name");
+        toast.error(error.message || t("displayNameErrorFallback"));
         return false;
       }
       if (data.user) setUser(data.user);
-      toast.success("Display name updated");
+      toast.success(t("displayNameUpdated"));
       return true;
     },
-    [supabase]
+    [supabase, t]
   );
 
   const saveRide = useCallback(
@@ -279,14 +281,14 @@ export function RidesProvider({ children }: { children: ReactNode }) {
         } else {
           setRides(deleteStoredRide(id).map(toRideEntry));
         }
-        toast.success("Ride deleted");
+        toast.success(t("rideDeleted"));
         return true;
       } catch (err) {
-        toast.error(err instanceof Error ? err.message : "Failed to delete ride");
+        toast.error(err instanceof Error ? err.message : t("rideDeleteErrorFallback"));
         return false;
       }
     },
-    [user, reloadRides]
+    [user, reloadRides, t]
   );
 
   const renameRide = useCallback(
@@ -298,14 +300,14 @@ export function RidesProvider({ children }: { children: ReactNode }) {
         } else {
           setRides(renameStoredRide(id, name).map(toRideEntry));
         }
-        toast.success(`Renamed to "${name}"`);
+        toast.success(t("rideRenamed", { name }));
         return true;
       } catch (err) {
-        toast.error(err instanceof Error ? err.message : "Failed to rename ride");
+        toast.error(err instanceof Error ? err.message : t("rideRenameErrorFallback"));
         return false;
       }
     },
-    [user, reloadRides]
+    [user, reloadRides, t]
   );
 
   const setRideWeather = useCallback(

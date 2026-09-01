@@ -1,0 +1,317 @@
+{
+  "units": {
+    "kmh": "km/u"
+  },
+  "nav": {
+    "home": "Home",
+    "map": "Kaart",
+    "insights": "Inzichten",
+    "myBike": "Mijn motor",
+    "about": "Over",
+    "more": "Meer",
+    "close": "Sluiten",
+    "primaryLabel": "Hoofdnavigatie",
+    "moreNavLabel": "Meer navigatielinks",
+    "signIn": "Inloggen",
+    "language": {
+      "en": "EN",
+      "nl": "NL",
+      "label": "Taal"
+    }
+  },
+  "home": {
+    "hero": {
+      "headline": "Elke rit, afgespeeld als een lijn.",
+      "subtext": "Zet er een Sensor Logger-export in en krijg een echte kaart van de route, een volledig statistiekenoverzicht en een marker die de rit naspeelt op basis van de opgenomen snelheid."
+    }
+  },
+  "upload": {
+    "notAZip": "Upload een .zip-bestand geëxporteerd vanuit Sensor Logger.",
+    "noUsableFixes": "Er bleven geen bruikbare GPS-punten over na het opschonen (alle punten waren onnauwkeurig of ongeldig). Controleer de export.",
+    "toastLoading": "Rit wordt verwerkt en opgeslagen…",
+    "toastSuccess": "Rit opgeslagen",
+    "toastErrorFallback": "Kon de rit-export niet verwerken.",
+    "loadingTitle": "Ritgegevens verwerken…",
+    "loadingSubtext": "Uitpakken, GPS-punten opschonen en sensordata samenvoegen",
+    "idleTitle": "Sleep hier een Sensor Logger-export naartoe, of klik om te bladeren",
+    "idleSubtext": "Verwacht een .zip met Location.csv, Orientation.csv, Accelerometer.csv, Metadata.csv"
+  },
+  "rideLog": {
+    "title": "Ritoverzicht",
+    "loadingLabel": "Ritoverzicht laden",
+    "saved": "{count} opgeslagen",
+    "statsLine": "{distance} km · {speed} km/u max",
+    "untitled": "Naamloze rit",
+    "rename": "Hernoemen",
+    "renameAria": "Hernoem {label}",
+    "delete": "Verwijderen",
+    "deleting": "Verwijderen…",
+    "deleteAria": "Verwijder {label}"
+  },
+  "rideView": {
+    "backToUpload": "← Andere rit uploaden",
+    "colorBy": "Kleur op basis van",
+    "speed": "Snelheid",
+    "lean": "Hoek ⓘ",
+    "leanTitle": "De hoek is een benadering: ervan uitgaande dat de telefoon stevig en waterpas op de motor gemonteerd was."
+  },
+  "statsDashboard": {
+    "rideFallback": "Rit",
+    "recordedOn": "Opgenomen op {deviceName}",
+    "duration": "Duur",
+    "distance": "Afstand",
+    "maxSpeed": "Max. snelheid",
+    "avgMovingSpeed": "Gem. rijsnelheid",
+    "timeStopped": "Tijd stilgestaan",
+    "maxLeanLeft": "Max. hoek links",
+    "maxLeanRight": "Max. hoek rechts",
+    "maxPeakAccel": "Max. piekversnelling",
+    "leanCaveat": "Benadering — ervan uitgaande dat de telefoon stevig en waterpas gemonteerd was. Links/rechts is niet geverifieerd tegen een bocht met bekende richting.",
+    "peakAccelNote": "Korte pieken kunnen ook drempels zijn, geen aanhoudende g-krachten"
+  },
+  "replayControls": {
+    "pause": "Pauzeren",
+    "play": "Afspelen",
+    "speed": "Snelheid",
+    "followOn": "Kaart volgen aan",
+    "followOff": "Kaart volgen uit",
+    "currentSpeed": "Snelheid",
+    "currentLean": "Hoek"
+  },
+  "rideCharts": {
+    "title": "Grafieken",
+    "downloadAll": "Alles downloaden",
+    "exporting": "Exporteren…",
+    "elapsed": "Verstreken {time}",
+    "speedTitle": "Snelheid (km/u)",
+    "accelTitle": "Versnelling (m/s²)",
+    "gforceTitle": "G-kracht",
+    "toastDownloaded": "Grafiek gedownload",
+    "toastDownloadFailed": "Grafiek exporteren mislukt",
+    "toastAllDownloaded": "Grafieken gedownload",
+    "toastAllDownloadFailed": "Grafieken exporteren mislukt"
+  },
+  "weather": {
+    "label": "Weer",
+    "loading": "Laden…",
+    "unavailable": "Weer niet beschikbaar",
+    "wind": "Wind {value} km/u",
+    "precip": "Neerslag {value} mm",
+    "codes": {
+      "0": "Helder",
+      "1": "Overwegend helder",
+      "2": "Half bewolkt",
+      "3": "Bewolkt",
+      "45": "Mist",
+      "48": "Mist",
+      "51": "Lichte motregen",
+      "53": "Motregen",
+      "55": "Zware motregen",
+      "56": "IJzel (motregen)",
+      "57": "IJzel (motregen)",
+      "61": "Lichte regen",
+      "63": "Regen",
+      "65": "Zware regen",
+      "66": "IJzel (regen)",
+      "67": "IJzel (regen)",
+      "71": "Lichte sneeuw",
+      "73": "Sneeuw",
+      "75": "Zware sneeuw",
+      "77": "Sneeuwkorrels",
+      "80": "Regenbuien",
+      "81": "Regenbuien",
+      "82": "Zware buien",
+      "85": "Sneeuwbuien",
+      "86": "Sneeuwbuien",
+      "95": "Onweer",
+      "96": "Onweer",
+      "99": "Zwaar onweer",
+      "unknown": "Onbekend"
+    }
+  },
+  "calendarHeatmap": {
+    "less": "Minder",
+    "more": "Meer",
+    "months": {
+      "jan": "jan",
+      "feb": "feb",
+      "mar": "mrt",
+      "apr": "apr",
+      "may": "mei",
+      "jun": "jun",
+      "jul": "jul",
+      "aug": "aug",
+      "sep": "sep",
+      "oct": "okt",
+      "nov": "nov",
+      "dec": "dec"
+    },
+    "dayTitleNoRides": "{date} — geen ritten",
+    "dayTitleWithRides": "{date} — {count, plural, one {# rit} other {# ritten}}, {distance} km"
+  },
+  "migratePrompt": {
+    "message": "Je hebt {count, plural, one {# rit} other {# ritten}} opgeslagen in deze browser. {count, plural, one {Voeg hem} other {Voeg ze}} toe aan je account, zodat {count, plural, one {hij} other {ze}} synchroniseert tussen apparaten?",
+    "notNow": "Niet nu",
+    "addToAccount": "Toevoegen aan mijn account",
+    "adding": "Toevoegen…",
+    "toastLoading": "{count, plural, one {# rit} other {# ritten}} toevoegen aan je account…",
+    "toastSuccess": "{count, plural, one {# rit} other {# ritten}} toegevoegd aan je account",
+    "toastErrorFallback": "Kon ritten niet toevoegen aan je account"
+  },
+  "bikeForm": {
+    "licensePlate": "Kenteken",
+    "nickname": "Bijnaam",
+    "brand": "Merk",
+    "model": "Model",
+    "vehicleType": "Voertuigsoort",
+    "color": "Kleur",
+    "weight": "Gewicht (kg)",
+    "firstRegistered": "Eerste registratie",
+    "licensePlatePlaceholder": "bijv. AB12CD",
+    "nicknamePlaceholder": "Hoe noem je hem?",
+    "save": "Opslaan",
+    "saveChanges": "Wijzigingen opslaan",
+    "saveBike": "Motor opslaan",
+    "saving": "Opslaan…",
+    "cancel": "Annuleren",
+    "errorFallback": "Kon motorgegevens niet opslaan",
+    "datePickerPlaceholder": "Kies een datum"
+  },
+  "bikeFunFacts": {
+    "title": "Leuke feitjes",
+    "regenerate": "Opnieuw genereren",
+    "regenerating": "Opnieuw genereren…",
+    "generating": "Leuke feitjes genereren…",
+    "needsBrandOrModel": "Vul hierboven een merk of model in om leuke feitjes te genereren.",
+    "errorFallback": "Genereren van leuke feitjes mislukt"
+  },
+  "myBike": {
+    "title": "Mijn motor",
+    "subtitle": "Een profiel van je motor, puur voor de lol — niet gekoppeld aan je opgeslagen ritten.",
+    "loadErrorFallback": "Kon je motor niet laden",
+    "defaultHeading": "Mijn motor",
+    "edit": "Bewerken",
+    "lookupIntro": "Voer het kenteken van je motor in om de gegevens automatisch op te halen uit het RDW-kentekenregister.",
+    "lookupPlaceholder": "Kenteken",
+    "lookUp": "Opzoeken",
+    "lookingUp": "Opzoeken…",
+    "lookupErrorFallback": "Opzoeken mislukt",
+    "notFoundNotice": "Kon voor dit kenteken geen voertuiggegevens ophalen. Vul de gegevens hieronder handmatig in.",
+    "weightUnit": "kg"
+  },
+  "insights": {
+    "loading": "Inzichten laden…",
+    "emptyTitle": "Nog geen ritten",
+    "emptySubtext": "Upload een rit om je totalen, records en geschiedenis op te bouwen.",
+    "uploadLink": "← Rit uploaden",
+    "title": "Inzichten",
+    "subtitle": "Totalen, persoonlijke records en ritgeschiedenis over al je opgeslagen ritten.",
+    "lifetimeTotals": "Totalen",
+    "ridesLogged": "Ritten geregistreerd",
+    "distance": "Afstand",
+    "timeRidden": "Tijd gereden",
+    "personalRecords": "Persoonlijke records",
+    "fastestSpeed": "Hoogste snelheid",
+    "deepestLeanLeft": "Diepste hoek links",
+    "deepestLeanRight": "Diepste hoek rechts",
+    "longestByDistance": "Langste rit (afstand)",
+    "longestByDuration": "Langste rit (duur)",
+    "rideFrequency": "Ritfrequentie",
+    "rideFrequencySubtext": "Laatste 12 maanden, gearceerd naar afgelegde afstand per dag.",
+    "ridesOverTime": "Ritten over tijd",
+    "noDatedRides": "Nog geen ritten met datum om te tonen."
+  },
+  "map": {
+    "loading": "Kaart laden…",
+    "emptyTitle": "Nog geen ritten",
+    "emptySubtext": "Upload een rit om de route op de kaart te zien verschijnen.",
+    "uploadLink": "← Rit uploaden",
+    "title": "Kaart",
+    "subtitle": "De route van elke opgeslagen rit op één plek. Beweeg over een route om te zien welke rit het is, klik om hem te openen.",
+    "ridesShown": "Getoonde ritten",
+    "gestureTouch": "Gebruik twee vingers om de kaart te verplaatsen",
+    "gestureScroll": "Gebruik ctrl + scrollen om in te zoomen",
+    "gestureScrollMac": "Gebruik ⌘ + scrollen om in te zoomen"
+  },
+  "ridePage": {
+    "loading": "Rit laden…",
+    "loadingMap": "Kaart laden…",
+    "notFoundTitle": "Rit niet gevonden",
+    "notFoundBodyPrefix": "Deze rit staat niet opgeslagen in je account of in de",
+    "notFoundBodySuffix": "van deze browser.",
+    "backToUpload": "← Terug naar uploaden"
+  },
+  "about": {
+    "metaTitle": "Over — Ride Replay",
+    "title": "Over deze app",
+    "intro": "Ride Replay maakt van een Sensor Logger-export van een motorrit opgeschoonde statistieken, een echte plattegrond van de route en een geanimeerde herhaling gesynchroniseerd met de opgenomen snelheid.",
+    "builtBy": "Gemaakt door Zakaria Hader — een motorrijder die zijn rittenn op een mooie manier wilde terugkijken, niet alleen een telefoon vol ruwe GPS-punten.",
+    "howItWorksTitle": "Hoe het werkt",
+    "howItWorksBody": "Sensordata wordt vastgelegd met <sensorLoggerLink>Sensor Logger</sensorLoggerLink>, een gratis telefoon-app die GPS-locatie, oriëntatie en versnellingsmetergegevens vastlegt terwijl hij op de motor gemonteerd is. Upload de geëxporteerde .zip en de Location-, Orientation-, Accelerometer- en Metadata-CSV's worden geparsed en samengevoegd tot één tijdlijn per seconde — waarbij onderweg snelheid, hoek, versnellingspieken en rij-/stilstandstatus worden berekend. Het resultaat is een echte plattegrond van de route, een volledig statistiekendashboard en een marker die de rit naspeelt op basis van de opgenomen snelheid.",
+    "downloadIos": "Downloaden voor iOS",
+    "downloadAndroid": "Downloaden voor Android",
+    "creditsTitle": "Credits & techniek",
+    "creditsBody": "Gebouwd met Next.js, React en TypeScript, gestyled met Tailwind CSS. Kaarten draaien op Leaflet en OpenStreetMap, met leaflet-gesture-handling die ervoor zorgt dat paginascroll en kaartinteractie elkaar niet in de weg zitten op touch en trackpad. Grafieken worden gerenderd met Recharts. Rit-exports worden geparsed met PapaParse en uitgepakt met JSZip. Ingelogde accounts en cloudopslag van ritten draaien op Supabase; het weer op het startmoment van elke rit komt van Open-Meteo.",
+    "sourceTitle": "Broncode",
+    "sourceBody": "Ride Replay is open source. Bekijk de code, meld issues, of draag bij op GitHub."
+  },
+  "account": {
+    "loading": "Account laden…",
+    "title": "Account",
+    "profile": {
+      "title": "Profiel",
+      "displayName": "Weergavenaam",
+      "namePlaceholder": "Je naam",
+      "save": "Opslaan",
+      "saving": "Opslaan…",
+      "googleNameNote": "Google-accountnaam: {name}. Laat dit veld leeg om deze te gebruiken in plaats van een aangepaste naam."
+    },
+    "stats": {
+      "title": "Accountstatistieken",
+      "ridesSaved": "Ritten opgeslagen",
+      "memberSince": "Lid sinds"
+    },
+    "signOut": {
+      "title": "Uitloggen",
+      "description": "Log uit op dit apparaat. Je ritten blijven opgeslagen in de cloud.",
+      "button": "Uitloggen",
+      "signingOut": "Uitloggen…"
+    },
+    "dangerZone": {
+      "title": "Gevarenzone",
+      "description": "Verwijder je account en elke rit die je hebt opgeslagen permanent. Dit kan niet ongedaan worden gemaakt.",
+      "deleteAccount": "Account verwijderen",
+      "confirmPhrase": "VERWIJDEREN",
+      "confirmPrompt": "Dit verwijdert je account en alle opgeslagen ritten permanent. Typ <styled>{phrase}</styled> om te bevestigen.",
+      "confirmButton": "Account permanent verwijderen",
+      "deleting": "Verwijderen…",
+      "cancel": "Annuleren",
+      "errorFallback": "Kon account niet verwijderen"
+    }
+  },
+  "toasts": {
+    "signedInAs": "Ingelogd als {name}",
+    "signedOut": "Uitgelogd",
+    "displayNameUpdated": "Weergavenaam bijgewerkt",
+    "displayNameErrorFallback": "Kon weergavenaam niet bijwerken",
+    "rideDeleted": "Rit verwijderd",
+    "rideDeleteErrorFallback": "Kon rit niet verwijderen",
+    "rideRenamed": "Hernoemd naar \"{name}\"",
+    "rideRenameErrorFallback": "Kon rit niet hernoemen",
+    "yourAccount": "je account"
+  },
+  "apiErrors": {
+    "notSignedIn": "Niet ingelogd",
+    "kentekenRequired": "kenteken is verplicht",
+    "rdwUnreachable": "Kon het RDW-kentekenregister niet bereiken",
+    "rdwRejected": "RDW heeft het verzoek geweigerd",
+    "funFactsNotConfigured": "Leuke feitjes zijn niet geconfigureerd op deze deployment (API-sleutel ontbreekt).",
+    "funFactsNeedsSubject": "Vul hierboven een merk of model in voordat je leuke feitjes genereert.",
+    "funFactsNetworkError": "Kon de service voor leuke feitjes niet bereiken (netwerkfout).",
+    "funFactsUpstreamError": "De service voor leuke feitjes gaf een foutmelding terug ({detail}).",
+    "funFactsBadFormat": "De service voor leuke feitjes gaf een onverwacht antwoordformaat terug.",
+    "funFactsNoText": "Het antwoord van de service voor leuke feitjes bevatte geen tekst.",
+    "funFactsUnparseable": "Kon het antwoord van de AI-service niet verwerken. Probeer Opnieuw genereren.",
+    "funFactsUnexpected": "Er ging iets mis bij het genereren van leuke feitjes."
+  }
+}

@@ -8,14 +8,19 @@ import type { RideEntry } from "./types";
  * back to the legacy pre-formatted date+device label for guest rides
  * saved before that field existed, falling back to a generic placeholder
  * if even that's missing. */
-export function getRideEntryLabel(entry: RideEntry): string {
+export function getRideEntryLabel(
+  entry: RideEntry,
+  locale: string,
+  untitledFallback: string
+): string {
   if (entry.customName) return entry.customName;
   if (entry.fileName) {
     return formatRideLabel(
       entry.ride.metadata.recordingEpochMs,
       entry.ride.metadata.recordingTimezone,
-      entry.fileName
+      entry.fileName,
+      locale
     );
   }
-  return entry.legacyName || "Untitled ride";
+  return entry.legacyName || untitledFallback;
 }

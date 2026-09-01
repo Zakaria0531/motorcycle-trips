@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useRef, useState } from "react";
 
 interface BikeFunFactsProps {
@@ -23,6 +24,7 @@ export default function BikeFunFacts({
   facts,
   onFactsUpdated,
 }: BikeFunFactsProps) {
+  const t = useTranslations("bikeFunFacts");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const autoTriggeredRef = useRef(false);
@@ -40,14 +42,14 @@ export default function BikeFunFacts({
         body: JSON.stringify({ brand, model, vehicleType }),
       });
       const json = await res.json().catch(() => ({}));
-      if (!res.ok) throw new Error(json.error || "Failed to generate fun facts");
+      if (!res.ok) throw new Error(json.error || t("errorFallback"));
       onFactsUpdated(json.funFacts as string[]);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Failed to generate fun facts");
+      setError(err instanceof Error ? err.message : t("errorFallback"));
     } finally {
       setLoading(false);
     }
-  }, [brand, model, vehicleType, onFactsUpdated]);
+  }, [brand, model, vehicleType, onFactsUpdated, t]);
 
   useEffect(() => {
     if (autoTriggeredRef.current || hasFacts || !canGenerate) return;
@@ -60,7 +62,7 @@ export default function BikeFunFacts({
     <section className="mt-10 border-t border-border-subtle pt-8">
       <div className="flex items-center justify-between">
         <h2 className="font-display text-lg font-semibold tracking-wide text-neutral-200">
-          Fun facts
+          {t("title")}
         </h2>
         {hasFacts && (
           <button
@@ -69,18 +71,14 @@ export default function BikeFunFacts({
             disabled={loading}
             className="shrink-0 text-xs font-medium text-neutral-400 transition hover:text-accent disabled:cursor-not-allowed disabled:opacity-50"
           >
-            {loading ? "Regenerating…" : "Regenerate"}
+            {loading ? t("regenerating") : t("regenerate")}
           </button>
         )}
       </div>
 
-      {loading && !hasFacts && (
-        <p className="mt-3 text-sm text-neutral-500">Generating fun facts…</p>
-      )}
+      {loading && !hasFacts && <p className="mt-3 text-sm text-neutral-500">{t("generating")}</p>}
       {!loading && !hasFacts && !canGenerate && (
-        <p className="mt-3 text-sm text-neutral-500">
-          Add a brand or model above to generate fun facts.
-        </p>
+        <p className="mt-3 text-sm text-neutral-500">{t("needsBrandOrModel")}</p>
       )}
       {error && <p className="mt-3 text-sm text-redline">{error}</p>}
       {hasFacts && (

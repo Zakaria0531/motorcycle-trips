@@ -1,6 +1,8 @@
 "use client";
 
+import { useLocale, useTranslations } from "next-intl";
 import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
+import type { AppLocale } from "@/i18n/request";
 import {
   CHART_ACCENT,
   CHART_AXIS_COLOR,
@@ -8,17 +10,20 @@ import {
   CHART_TOOLTIP_BG,
 } from "@/lib/chartTheme";
 import type { RideOverTimePoint } from "@/lib/insights";
+import { intlLocaleFor } from "@/lib/locale-format";
 
 interface RidesOverTimeChartProps {
   points: RideOverTimePoint[];
 }
 
-function formatShortDate(epochMs: number): string {
-  return new Date(epochMs).toLocaleDateString(undefined, { month: "short", day: "numeric" });
+function formatShortDate(epochMs: number, locale: string): string {
+  return new Date(epochMs).toLocaleDateString(locale, { month: "short", day: "numeric" });
 }
 
 export default function RidesOverTimeChart({ points }: RidesOverTimeChartProps) {
-  const data = points.map((p) => ({ ...p, dateLabel: formatShortDate(p.epochMs) }));
+  const t = useTranslations("insights");
+  const intlLocale = intlLocaleFor(useLocale() as AppLocale);
+  const data = points.map((p) => ({ ...p, dateLabel: formatShortDate(p.epochMs, intlLocale) }));
 
   return (
     <div className="h-64 w-full">
@@ -49,7 +54,7 @@ export default function RidesOverTimeChart({ points }: RidesOverTimeChartProps) 
             labelStyle={{ color: "#dfe1e6" }}
             itemStyle={{ color: CHART_ACCENT }}
             labelFormatter={(_label, payload) => payload?.[0]?.payload?.label ?? _label}
-            formatter={(value) => [`${Number(value).toFixed(1)} km`, "Distance"]}
+            formatter={(value) => [`${Number(value).toFixed(1)} km`, t("distance")]}
           />
           <Bar dataKey="distanceKm" fill={CHART_ACCENT} radius={[3, 3, 0, 0]} maxBarSize={28} />
         </BarChart>

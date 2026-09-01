@@ -9,7 +9,8 @@ const POSITIVE_ROLL_IS: "left" | "right" = "right";
 
 export function formatRideDate(
   epochMs: number | null,
-  timezone: string | null
+  timezone: string | null,
+  locale: string
 ): string | null {
   if (epochMs == null) return null;
   const date = new Date(epochMs);
@@ -19,7 +20,7 @@ export function formatRideDate(
   };
   if (timezone) {
     try {
-      return new Intl.DateTimeFormat(undefined, {
+      return new Intl.DateTimeFormat(locale, {
         ...options,
         timeZone: timezone,
       }).format(date);
@@ -27,7 +28,7 @@ export function formatRideDate(
       // Invalid/unrecognized IANA timezone string, fall back below.
     }
   }
-  return new Intl.DateTimeFormat(undefined, options).format(date);
+  return new Intl.DateTimeFormat(locale, options).format(date);
 }
 
 /** "<date>, <time> — <name>" — the combined label format used for the ride
@@ -37,9 +38,10 @@ export function formatRideDate(
 export function formatRideLabel(
   epochMs: number | null,
   timezone: string | null,
-  name: string
+  name: string,
+  locale: string
 ): string {
-  const date = formatRideDate(epochMs, timezone);
+  const date = formatRideDate(epochMs, timezone, locale);
   return date ? `${date} — ${name}` : name;
 }
 
@@ -53,7 +55,7 @@ export function formatDuration(totalSeconds: number): string {
   return `${sec}s`;
 }
 
-export function computeRideStats(ride: CleanedRide): RideStats {
+export function computeRideStats(ride: CleanedRide, locale: string): RideStats {
   const { points, totalDistanceKm, metadata } = ride;
 
   if (points.length === 0) {
@@ -68,7 +70,8 @@ export function computeRideStats(ride: CleanedRide): RideStats {
       maxPeakAccel: 0,
       rideDate: formatRideDate(
         metadata.recordingEpochMs,
-        metadata.recordingTimezone
+        metadata.recordingTimezone,
+        locale
       ),
     };
   }
@@ -113,7 +116,8 @@ export function computeRideStats(ride: CleanedRide): RideStats {
     maxPeakAccel,
     rideDate: formatRideDate(
       metadata.recordingEpochMs,
-      metadata.recordingTimezone
+      metadata.recordingTimezone,
+      locale
     ),
   };
 }

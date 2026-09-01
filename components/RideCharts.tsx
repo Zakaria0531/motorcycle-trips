@@ -2,6 +2,7 @@
 
 import { toPng } from "html-to-image";
 import JSZip from "jszip";
+import { useLocale, useTranslations } from "next-intl";
 import { useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
 import {
@@ -20,6 +21,8 @@ import {
   CHART_GRID_COLOR as GRID_COLOR,
   CHART_TOOLTIP_BG as TOOLTIP_BG,
 } from "@/lib/chartTheme";
+import type { AppLocale } from "@/i18n/request";
+import { intlLocaleFor } from "@/lib/locale-format";
 import { formatRideDate } from "@/lib/stats";
 import type { RideMetadata, RidePoint } from "@/lib/types";
 
@@ -94,6 +97,9 @@ interface RideChartsProps {
 type ChartKey = "speed" | "acceleration" | "gforce";
 
 export default function RideCharts({ points, metadata }: RideChartsProps) {
+  const t = useTranslations("rideCharts");
+  const tUnits = useTranslations("units");
+  const intlLocale = intlLocaleFor(useLocale() as AppLocale);
   const startT = points[0]?.t ?? 0;
 
   const speedRef = useRef<HTMLDivElement>(null);
@@ -125,11 +131,11 @@ export default function RideCharts({ points, metadata }: RideChartsProps) {
     try {
       const dataUrl = await exportChartPng(ref.current);
       triggerDownload(dataUrl, filename);
-      toast.success("Chart downloaded");
+      toast.success(t("toastDownloaded"));
     } catch {
       // The busy-state progress UI already covers "in progress" — this
       // only needs to report the final outcome.
-      toast.error("Failed to export chart");
+      toast.error(t("toastDownloadFailed"));
     } finally {
       setBusy(null);
     }
@@ -152,12 +158,12 @@ export default function RideCharts({ points, metadata }: RideChartsProps) {
       const blob = await zip.generateAsync({ type: "blob" });
 
       const dateLabel = sanitizeForFilename(
-        formatRideDate(metadata.recordingEpochMs, metadata.recordingTimezone) ?? "ride"
+        formatRideDate(metadata.recordingEpochMs, metadata.recordingTimezone, intlLocale) ?? "ride"
       );
       triggerBlobDownload(blob, `ride-charts-${dateLabel}.zip`);
-      toast.success("Charts downloaded");
+      toast.success(t("toastAllDownloaded"));
     } catch {
-      toast.error("Failed to export charts");
+      toast.error(t("toastAllDownloadFailed"));
     } finally {
       setBusy(null);
     }
@@ -166,21 +172,21 @@ export default function RideCharts({ points, metadata }: RideChartsProps) {
   return (
     <div className="space-y-3">
       <div className="flex items-center justify-between px-1">
-        <h2 className="text-sm font-medium text-neutral-300">Charts</h2>
+        <h2 className="text-sm font-medium text-neutral-300">{t("title")}</h2>
         <button
           type="button"
           onClick={handleDownloadAll}
           disabled={busy !== null}
           className="rounded-md border border-border-subtle bg-surface-raised px-2.5 py-1 text-[11px] font-medium text-neutral-300 transition hover:text-neutral-100 disabled:cursor-default disabled:opacity-50"
         >
-          {busy === "all" ? "Exporting…" : "Download All"}
+          {busy === "all" ? t("exporting") : t("downloadAll")}
         </button>
       </div>
       <div className="grid grid-cols-1 gap-3 lg:grid-cols-3">
         <ChartCard
           containerRef={speedRef}
-          title="Speed (km/h)"
-          unit="km/h"
+          title={t("speedTitle")}
+          unit={tUnits("kmh")}
           dataKey="speedKmh"
           data={chartData}
           downloading={busy === "speed"}
@@ -189,7 +195,7 @@ export default function RideCharts({ points, metadata }: RideChartsProps) {
         />
         <ChartCard
           containerRef={accelRef}
-          title="Acceleration (m/s²)"
+          title={t("accelTitle")}
           unit="m/s²"
           dataKey="accelMag"
           data={chartData}
@@ -201,7 +207,7 @@ export default function RideCharts({ points, metadata }: RideChartsProps) {
         />
         <ChartCard
           containerRef={gforceRef}
-          title="G-force"
+          title={t("gforceTitle")}
           unit="g"
           dataKey="gForce"
           data={chartData}
@@ -238,6 +244,7 @@ function ChartCard({
   disabled,
   onDownload,
 }: ChartCardProps) {
+  const t = useTranslations("rideCharts");
   return (
     <div className="rounded-lg border border-border-subtle bg-surface p-4">
       <div className="mb-2 flex items-center justify-between">
@@ -280,7 +287,7 @@ function ChartCard({
                 }}
                 labelStyle={{ color: "#e5e5e5" }}
                 itemStyle={{ color: ACCENT }}
-                labelFormatter={(label) => `Elapsed ${formatMmSs(Number(label))}`}
+                labelFormatter={(label) => t("elapsed", { time: formatMmSs(Number(label)) })}
                 formatter={(value) => [`${Number(value).toFixed(decimals)} ${unit}`, title]}
               />
               <Line

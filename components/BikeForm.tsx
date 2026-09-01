@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useState, type SubmitEvent } from "react";
 import DatePicker from "@/components/DatePicker";
 import type { BikeInput } from "@/lib/bike-cloud";
@@ -92,10 +93,11 @@ interface BikeFormProps {
 export default function BikeForm({
   initialValues,
   notice,
-  submitLabel = "Save",
+  submitLabel,
   onCancel,
   onSubmit,
 }: BikeFormProps) {
+  const t = useTranslations("bikeForm");
   const [values, setValues] = useState(initialValues);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -110,7 +112,7 @@ export default function BikeForm({
     try {
       await onSubmit(toBikeInput(values));
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Failed to save bike details");
+      setError(err instanceof Error ? err.message : t("errorFallback"));
       setSaving(false);
     }
     // On success the caller (BikeSetupFlow/BikeProfile) swaps this form
@@ -127,42 +129,43 @@ export default function BikeForm({
       )}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <Field
-          label="License plate"
+          label={t("licensePlate")}
           value={values.licensePlate}
           onChange={set("licensePlate")}
           disabled={saving}
-          placeholder="e.g. AB12CD"
+          placeholder={t("licensePlatePlaceholder")}
         />
         <Field
-          label="Nickname"
+          label={t("nickname")}
           value={values.nickname}
           onChange={set("nickname")}
           disabled={saving}
-          placeholder="What do you call it?"
+          placeholder={t("nicknamePlaceholder")}
         />
-        <Field label="Brand" value={values.brand} onChange={set("brand")} disabled={saving} />
-        <Field label="Model" value={values.model} onChange={set("model")} disabled={saving} />
+        <Field label={t("brand")} value={values.brand} onChange={set("brand")} disabled={saving} />
+        <Field label={t("model")} value={values.model} onChange={set("model")} disabled={saving} />
         <Field
-          label="Vehicle type"
+          label={t("vehicleType")}
           value={values.vehicleType}
           onChange={set("vehicleType")}
           disabled={saving}
         />
-        <Field label="Color" value={values.color} onChange={set("color")} disabled={saving} />
+        <Field label={t("color")} value={values.color} onChange={set("color")} disabled={saving} />
         <Field
-          label="Weight (kg)"
+          label={t("weight")}
           value={values.weightKg}
           onChange={set("weightKg")}
           disabled={saving}
           type="number"
         />
         <div>
-          <label className={LABEL_CLASS}>First registered</label>
+          <label className={LABEL_CLASS}>{t("firstRegistered")}</label>
           <div className="mt-1.5">
             <DatePicker
               value={values.firstRegistered}
               onChange={set("firstRegistered")}
               disabled={saving}
+              placeholder={t("datePickerPlaceholder")}
             />
           </div>
         </div>
@@ -176,7 +179,7 @@ export default function BikeForm({
           disabled={saving}
           className="rounded-lg border border-border-subtle bg-surface-raised px-4 py-2 text-sm font-medium text-neutral-200 transition hover:text-white disabled:cursor-not-allowed disabled:opacity-50"
         >
-          {saving ? "Saving…" : submitLabel}
+          {saving ? t("saving") : (submitLabel ?? t("save"))}
         </button>
         {onCancel && (
           <button
@@ -185,7 +188,7 @@ export default function BikeForm({
             disabled={saving}
             className="rounded-lg border border-border-subtle px-4 py-2 text-sm font-medium text-neutral-300 transition hover:text-white disabled:cursor-not-allowed disabled:opacity-50"
           >
-            Cancel
+            {t("cancel")}
           </button>
         )}
       </div>

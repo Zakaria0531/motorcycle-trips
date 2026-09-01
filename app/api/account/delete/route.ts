@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { getTranslations } from "next-intl/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 
@@ -9,6 +10,7 @@ import { createClient } from "@/lib/supabase/server";
  * row itself via the service-role admin client, which only this route
  * handler ever imports. */
 export async function POST() {
+  const t = await getTranslations("apiErrors");
   const supabase = await createClient();
   const {
     data: { user },
@@ -16,7 +18,7 @@ export async function POST() {
   } = await supabase.auth.getUser();
 
   if (userError || !user) {
-    return NextResponse.json({ error: "Not signed in" }, { status: 401 });
+    return NextResponse.json({ error: t("notSignedIn") }, { status: 401 });
   }
 
   const { error: ridesError } = await supabase.from("rides").delete().eq("user_id", user.id);

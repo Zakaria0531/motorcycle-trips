@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useCallback, useRef, useState } from "react";
 import { toast } from "sonner";
 import { cleanAndMergeRide } from "@/lib/clean";
@@ -14,6 +15,7 @@ interface UploadZoneProps {
 }
 
 export default function UploadZone({ onLoaded }: UploadZoneProps) {
+  const t = useTranslations("upload");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [dragActive, setDragActive] = useState(false);
@@ -22,7 +24,7 @@ export default function UploadZone({ onLoaded }: UploadZoneProps) {
   const handleFile = useCallback(
     async (file: File) => {
       if (!file.name.toLowerCase().endsWith(".zip")) {
-        setError("Please upload a .zip file exported from Sensor Logger.");
+        setError(t("notAZip"));
         return;
       }
       setLoading(true);
@@ -37,28 +39,26 @@ export default function UploadZone({ onLoaded }: UploadZoneProps) {
         const raw = await parseRideZip(file);
         const cleaned = cleanAndMergeRide(raw);
         if (cleaned.points.length === 0) {
-          throw new Error(
-            "No usable GPS fixes remained after cleaning (all fixes were low-accuracy or invalid). Check the export."
-          );
+          throw new Error(t("noUsableFixes"));
         }
         await onLoaded(cleaned, file.name);
       })();
 
       toast.promise(flow, {
-        loading: "Parsing and saving ride…",
-        success: "Ride saved",
-        error: (err) => (err instanceof Error ? err.message : "Failed to parse the ride export."),
+        loading: t("toastLoading"),
+        success: t("toastSuccess"),
+        error: (err) => (err instanceof Error ? err.message : t("toastErrorFallback")),
       });
 
       try {
         await flow;
       } catch (err) {
-        setError(err instanceof Error ? err.message : "Failed to parse the ride export.");
+        setError(err instanceof Error ? err.message : t("toastErrorFallback"));
       } finally {
         setLoading(false);
       }
     },
-    [onLoaded]
+    [onLoaded, t]
   );
 
   return (
@@ -97,19 +97,13 @@ export default function UploadZone({ onLoaded }: UploadZoneProps) {
 
         {loading ? (
           <>
-            <div className="text-sm font-medium text-neutral-200">Parsing ride data…</div>
-            <div className="text-xs text-neutral-500">
-              Unzipping, cleaning GPS fixes, and merging sensor streams
-            </div>
+            <div className="text-sm font-medium text-neutral-200">{t("loadingTitle")}</div>
+            <div className="text-xs text-neutral-500">{t("loadingSubtext")}</div>
           </>
         ) : (
           <>
-            <div className="text-sm font-medium text-neutral-200">
-              Drop a Sensor Logger export here, or click to browse
-            </div>
-            <div className="text-xs text-neutral-500">
-              Expects a .zip with Location.csv, Orientation.csv, Accelerometer.csv, Metadata.csv
-            </div>
+            <div className="text-sm font-medium text-neutral-200">{t("idleTitle")}</div>
+            <div className="text-xs text-neutral-500">{t("idleSubtext")}</div>
           </>
         )}
       </label>

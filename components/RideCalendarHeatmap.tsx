@@ -1,21 +1,26 @@
+"use client";
+
+import { useLocale, useTranslations } from "next-intl";
+import type { AppLocale } from "@/i18n/request";
+import { intlLocaleFor } from "@/lib/locale-format";
 import type { CalendarDay } from "@/lib/insights";
 
 const CELL_SIZE = 11;
 const CELL_GAP = 3;
-const MONTH_LABELS = [
-  "Jan",
-  "Feb",
-  "Mar",
-  "Apr",
-  "May",
-  "Jun",
-  "Jul",
-  "Aug",
-  "Sep",
-  "Oct",
-  "Nov",
-  "Dec",
-];
+const MONTH_KEYS = [
+  "jan",
+  "feb",
+  "mar",
+  "apr",
+  "may",
+  "jun",
+  "jul",
+  "aug",
+  "sep",
+  "oct",
+  "nov",
+  "dec",
+] as const;
 
 function intensityClass(distanceKm: number, maxDistanceKm: number): string {
   if (distanceKm <= 0) return "bg-surface";
@@ -27,23 +32,29 @@ function intensityClass(distanceKm: number, maxDistanceKm: number): string {
   return "bg-accent/25";
 }
 
-function formatDayTitle(day: CalendarDay): string {
-  const date = new Date(`${day.date}T00:00:00`);
-  const label = date.toLocaleDateString(undefined, {
-    month: "short",
-    day: "numeric",
-    year: "numeric",
-  });
-  if (day.rideCount === 0) return `${label} — no rides`;
-  const rideWord = day.rideCount === 1 ? "ride" : "rides";
-  return `${label} — ${day.rideCount} ${rideWord}, ${day.distanceKm.toFixed(1)} km`;
-}
-
 interface RideCalendarHeatmapProps {
   days: CalendarDay[];
 }
 
 export default function RideCalendarHeatmap({ days }: RideCalendarHeatmapProps) {
+  const t = useTranslations("calendarHeatmap");
+  const intlLocale = intlLocaleFor(useLocale() as AppLocale);
+
+  function formatDayTitle(day: CalendarDay): string {
+    const date = new Date(`${day.date}T00:00:00`);
+    const label = date.toLocaleDateString(intlLocale, {
+      month: "short",
+      day: "numeric",
+      year: "numeric",
+    });
+    if (day.rideCount === 0) return t("dayTitleNoRides", { date: label });
+    return t("dayTitleWithRides", {
+      date: label,
+      count: day.rideCount,
+      distance: day.distanceKm.toFixed(1),
+    });
+  }
+
   const weekCount = Math.ceil(days.length / 7);
   const maxDistanceKm = days.reduce((max, d) => Math.max(max, d.distanceKm), 0);
   const columnsStyle = {
@@ -73,7 +84,7 @@ export default function RideCalendarHeatmap({ days }: RideCalendarHeatmapProps) 
     const monthChanged = month !== prevMonth;
     const hasRoom = lastLabeledWeek === null || w - lastLabeledWeek >= MIN_COLUMNS_BETWEEN_LABELS;
     if (monthChanged && hasRoom) {
-      weekLabels.push(MONTH_LABELS[month]);
+      weekLabels.push(t(`months.${MONTH_KEYS[month]}`));
       lastLabeledWeek = w;
     } else {
       weekLabels.push("");
@@ -101,13 +112,13 @@ export default function RideCalendarHeatmap({ days }: RideCalendarHeatmapProps) 
           ))}
         </div>
         <div className="mt-1 flex items-center justify-end gap-1.5 font-mono text-[10px] text-neutral-500">
-          <span>Less</span>
+          <span>{t("less")}</span>
           <div className="h-[11px] w-[11px] rounded-[2px] bg-surface" />
           <div className="h-[11px] w-[11px] rounded-[2px] bg-accent/25" />
           <div className="h-[11px] w-[11px] rounded-[2px] bg-accent/45" />
           <div className="h-[11px] w-[11px] rounded-[2px] bg-accent/70" />
           <div className="h-[11px] w-[11px] rounded-[2px] bg-accent" />
-          <span>More</span>
+          <span>{t("more")}</span>
         </div>
       </div>
     </div>

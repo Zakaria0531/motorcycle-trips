@@ -43,7 +43,7 @@ export interface CalendarDay {
 /** One pass over every ride, computing stats once and reusing them for
  * totals, records, and the over-time series — rather than recomputing
  * per-ride stats three separate times. */
-export function computeInsights(rides: RideEntry[]) {
+export function computeInsights(rides: RideEntry[], locale: string, rideFallback: string) {
   const totals: LifetimeTotals = {
     rideCount: rides.length,
     totalDistanceKm: 0,
@@ -67,7 +67,7 @@ export function computeInsights(rides: RideEntry[]) {
   ): RideRecord | null => (current === null || value > current.value ? { value, entry } : current);
 
   for (const entry of rides) {
-    const stats = computeRideStats(entry.ride);
+    const stats = computeRideStats(entry.ride, locale);
 
     totals.totalDistanceKm += stats.distanceKm;
     totals.totalDurationSec += stats.durationSec;
@@ -82,7 +82,7 @@ export function computeInsights(rides: RideEntry[]) {
     if (epochMs != null) {
       overTime.push({
         slug: entry.slug,
-        label: stats.rideDate ?? "Ride",
+        label: stats.rideDate ?? rideFallback,
         epochMs,
         distanceKm: stats.distanceKm,
       });

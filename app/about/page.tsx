@@ -1,9 +1,11 @@
 import type { Metadata } from "next";
+import { getTranslations } from "next-intl/server";
 import AboutContent from "@/components/AboutContent";
 
-export const metadata: Metadata = {
-  title: "About — Ride Replay",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations("about");
+  return { title: t("metaTitle") };
+}
 
 export default function AboutPage() {
   return (

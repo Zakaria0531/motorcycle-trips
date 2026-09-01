@@ -6,25 +6,38 @@
 // app's dark theme instead of the plugin's own default look.
 import "leaflet-gesture-handling";
 import type L from "leaflet";
+import { useTranslations } from "next-intl";
+import { useMemo } from "react";
 import { TileLayer } from "react-leaflet";
 
 /** Shared by every inline (non-full-screen) map: single-finger touch and
  * plain scroll-wheel pass through to the page instead of panning/zooming
  * the map, matching the two-finger/ctrl+scroll pattern used by embedded
- * Google Maps. See `app/globals.css` for the hint overlay styling. */
-export const GESTURE_HANDLING_OPTIONS = {
-  text: {
-    touch: "Use two fingers to move the map",
-    scroll: "Use ctrl + scroll to zoom the map",
-    scrollMac: "Use ⌘ + scroll to zoom the map",
-  },
-  // Leaflet's option merge is shallow (Object.assign-like, not deep), so
-  // this whole object replaces the plugin's default
-  // `{ text: {}, duration: 1000 }` rather than merging into it — omitting
-  // `duration` here would silently pass `undefined` to the scroll hint's
-  // setTimeout, which then fires on ~the next tick instead of after 1s.
-  duration: 1000,
-} as const;
+ * Google Maps. See `app/globals.css` for the hint overlay styling.
+ *
+ * A hook (not a module-scope constant) since the hint text is now
+ * translated — it has to be built at render time from the current
+ * locale's messages, not once at import time. */
+export function useGestureHandlingOptions() {
+  const t = useTranslations("map");
+  return useMemo(
+    () =>
+      ({
+        text: {
+          touch: t("gestureTouch"),
+          scroll: t("gestureScroll"),
+          scrollMac: t("gestureScrollMac"),
+        },
+        // Leaflet's option merge is shallow (Object.assign-like, not deep), so
+        // this whole object replaces the plugin's default
+        // `{ text: {}, duration: 1000 }` rather than merging into it — omitting
+        // `duration` here would silently pass `undefined` to the scroll hint's
+        // setTimeout, which then fires on ~the next tick instead of after 1s.
+        duration: 1000,
+      }) as const,
+    [t]
+  );
+}
 
 /** leaflet-gesture-handling only re-enables `dragging` reactively on the
  * map's synthetic 'mouseover' event (see `_handleMouseOver` in the

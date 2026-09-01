@@ -1,9 +1,12 @@
 "use client";
 
 import { motion } from "framer-motion";
+import { useLocale, useTranslations } from "next-intl";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useReplay } from "@/hooks/useReplay";
 import { useRideWeather } from "@/hooks/useRideWeather";
+import type { AppLocale } from "@/i18n/request";
+import { intlLocaleFor } from "@/lib/locale-format";
 import type { InterpolatedState } from "@/lib/replay";
 import { computeRideStats } from "@/lib/stats";
 import type { CleanedRide, RideWeather } from "@/lib/types";
@@ -24,6 +27,8 @@ interface RideViewProps {
 }
 
 export default function RideView({ rideId, ride, rideLabel, weather, onReset }: RideViewProps) {
+  const t = useTranslations("rideView");
+  const intlLocale = intlLocaleFor(useLocale() as AppLocale);
   const mapRef = useRef<RideMapHandle>(null);
   const weatherState = useRideWeather(rideId, ride, weather);
   const [colorMode, setColorMode] = useState<ColorMode>("speed");
@@ -59,7 +64,7 @@ export default function RideView({ rideId, ride, rideLabel, weather, onReset }: 
   }, [placeMarkerAtStart]);
 
   const replay = useReplay(ride.points, handleFrame);
-  const stats = useMemo(() => computeRideStats(ride), [ride]);
+  const stats = useMemo(() => computeRideStats(ride, intlLocale), [ride, intlLocale]);
 
   return (
     <div className="mx-auto flex max-w-5xl flex-col gap-4">
@@ -69,11 +74,11 @@ export default function RideView({ rideId, ride, rideLabel, weather, onReset }: 
           onClick={onReset}
           className="text-xs text-neutral-500 transition hover:text-neutral-200"
         >
-          &larr; Upload another ride
+          {t("backToUpload")}
         </button>
 
         <div className="flex items-center gap-2">
-          <span className="text-xs text-neutral-500">Color by</span>
+          <span className="text-xs text-neutral-500">{t("colorBy")}</span>
           <div className="flex overflow-hidden rounded-lg border border-border-subtle">
             <button
               type="button"
@@ -84,19 +89,19 @@ export default function RideView({ rideId, ride, rideLabel, weather, onReset }: 
                   : "bg-surface-raised text-neutral-400 hover:text-neutral-200"
               }`}
             >
-              Speed
+              {t("speed")}
             </button>
             <button
               type="button"
               onClick={() => setColorMode("lean")}
-              title="Lean angle is approximate: it assumes the phone was mounted rigidly and level on the bike."
+              title={t("leanTitle")}
               className={`px-2.5 py-1 text-xs font-medium transition ${
                 colorMode === "lean"
                   ? "bg-accent text-white"
                   : "bg-surface-raised text-neutral-400 hover:text-neutral-200"
               }`}
             >
-              Lean ⓘ
+              {t("lean")}
             </button>
           </div>
         </div>

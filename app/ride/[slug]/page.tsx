@@ -1,20 +1,28 @@
 "use client";
 
+import { useLocale, useTranslations } from "next-intl";
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { useRides } from "@/hooks/useRides";
+import type { AppLocale } from "@/i18n/request";
+import { intlLocaleFor } from "@/lib/locale-format";
 import { getRideEntryLabel } from "@/lib/rideEntry";
 import type { RideEntry } from "@/lib/types";
 
+function RideViewLoadingFallback() {
+  const t = useTranslations("ridePage");
+  return (
+    <div className="mx-auto max-w-5xl py-24 text-center font-mono text-sm text-neutral-500">
+      {t("loadingMap")}
+    </div>
+  );
+}
+
 const RideView = dynamic(() => import("@/components/RideView"), {
   ssr: false,
-  loading: () => (
-    <div className="mx-auto max-w-5xl py-24 text-center font-mono text-sm text-neutral-500">
-      Loading map…
-    </div>
-  ),
+  loading: RideViewLoadingFallback,
 });
 
 // undefined = still checking (auth state or the lookup itself), null = no
@@ -26,6 +34,9 @@ export default function RidePage() {
   const router = useRouter();
   const { authLoading, findRideBySlug } = useRides();
   const [entry, setEntry] = useState<LookupState>(undefined);
+  const t = useTranslations("ridePage");
+  const tRideLog = useTranslations("rideLog");
+  const intlLocale = intlLocaleFor(useLocale() as AppLocale);
 
   // Waits for auth state to resolve first — otherwise a signed-in user's
   // ride would briefly (and incorrectly) look up against localStorage
@@ -51,7 +62,7 @@ export default function RidePage() {
     return (
       <main className="flex-1 px-4 pb-10 sm:px-8">
         <div className="mx-auto max-w-5xl py-24 text-center font-mono text-sm text-neutral-500">
-          Loading ride…
+          {t("loading")}
         </div>
       </main>
     );
@@ -62,17 +73,17 @@ export default function RidePage() {
       <main className="flex-1 px-4 pb-10 sm:px-8">
         <div className="mx-auto max-w-md py-24 text-center">
           <h1 className="font-display text-2xl font-semibold tracking-tight text-neutral-100">
-            Ride not found
+            {t("notFoundTitle")}
           </h1>
           <p className="mt-2 text-sm text-neutral-500">
-            This ride isn&apos;t saved in your account or in this browser&apos;s{" "}
-            <code className="font-mono">localStorage</code>.
+            {t("notFoundBodyPrefix")} <code className="font-mono">localStorage</code>
+            {t("notFoundBodySuffix")}
           </p>
           <Link
             href="/"
             className="mt-6 inline-block rounded-lg border border-border-subtle bg-surface-raised px-4 py-2 text-sm font-medium text-neutral-200 transition hover:text-white"
           >
-            &larr; Back to upload
+            {t("backToUpload")}
           </Link>
         </div>
       </main>
@@ -84,7 +95,7 @@ export default function RidePage() {
       <RideView
         rideId={entry.id}
         ride={entry.ride}
-        rideLabel={getRideEntryLabel(entry)}
+        rideLabel={getRideEntryLabel(entry, intlLocale, tRideLog("untitled"))}
         weather={entry.weather}
         onReset={() => router.push("/")}
       />
