@@ -272,6 +272,11 @@ export default function RideStory({ points, chapters, uploading, uploadError, on
                         {chunks}
                       </a>
                     ),
+                    privacy: (chunks) => (
+                      <Link href="/privacy" className="link">
+                        {chunks}
+                      </Link>
+                    ),
                   })}
                 </p>
                 <div className="mt-6 flex flex-wrap items-center gap-3">

@@ -89,6 +89,7 @@ A `.zip` file exported from the Sensor Logger iOS app, containing at its root:
 - Lean angle is an approximation: it assumes the phone was mounted rigidly and level on the bike, and the left/right sign convention hasn't been verified against a known real-world corner
 - The replay draws a smooth line between GPS fixes (about one per second). It does not snap the route to real roads.
 - ZIP parsing and cleaning always happen client-side — the ride ZIP itself is never uploaded anywhere
+- To get the weather, the app sends the start time and the start point of a ride, rounded to about 1 km. The `/privacy` page lists all data that the app uses.
 - Guest-mode saved rides live in the browser's `localStorage` only (per-browser, not synced, capped to the 10 most recent). Signed-in saved rides sync via Supabase instead and aren't capped
 
 ## Deployment
@@ -101,3 +102,7 @@ Guest mode needs no environment variables — re-deploying your own copy (to Ver
 - `NEXT_PUBLIC_SUPABASE_ANON_KEY`
 
 Also add your deployed domain's `/auth/callback` URL (e.g. `https://your-app.vercel.app/auth/callback`) to the redirect URLs allow-list in Supabase's Auth settings, or Google sign-in will fail after the OAuth redirect.
+
+## License
+
+[MIT](LICENSE)

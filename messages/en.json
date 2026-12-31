@@ -20,6 +20,9 @@
     "openMenu": "Open menu"
   },
   "footer": {
+    "privacy": "Privacy",
+    "contact": "Contact",
+    "dataCredits": "Map: <osm>OpenStreetMap</osm>. Weather: <meteo>Open-Meteo</meteo> (<cc>CC BY 4.0</cc>). Vehicle data: <rdw>RDW</rdw>.",
     "source": "Source code on GitHub",
     "madeBy": "Made by ZHD Solutions"
   },
@@ -40,7 +43,7 @@
       "leanTitle": "See how far you leaned",
       "leanBody": "The bike leans the way yours did. The angle comes from your phone's motion sensors, so treat it as a good estimate.",
       "endTitle": "Now ride yours.",
-      "endBody": "Record a ride with the free <app>Sensor Logger</app> app, export it as a .zip and open it here. Your browser reads the file. Your rides stay in this browser, unless you sign in to sync them."
+      "endBody": "Record a ride with the free <app>Sensor Logger</app> app, export it as a .zip and open it here. Your browser reads the file. We keep your rides in this browser, unless you sign in to sync them. <privacy>What data we use</privacy>"
     }
   },
   "upload": {
@@ -475,5 +478,95 @@
     "funFactsNoText": "The fun facts service response didn't include any text content.",
     "funFactsUnparseable": "Couldn't parse the fun facts response from the AI service. Try Regenerate.",
     "funFactsUnexpected": "Something went wrong generating fun facts."
+  },
+  "privacy": {
+    "metaTitle": "Privacy — Ride Replay",
+    "title": "Privacy",
+    "intro": "This page explains which data Ride Replay uses, why, and who we share it with. You can use the app without an account.",
+    "sections": [
+      {
+        "title": "Without an account",
+        "body": [
+          "Your browser reads your ride file and does all the calculations. The .zip file is never sent anywhere. Your last 10 rides are only in your browser's storage. To erase them, delete them in the ride log or clear the site data in your browser.",
+          "Two things do leave your browser, even without an account:"
+        ],
+        "list": [
+          "Weather: the start point of your ride, rounded to about 1 kilometre, and the start time go to our server. It uses the rounded point and the date to ask Open-Meteo for the weather.",
+          "Map: your browser loads the map directly from OpenStreetMap. OpenStreetMap can therefore see your IP address and the area you look at."
+        ]
+      },
+      {
+        "title": "With an account",
+        "body": [
+          "You sign in with Google. We then keep this data in our database at Supabase:"
+        ],
+        "list": [
+          "Your name, email address and profile picture from Google, and the display name you choose.",
+          "The rides you save: the full route with times, speed, lean angle and acceleration, the file name, the name of your phone and the weather.",
+          "Your bike, if you add one: licence plate, brand, model, type, colour, weight, date of first registration and nickname."
+        ]
+      },
+      {
+        "title": "Looking up your bike",
+        "body": [
+          "When you look up your licence plate, we send it to the open register of the RDW, the Dutch vehicle authority. For the fun facts about your bike, we send the brand, model and vehicle type to Anthropic. Their AI writes the facts. Your licence plate, name and rides do not go to Anthropic."
+        ],
+        "list": []
+      },
+      {
+        "title": "Who we share data with",
+        "body": [
+          "We do not sell your data, and we use no advertising or analytics. These parties process data because the app does not work without them:"
+        ],
+        "list": [
+          "Vercel: hosts the website and processes technical data for that, such as your IP address.",
+          "Supabase: stores accounts, rides and bikes.",
+          "Google: handles signing in.",
+          "Open-Meteo, OpenStreetMap, RDW and Anthropic: as described above."
+        ]
+      },
+      {
+        "title": "Outside Europe",
+        "body": [
+          "Vercel, Supabase, Google and Anthropic are American companies. Your data can therefore be processed outside the European Union."
+        ],
+        "list": []
+      },
+      {
+        "title": "Cookies and storage",
+        "body": [
+          "We only use cookies and storage that the app needs. That is why you see no cookie banner."
+        ],
+        "list": [
+          "A cookie that remembers your language for a year.",
+          "Cookies from Supabase that keep you signed in.",
+          "Browser storage for rides without an account, and to remember whether we already asked to copy those rides to your account."
+        ]
+      },
+      {
+        "title": "Why we are allowed to do this",
+        "body": [
+          "We process your account, rides and bike to provide the app you ask for. For the weather, the map and the security of the website we have a legitimate interest: those parts do not work without this data."
+        ],
+        "list": []
+      },
+      {
+        "title": "How long we keep data",
+        "body": [
+          "We keep your rides, bike and account until you delete them. You delete a ride in the ride log. On the account page you delete your account, with all your rides and your bike. You cannot undo this."
+        ],
+        "list": []
+      },
+      {
+        "title": "Your rights",
+        "body": [
+          "You can ask to see, correct or delete your data, or to take it with you. You can also object to how we use it. If you disagree with how we handle your data, you can file a complaint with the Dutch data protection authority, the Autoriteit Persoonsgegevens."
+        ],
+        "list": []
+      }
+    ],
+    "contactTitle": "Questions",
+    "contactBody": "Ride Replay belongs to ZHD Solutions in Amsterdam, the Netherlands, Chamber of Commerce number 42000050. We are responsible for your data. Email us at <mail>info@zhdsolutions.nl</mail>.",
+    "updated": "Last updated on 31 December 2026."
   }
 }

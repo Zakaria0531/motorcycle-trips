@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { coarseCoordinate } from "@/lib/coarseLocation";
 import type { CleanedRide, RideWeather } from "@/lib/types";
 import { useRides } from "./useRides";
 
@@ -57,8 +58,8 @@ export function useRideWeather(
 
     let active = true;
     const params = new URLSearchParams({
-      lat: String(startLat),
-      lon: String(startLon),
+      lat: String(coarseCoordinate(startLat)),
+      lon: String(coarseCoordinate(startLon)),
       epochMs: String(epochMs),
     });
     if (timezone) {
