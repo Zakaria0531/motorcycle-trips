@@ -521,7 +521,7 @@
           "We do not sell your data, and we use no advertising or analytics. These parties process data, each for one part of the app:"
         ],
         "list": [
-          "Vercel: hosts the website and processes technical data for that: your IP address and the addresses your browser requests. Those can include the rounded start point or your licence plate.",
+          "Vercel: hosts the website and processes technical data for that, such as your IP address, browser type and the addresses your browser requests. Those addresses can include the rounded start point or your licence plate.",
           "Supabase: stores accounts, rides and bikes.",
           "Google: handles signing in. Your browser also loads your profile picture from Google, so Google then sees your IP address.",
           "Open-Meteo, OpenStreetMap, RDW and Anthropic: as described above."
@@ -562,7 +562,7 @@
       {
         "title": "Your rights",
         "body": [
-          "You can ask to see, correct or delete your data, or to take it with you. You can also ask us to limit how we use it, or object to it. You do not have to give any data, but you cannot create an account without a Google account. If you disagree with how we handle your data, you can file a complaint with the Dutch data protection authority, the Autoriteit Persoonsgegevens."
+          "You can ask to see, correct or delete your data, or to take it with you. You can also ask us to limit how we use it, or object to it. You do not have to create an account or upload rides. You do need a Google account to create an account. If you disagree with how we handle your data, you can file a complaint with the Dutch data protection authority, the Autoriteit Persoonsgegevens."
         ],
         "list": []
       }
