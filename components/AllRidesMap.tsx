@@ -4,7 +4,7 @@ import L from "leaflet";
 import { useLocale, useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
-import { MapContainer, Polyline, Tooltip } from "react-leaflet";
+import { MapContainer, Polyline, Tooltip, ZoomControl } from "react-leaflet";
 import type { AppLocale } from "@/i18n/request";
 import { routeColorForId } from "@/lib/colorScale";
 import { intlLocaleFor } from "@/lib/locale-format";
@@ -18,6 +18,8 @@ interface AllRidesMapProps {
    * their polylines simply aren't rendered, so they're never clickable
    * or hoverable, no extra handling needed for that. */
   hiddenIds: Set<string>;
+  activeId: string | null;
+  onActiveChange: (id: string | null) => void;
 }
 
 interface Route {
@@ -27,13 +29,15 @@ interface Route {
   label: string;
 }
 
-export default function AllRidesMap({ rides, hiddenIds }: AllRidesMapProps) {
+export default function AllRidesMap({ rides, hiddenIds, activeId, onActiveChange }: AllRidesMapProps) {
   const router = useRouter();
   const t = useTranslations("rideLog");
   const intlLocale = intlLocaleFor(useLocale() as AppLocale);
   const gestureHandlingOptions = useGestureHandlingOptions();
   const [map, setMap] = useState<L.Map | null>(null);
-  const [hoveredId, setHoveredId] = useState<string | null>(null);
+  // Where the map fills the screen there's no page to scroll past it, so
+  // plain wheel zoom and one-finger panning are what you'd expect.
+  const [fillsScreen] = useState(() => window.matchMedia("(min-width: 1024px)").matches);
 
   // One full-resolution polyline per ride (not per-segment, unlike the
   // single-ride map's speed/lean gradient) — GPS fixes come out of the
@@ -63,14 +67,20 @@ export default function AllRidesMap({ rides, hiddenIds }: AllRidesMapProps) {
     [routes, hiddenIds]
   );
 
+  // A ride hidden while the pointer is still on it must not keep the others dimmed.
+  const dimOthers = activeId !== null && !hiddenIds.has(activeId);
+
   // Fit to every route's combined bounds once the map exists — same
   // ref-then-effect pattern the single-ride map uses, rather than relying
   // on react-leaflet's declarative `bounds` prop.
   useEffect(() => {
     if (!map || routes.length === 0) return;
     const bounds = L.latLngBounds(routes.flatMap((r) => r.positions));
-    map.fitBounds(bounds, { padding: [32, 32] });
-  }, [map, routes]);
+    map.fitBounds(bounds, {
+      paddingTopLeft: fillsScreen ? [440, 110] : [32, 100],
+      paddingBottomRight: [48, 48],
+    });
+  }, [map, routes, fillsScreen]);
 
   useEffect(() => {
     if (!map) return;
@@ -93,29 +103,31 @@ export default function AllRidesMap({ rides, hiddenIds }: AllRidesMapProps) {
       zoom={11}
       className="h-full w-full"
       preferCanvas
-      gestureHandling
+      gestureHandling={!fillsScreen}
+      zoomControl={false}
       gestureHandlingOptions={gestureHandlingOptions}
     >
       <RideMapTileLayer />
+      <ZoomControl position="bottomright" />
 
       {visibleRoutes.map(({ entry, positions, color, label }) => {
-        const isHovered = hoveredId === entry.id;
+        const isActive = activeId === entry.id;
         return (
           <Polyline
             key={entry.id}
             positions={positions}
             pathOptions={{
               color,
-              weight: isHovered ? 5 : 3,
-              opacity: isHovered ? 1 : 0.75,
+              weight: isActive ? 7 : 4,
+              opacity: isActive ? 1 : dimOthers ? 0.3 : 0.85,
             }}
             eventHandlers={{
               click: () => router.push(`/ride/${entry.slug}`),
               mouseover: (e) => {
-                setHoveredId(entry.id);
+                onActiveChange(entry.id);
                 e.target.bringToFront();
               },
-              mouseout: () => setHoveredId(null),
+              mouseout: () => onActiveChange(null),
             }}
           >
             <Tooltip sticky direction="top" opacity={0.95}>

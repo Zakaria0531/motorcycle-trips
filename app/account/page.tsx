@@ -1,17 +1,40 @@
 "use client";
 
+import { LogOut } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
+import PageHeader from "@/components/PageHeader";
+import PageStatus from "@/components/PageStatus";
 import StatTile from "@/components/StatTile";
 import { useRides } from "@/hooks/useRides";
 import type { AppLocale } from "@/i18n/request";
 import { intlLocaleFor } from "@/lib/locale-format";
-import { formatRideDate } from "@/lib/stats";
 import { displayNameForUser } from "@/lib/userDisplay";
 
-const INPUT_CLASS =
-  "w-full rounded-lg border border-border-subtle bg-transparent px-3 py-2 text-sm text-neutral-200 transition focus:border-accent/50 focus:outline-none disabled:opacity-50";
+function Section({
+  title,
+  description,
+  danger = false,
+  children,
+}: {
+  title: string;
+  description?: string;
+  danger?: boolean;
+  children: ReactNode;
+}) {
+  return (
+    <section
+      className={`grid gap-x-10 gap-y-6 border-t py-10 lg:grid-cols-[22rem_1fr] ${danger ? "border-redline/40" : "border-border-subtle"}`}
+    >
+      <div>
+        <h2 className={`display-sm text-2xl ${danger ? "text-redline" : "text-neutral-100"}`}>{title}</h2>
+        {description && <p className="mt-2 max-w-[44ch] text-neutral-400">{description}</p>}
+      </div>
+      <div className="max-w-2xl">{children}</div>
+    </section>
+  );
+}
 
 function ProfileSection() {
   const { user, updateDisplayName } = useRides();
@@ -44,34 +67,30 @@ function ProfileSection() {
   };
 
   return (
-    <section>
-      <h2 className="font-display text-lg font-semibold tracking-wide text-neutral-200">
-        {t("title")}
-      </h2>
-
-      <div className="mt-4 flex items-center gap-3">
+    <Section title={t("title")}>
+      <div className="flex items-center gap-4">
         {user.user_metadata?.avatar_url ? (
           // eslint-disable-next-line @next/next/no-img-element
           <img
             src={user.user_metadata.avatar_url as string}
             alt=""
             referrerPolicy="no-referrer"
-            className="h-14 w-14 shrink-0 rounded-full"
+            className="h-16 w-16 shrink-0 rounded-full"
           />
         ) : (
-          <div className="h-14 w-14 shrink-0 rounded-full bg-accent/60" />
+          <div className="h-16 w-16 shrink-0 rounded-full bg-accent" />
         )}
         <div className="min-w-0">
-          <div className="truncate text-sm font-medium text-neutral-200">{currentName}</div>
-          <div className="truncate text-xs text-neutral-500">{user.email}</div>
+          <div className="truncate text-xl font-semibold text-neutral-100">{currentName}</div>
+          <div className="truncate text-neutral-400">{user.email}</div>
         </div>
       </div>
 
-      <div className="mt-5">
-        <label htmlFor="display-name" className="block text-xs font-medium text-neutral-400">
+      <div className="mt-7">
+        <label htmlFor="display-name" className="block text-sm font-medium text-neutral-300">
           {t("displayName")}
         </label>
-        <div className="mt-1.5 flex flex-col gap-2 sm:flex-row">
+        <div className="mt-1.5 flex flex-col gap-3 sm:flex-row">
           <input
             id="display-name"
             type="text"
@@ -79,22 +98,22 @@ function ProfileSection() {
             disabled={saving}
             onChange={(e) => setDraft(e.target.value)}
             placeholder={googleName ?? t("namePlaceholder")}
-            className={INPUT_CLASS}
+            className="field"
           />
           <button
             type="button"
             onClick={handleSave}
             disabled={saving || unchanged}
-            className="shrink-0 rounded-lg border border-border-subtle bg-surface-raised px-4 py-2 text-sm font-medium text-neutral-200 transition hover:text-white disabled:cursor-not-allowed disabled:opacity-50"
+            className="btn btn-primary shrink-0"
           >
             {saving ? t("saving") : t("save")}
           </button>
         </div>
         {googleName && (
-          <p className="mt-1.5 text-xs text-neutral-500">{t("googleNameNote", { name: googleName })}</p>
+          <p className="mt-2 text-sm text-neutral-400">{t("googleNameNote", { name: googleName })}</p>
         )}
       </div>
-    </section>
+    </Section>
   );
 }
 
@@ -104,18 +123,15 @@ function StatsSection() {
   const intlLocale = intlLocaleFor(useLocale() as AppLocale);
   if (!user) return null;
 
-  const memberSince = formatRideDate(new Date(user.created_at).getTime(), null, intlLocale) ?? "—";
+  const memberSince = new Date(user.created_at).toLocaleDateString(intlLocale, { dateStyle: "medium" });
 
   return (
-    <section className="mt-10 border-t border-border-subtle pt-8">
-      <h2 className="font-display text-lg font-semibold tracking-wide text-neutral-200">
-        {t("title")}
-      </h2>
-      <div className="mt-3 grid grid-cols-2 gap-3">
-        <StatTile label={t("ridesSaved")} value={ridesLoading ? "…" : String(rides.length)} />
+    <Section title={t("title")}>
+      <div className="grid gap-8 sm:grid-cols-2">
+        <StatTile label={t("ridesSaved")} value={ridesLoading ? "…" : rides.length} format={(v) => v.toFixed(0)} />
         <StatTile label={t("memberSince")} value={memberSince} />
       </div>
-    </section>
+    </Section>
   );
 }
 
@@ -132,20 +148,17 @@ function SignOutSection() {
   };
 
   return (
-    <section className="mt-10 border-t border-border-subtle pt-8">
-      <h2 className="font-display text-lg font-semibold tracking-wide text-neutral-200">
-        {t("title")}
-      </h2>
-      <p className="mt-2 text-sm text-neutral-400">{t("description")}</p>
+    <Section title={t("title")} description={t("description")}>
       <button
         type="button"
         onClick={handleSignOut}
         disabled={signingOut}
-        className="mt-3 rounded-lg border border-border-subtle bg-surface-raised px-4 py-2 text-sm font-medium text-neutral-200 transition hover:text-white disabled:cursor-not-allowed disabled:opacity-50"
+        className="btn btn-quiet"
       >
+        <LogOut size={17} />
         {signingOut ? t("signingOut") : t("button")}
       </button>
-    </section>
+    </Section>
   );
 }
 
@@ -187,43 +200,40 @@ function DangerZoneSection() {
   };
 
   return (
-    <section className="mt-10 border-t border-redline/30 pt-8">
-      <h2 className="font-display text-lg font-semibold tracking-wide text-redline">
-        {t("title")}
-      </h2>
-      <p className="mt-2 text-sm text-neutral-400">{t("description")}</p>
-
+    <Section title={t("title")} description={t("description")} danger>
       {!expanded ? (
         <button
           type="button"
           onClick={() => setExpanded(true)}
-          className="mt-3 rounded-lg border border-redline/40 bg-redline/10 px-4 py-2 text-sm font-medium text-redline transition hover:bg-redline/20"
+          className="btn btn-danger"
         >
           {t("deleteAccount")}
         </button>
       ) : (
-        <div className="mt-3 rounded-lg border border-redline/40 bg-redline/5 p-4">
-          <p className="text-sm text-neutral-300">
+        <div>
+          <label htmlFor="confirm-delete" className="block text-neutral-200">
             {t.rich("confirmPrompt", {
               phrase: confirmPhrase,
-              styled: (chunks) => <span className="font-mono text-redline">{chunks}</span>,
+              styled: (chunks) => <strong className="text-redline">{chunks}</strong>,
             })}
-          </p>
+          </label>
           <input
+            id="confirm-delete"
             type="text"
+            autoComplete="off"
             value={confirmText}
             disabled={deleting}
             onChange={(e) => setConfirmText(e.target.value)}
             placeholder={confirmPhrase}
-            className={`${INPUT_CLASS} mt-3 max-w-xs font-mono`}
+            className="field mt-3 max-w-xs"
           />
-          {error && <p className="mt-2 text-xs text-redline">{error}</p>}
-          <div className="mt-3 flex gap-2">
+          {error && <p role="alert" className="mt-3 text-redline">{error}</p>}
+          <div className="mt-5 flex flex-wrap gap-3">
             <button
               type="button"
               onClick={handleDelete}
               disabled={!canDelete}
-              className="rounded-lg bg-redline px-4 py-2 text-sm font-medium text-white transition hover:bg-redline/90 disabled:cursor-not-allowed disabled:opacity-50"
+              className="btn bg-redline text-[#1c0803]"
             >
               {deleting ? t("deleting") : t("confirmButton")}
             </button>
@@ -235,14 +245,14 @@ function DangerZoneSection() {
                 setError(null);
               }}
               disabled={deleting}
-              className="rounded-lg border border-border-subtle px-4 py-2 text-sm font-medium text-neutral-300 transition hover:text-white disabled:cursor-not-allowed disabled:opacity-50"
+              className="btn btn-quiet"
             >
               {t("cancel")}
             </button>
           </div>
         </div>
       )}
-    </section>
+    </Section>
   );
 }
 
@@ -257,22 +267,17 @@ export default function AccountPage() {
 
   if (authLoading || !user) {
     return (
-      <main className="flex-1 px-4 pb-16 pt-10 sm:px-8 md:pt-14">
-        <div className="mx-auto max-w-2xl py-24 text-center font-mono text-sm text-neutral-500">
-          {t("loading")}
-        </div>
+      <main className="flex-1">
+        <PageStatus>{t("loading")}</PageStatus>
       </main>
     );
   }
 
   return (
-    <main className="flex-1 px-4 pb-16 pt-10 sm:px-8 md:pt-14">
-      <div className="mx-auto max-w-2xl">
-        <h1 className="font-display text-3xl font-semibold tracking-tight text-neutral-100 sm:text-4xl">
-          {t("title")}
-        </h1>
-
-        <div className="mt-8">
+    <main className="flex-1">
+      <div className="mx-auto max-w-[90rem] px-5 pb-24 sm:px-8">
+        <PageHeader title={t("title")} />
+        <div className="mt-14">
           <ProfileSection />
         </div>
         <StatsSection />

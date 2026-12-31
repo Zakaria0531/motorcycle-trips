@@ -29,10 +29,11 @@ export interface RouteThumbnail {
 export function buildRouteThumbnail(
   points: RidePoint[],
   size: number,
-  padding: number
+  padding: number,
+  maxPoints = MAX_THUMBNAIL_POINTS
 ): RouteThumbnail | null {
   if (points.length < 2) return null;
-  const sampled = downsample(points, MAX_THUMBNAIL_POINTS);
+  const sampled = downsample(points, maxPoints);
 
   const avgLat = sampled.reduce((sum, p) => sum + p.lat, 0) / sampled.length;
   const lonScale = Math.cos((avgLat * Math.PI) / 180);
@@ -62,7 +63,7 @@ export function buildRouteThumbnail(
   const toSvg = (p: { x: number; y: number }) => ({
     x: offsetX + ((p.x - minX) / span) * usable,
     // Flip Y: latitude increases northward, SVG y increases downward.
-    y: offsetY + (1 - (p.y - minY) / span) * usable,
+    y: offsetY + ((maxY - p.y) / span) * usable,
   });
 
   const svgPoints = projected.map(toSvg);

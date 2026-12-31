@@ -8,25 +8,35 @@
     "insights": "Insights",
     "myBike": "My Bike",
     "about": "About",
-    "more": "More",
     "close": "Close",
     "primaryLabel": "Primary",
-    "moreNavLabel": "More navigation links",
+    "moreNavLabel": "Menu",
     "signIn": "Sign in",
     "language": {
       "en": "EN",
       "nl": "NL",
       "label": "Language"
-    }
+    },
+    "openMenu": "Open menu"
   },
   "home": {
     "hero": {
-      "headline": "Every ride, replayed as a line.",
-      "subtext": "Drop a Sensor Logger export and get a real map of the route, a full stats readout, and a marker that retraces the ride in sync with recorded speed."
+      "headline": "Ride it again.",
+      "subtext": "Your phone records the ride. Ride Replay turns that recording into a road you can ride again, with the speed and lean angle you had in every corner.",
+      "demo": "Ride the demo",
+      "dropHint": "You can also drop your Sensor Logger .zip anywhere on this page."
     },
     "signIn": {
       "message": "Sign in with Google to keep your rides synced across devices and add your own bike to your account.",
       "button": "Sign in with Google"
+    },
+    "story": {
+      "speedTitle": "Speed, painted on the road",
+      "speedBody": "The road behind you lights up in the color of your speed: blue when you roll through town, red when you open it up.",
+      "leanTitle": "See how far you leaned",
+      "leanBody": "The bike leans the way yours did. The angle comes from your phone's motion sensors, so treat it as a good estimate.",
+      "endTitle": "Now ride yours.",
+      "endBody": "Record a ride with the free <app>Sensor Logger</app> app, export it as a .zip and open it here. Your browser reads the file. Your rides stay in this browser, unless you sign in to sync them."
     }
   },
   "upload": {
@@ -35,10 +45,10 @@
     "toastLoading": "Parsing and saving ride…",
     "toastSuccess": "Ride saved",
     "toastErrorFallback": "Failed to parse the ride export.",
-    "loadingTitle": "Parsing ride data…",
-    "loadingSubtext": "Unzipping, cleaning GPS fixes, and merging sensor streams",
-    "idleTitle": "Drop a Sensor Logger export here, or click to browse",
-    "idleSubtext": "Expects a .zip with Location.csv, Orientation.csv, Accelerometer.csv, Metadata.csv"
+    "loadingTitle": "Reading your ride…",
+    "idleSubtext": "Expects a .zip with Location.csv, Orientation.csv, Accelerometer.csv, Metadata.csv",
+    "button": "Upload a ride",
+    "dropTitle": "Drop it here"
   },
   "rideLog": {
     "title": "Ride log",
@@ -53,11 +63,25 @@
     "deleteAria": "Delete {label}"
   },
   "rideView": {
-    "backToUpload": "← Upload another ride",
+    "backToUpload": "Back",
     "colorBy": "Color by",
     "speed": "Speed",
-    "lean": "Lean ⓘ",
-    "leanTitle": "Lean angle is approximate: it assumes the phone was mounted rigidly and level on the bike."
+    "lean": "Lean",
+    "leanTitle": "Lean angle is approximate: it assumes the phone was mounted rigidly and level on the bike.",
+    "view3d": "3D ride",
+    "viewMap": "Street map",
+    "viewLabel": "View",
+    "cameraLabel": "Camera",
+    "cameraChase": "Chase",
+    "cameraSide": "Front",
+    "cameraDrone": "Drone",
+    "sceneNote": "Drag to look around. The landscape is decorative, not real terrain.",
+    "demoLabel": "Demo ride, Mulholland Highway",
+    "demoCta": "Upload your own ride",
+    "slow": "Slow",
+    "fast": "Fast",
+    "upright": "Upright",
+    "leaned": "Leaned"
   },
   "statsDashboard": {
     "rideFallback": "Ride",
@@ -77,10 +101,10 @@
     "pause": "Pause",
     "play": "Play",
     "speed": "Speed",
-    "followOn": "Follow map on",
-    "followOff": "Follow map off",
     "currentSpeed": "Speed",
-    "currentLean": "Lean"
+    "currentLean": "Lean",
+    "scrub": "Position in the ride",
+    "follow": "Follow bike"
   },
   "rideCharts": {
     "title": "Charts",
@@ -93,7 +117,8 @@
     "toastDownloaded": "Chart downloaded",
     "toastDownloadFailed": "Failed to export chart",
     "toastAllDownloaded": "Charts downloaded",
-    "toastAllDownloadFailed": "Failed to export charts"
+    "toastAllDownloadFailed": "Failed to export charts",
+    "downloadOne": "Download {title} as PNG"
   },
   "weather": {
     "label": "Weather",
@@ -196,7 +221,6 @@
     "defaultHeading": "My bike",
     "edit": "Edit",
     "lookupIntro": "Enter your motorcycle's license plate to automatically pull its details from the Dutch RDW vehicle registry.",
-    "lookupPlaceholder": "License plate (kenteken)",
     "lookUp": "Look up",
     "lookingUp": "Looking up…",
     "lookupErrorFallback": "Lookup failed",
@@ -211,7 +235,7 @@
     "loading": "Loading insights…",
     "emptyTitle": "No rides yet",
     "emptySubtext": "Upload a ride to start building your lifetime totals, records, and history.",
-    "uploadLink": "← Upload a ride",
+    "uploadLink": "Upload a ride",
     "title": "Insights",
     "subtitle": "Lifetime totals, personal records, and ride history across every saved ride.",
     "lifetimeTotals": "Lifetime totals",
@@ -251,44 +275,108 @@
         "bike": "{current} / {target}"
       },
       "items": {
-        "firstSteps": { "title": "First Steps", "description": "Ride 10 km total." },
-        "gettingSomewhere": { "title": "Getting Somewhere", "description": "Ride 100 km total." },
-        "explorer": { "title": "Explorer", "description": "Ride 500 km total." },
-        "longHauler": { "title": "Long Hauler", "description": "Ride 1,000 km total." },
-        "toTheMoon": { "title": "To the Moon", "description": "Ride 5,000 km total." },
-        "quick": { "title": "Quick", "description": "Hit 100 km/h on a ride." },
-        "fast": { "title": "Fast", "description": "Hit 150 km/h on a ride." },
-        "blisteringlyFast": { "title": "Blisteringly Fast", "description": "Hit 200 km/h on a ride." },
-        "gettingAFeelForIt": { "title": "Getting a Feel For It", "description": "Lean 20° to either side." },
-        "confident": { "title": "Confident", "description": "Lean 35° to either side." },
-        "kneeDown": { "title": "Knee Down", "description": "Lean 50° to either side." },
-        "firstRide": { "title": "First Ride", "description": "Log your first ride." },
-        "regular": { "title": "Regular", "description": "Log 10 rides." },
-        "dedicated": { "title": "Dedicated", "description": "Log 50 rides." },
-        "heavyBraking": { "title": "Heavy Braking", "description": "Hit 12 m/s² of peak G-force on a ride." },
-        "whiteKnuckle": { "title": "White Knuckle", "description": "Hit 16 m/s² of peak G-force on a ride." },
-        "rainOrShine": { "title": "Rain or Shine", "description": "Log a ride with rain in its cached weather." },
-        "coldStart": { "title": "Cold Start", "description": "Log a ride with a cached temperature below 5°C." },
-        "sunnyRide": { "title": "Sunny Ride", "description": "Log a ride with clear or sunny cached weather." },
+        "firstSteps": {
+          "title": "First Steps",
+          "description": "Ride 10 km total."
+        },
+        "gettingSomewhere": {
+          "title": "Getting Somewhere",
+          "description": "Ride 100 km total."
+        },
+        "explorer": {
+          "title": "Explorer",
+          "description": "Ride 500 km total."
+        },
+        "longHauler": {
+          "title": "Long Hauler",
+          "description": "Ride 1,000 km total."
+        },
+        "toTheMoon": {
+          "title": "To the Moon",
+          "description": "Ride 5,000 km total."
+        },
+        "quick": {
+          "title": "Quick",
+          "description": "Hit 100 km/h on a ride."
+        },
+        "fast": {
+          "title": "Fast",
+          "description": "Hit 150 km/h on a ride."
+        },
+        "blisteringlyFast": {
+          "title": "Blisteringly Fast",
+          "description": "Hit 200 km/h on a ride."
+        },
+        "gettingAFeelForIt": {
+          "title": "Getting a Feel For It",
+          "description": "Lean 20° to either side."
+        },
+        "confident": {
+          "title": "Confident",
+          "description": "Lean 35° to either side."
+        },
+        "kneeDown": {
+          "title": "Knee Down",
+          "description": "Lean 50° to either side."
+        },
+        "firstRide": {
+          "title": "First Ride",
+          "description": "Log your first ride."
+        },
+        "regular": {
+          "title": "Regular",
+          "description": "Log 10 rides."
+        },
+        "dedicated": {
+          "title": "Dedicated",
+          "description": "Log 50 rides."
+        },
+        "heavyBraking": {
+          "title": "Heavy Braking",
+          "description": "Hit 12 m/s² of peak G-force on a ride."
+        },
+        "whiteKnuckle": {
+          "title": "White Knuckle",
+          "description": "Hit 16 m/s² of peak G-force on a ride."
+        },
+        "rainOrShine": {
+          "title": "Rain or Shine",
+          "description": "Log a ride with rain in its cached weather."
+        },
+        "coldStart": {
+          "title": "Cold Start",
+          "description": "Log a ride with a cached temperature below 5°C."
+        },
+        "sunnyRide": {
+          "title": "Sunny Ride",
+          "description": "Log a ride with clear or sunny cached weather."
+        },
         "bonded": {
           "title": "Bonded",
           "description": "Add a bike to your account.",
           "lockedMessage": "<link>Add your bike</link> to your account to achieve this milestone."
         }
-      }
+      },
+      "unlockedCount": "{count} of {total} unlocked"
     }
   },
   "map": {
     "loading": "Loading map…",
     "emptyTitle": "No rides yet",
     "emptySubtext": "Upload a ride to see its route appear on the map.",
-    "uploadLink": "← Upload a ride",
+    "uploadLink": "Upload a ride",
     "title": "Map",
-    "subtitle": "Every saved ride's route in one place. Hover a route to see which ride it is, click to open it.",
+    "subtitle": "Every ride you saved, on one map. Click a route to open the ride.",
     "ridesShown": "Rides shown",
     "gestureTouch": "Use two fingers to move the map",
     "gestureScroll": "Use ctrl + scroll to zoom the map",
-    "gestureScrollMac": "Use ⌘ + scroll to zoom the map"
+    "gestureScrollMac": "Use ⌘ + scroll to zoom the map",
+    "speed": "Speed",
+    "lean": "Lean",
+    "elapsed": "Elapsed",
+    "start": "Start",
+    "end": "End",
+    "show": "Show {label}"
   },
   "ridePage": {
     "loading": "Loading ride…",
@@ -296,21 +384,34 @@
     "notFoundTitle": "Ride not found",
     "notFoundBodyPrefix": "This ride isn't saved in your account or in this browser's",
     "notFoundBodySuffix": ".",
-    "backToUpload": "← Back to upload"
+    "backToUpload": "Back to home"
   },
   "about": {
     "metaTitle": "About — Ride Replay",
     "title": "About this app",
-    "intro": "Ride Replay turns a Sensor Logger export from a motorcycle ride into cleaned stats, a real street map of the route, and an animated replay synced to recorded speed.",
+    "intro": "Ride Replay turns a phone recording of a motorcycle ride into a road you can ride again in 3D, with the speed and lean angle of every corner.",
     "builtBy": "Built by Zakaria Hader — a motorcycle rider who wanted a proper replay of his rides, not just a phone full of raw GPS points.",
     "howItWorksTitle": "How it works",
-    "howItWorksBody": "Sensor data is captured with <sensorLoggerLink>Sensor Logger</sensorLoggerLink>, a free phone app that records GPS location, orientation, and accelerometer readings while mounted on the bike. Upload the exported .zip and its Location, Orientation, Accelerometer, and Metadata CSVs are parsed and merged into a single per-second timeline — computing speed, lean angle, acceleration spikes, and moving/stopped state along the way. The result renders as a real street map of the route, a full stats dashboard, and a marker that retraces the ride in sync with recorded speed.",
     "downloadIos": "Download for iOS",
     "downloadAndroid": "Download for Android",
     "creditsTitle": "Credits & tech stack",
-    "creditsBody": "Built with Next.js, React, and TypeScript, styled with Tailwind CSS. Maps run on Leaflet and OpenStreetMap, with leaflet-gesture-handling keeping page scroll and map interaction from fighting each other on touch and trackpad. Charts are rendered with Recharts. Ride exports are parsed with PapaParse and unzipped with JSZip. Signed-in accounts and cloud ride storage are backed by Supabase; weather at each ride's start time comes from Open-Meteo.",
+    "creditsBody": "Built with Next.js, React, TypeScript and Tailwind CSS. The 3D ride runs on three.js, the maps on Leaflet and OpenStreetMap, and the charts on Recharts. PapaParse and JSZip read the ride exports. Supabase handles accounts and cloud storage, and the weather comes from Open-Meteo.",
     "sourceTitle": "Source code",
-    "sourceBody": "Ride Replay is open source. Browse the code, file issues, or contribute on GitHub."
+    "sourceBody": "Ride Replay is open source. Browse the code, file issues, or contribute on GitHub.",
+    "steps": {
+      "record": {
+        "title": "Record",
+        "body": "Mount your phone on the bike and record the ride with <app>Sensor Logger</app>, a free app that saves GPS, orientation and accelerometer data."
+      },
+      "export": {
+        "title": "Export",
+        "body": "Export the recording as a .zip and open it in Ride Replay. Your browser reads the file and works out speed, lean angle, acceleration and stops for every second."
+      },
+      "ride": {
+        "title": "Ride it again",
+        "body": "The route becomes a 3D road that you can film from behind, from the front or from above. You can also follow it on a street map and compare your rides over time."
+      }
+    }
   },
   "account": {
     "loading": "Loading account…",

@@ -3,12 +3,13 @@
 import { toPng } from "html-to-image";
 import JSZip from "jszip";
 import { useLocale, useTranslations } from "next-intl";
-import { useMemo, useRef, useState } from "react";
+import { Download, LoaderCircle } from "lucide-react";
+import { memo, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
 import {
+  Area,
+  AreaChart,
   CartesianGrid,
-  Line,
-  LineChart,
   ResponsiveContainer,
   Tooltip,
   XAxis,
@@ -19,6 +20,7 @@ import {
   CHART_AXIS_COLOR as AXIS_COLOR,
   CHART_BG,
   CHART_GRID_COLOR as GRID_COLOR,
+  CHART_CURSOR,
   CHART_TOOLTIP_BG as TOOLTIP_BG,
 } from "@/lib/chartTheme";
 import type { AppLocale } from "@/i18n/request";
@@ -92,11 +94,16 @@ function triggerBlobDownload(blob: Blob, filename: string) {
 interface RideChartsProps {
   points: RidePoint[];
   metadata: RideMetadata;
+  /** Clicking a chart moves the replay to that moment. */
+  onSeek: (t: number) => void;
 }
 
 type ChartKey = "speed" | "acceleration" | "gforce";
 
-export default function RideCharts({ points, metadata }: RideChartsProps) {
+// Memoised: the replay re-renders its parent many times a second, and three
+// full charts can't keep up with that. The playhead moves through a CSS
+// variable (--playhead, 0 to 1) set on an ancestor instead.
+export default memo(function RideCharts({ points, metadata, onSeek }: RideChartsProps) {
   const t = useTranslations("rideCharts");
   const tUnits = useTranslations("units");
   const intlLocale = intlLocaleFor(useLocale() as AppLocale);
@@ -169,28 +176,28 @@ export default function RideCharts({ points, metadata }: RideChartsProps) {
     }
   };
 
+  const seek = (elapsed: number) => onSeek(startT + elapsed);
+
   return (
-    <div className="space-y-3">
-      <div className="flex items-center justify-between px-1">
-        <h2 className="text-sm font-medium text-neutral-300">{t("title")}</h2>
-        <button
-          type="button"
-          onClick={handleDownloadAll}
-          disabled={busy !== null}
-          className="rounded-md border border-border-subtle bg-surface-raised px-2.5 py-1 text-[11px] font-medium text-neutral-300 transition hover:text-neutral-100 disabled:cursor-default disabled:opacity-50"
-        >
+    <div>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h2 className="display text-4xl text-neutral-100">{t("title")}</h2>
+        <button type="button" onClick={handleDownloadAll} disabled={busy !== null} className="btn btn-quiet">
+          {busy === "all" ? <LoaderCircle size={17} className="animate-spin" /> : <Download size={17} />}
           {busy === "all" ? t("exporting") : t("downloadAll")}
         </button>
       </div>
-      <div className="grid grid-cols-1 gap-3 lg:grid-cols-3">
+      <div className="mt-6 grid gap-5 lg:grid-cols-2">
         <ChartCard
           containerRef={speedRef}
           title={t("speedTitle")}
           unit={tUnits("kmh")}
           dataKey="speedKmh"
           data={chartData}
+          tall
           downloading={busy === "speed"}
           disabled={busy !== null}
+          onSeek={seek}
           onDownload={() => handleDownloadOne(speedRef, "ride-speed-chart.png", "speed")}
         />
         <ChartCard
@@ -201,9 +208,8 @@ export default function RideCharts({ points, metadata }: RideChartsProps) {
           data={chartData}
           downloading={busy === "acceleration"}
           disabled={busy !== null}
-          onDownload={() =>
-            handleDownloadOne(accelRef, "ride-acceleration-chart.png", "acceleration")
-          }
+          onSeek={seek}
+          onDownload={() => handleDownloadOne(accelRef, "ride-acceleration-chart.png", "acceleration")}
         />
         <ChartCard
           containerRef={gforceRef}
@@ -214,12 +220,13 @@ export default function RideCharts({ points, metadata }: RideChartsProps) {
           decimals={2}
           downloading={busy === "gforce"}
           disabled={busy !== null}
+          onSeek={seek}
           onDownload={() => handleDownloadOne(gforceRef, "ride-gforce-chart.png", "gforce")}
         />
       </div>
     </div>
   );
-}
+});
 
 interface ChartCardProps {
   containerRef: React.RefObject<HTMLDivElement | null>;
@@ -228,10 +235,15 @@ interface ChartCardProps {
   dataKey: keyof ChartDatum;
   data: ChartDatum[];
   decimals?: number;
+  tall?: boolean;
   downloading: boolean;
   disabled: boolean;
+  onSeek: (elapsed: number) => void;
   onDownload: () => void;
 }
+
+const AXIS_WIDTH = 44;
+const MARGIN_RIGHT = 14;
 
 function ChartCard({
   containerRef,
@@ -240,67 +252,97 @@ function ChartCard({
   dataKey,
   data,
   decimals = 1,
+  tall = false,
   downloading,
   disabled,
+  onSeek,
   onDownload,
 }: ChartCardProps) {
   const t = useTranslations("rideCharts");
+  const gradientId = `fill-${dataKey}`;
   return (
-    <div className="rounded-lg border border-border-subtle bg-surface p-4">
-      <div className="mb-2 flex items-center justify-between">
-        <span className="text-xs uppercase tracking-wide text-neutral-500">{title}</span>
-        {/* <button
+    <div className={`rounded-2xl bg-surface p-4 sm:p-5 ${tall ? "lg:col-span-2" : ""}`}>
+      <div className="mb-3 flex items-center justify-between gap-3">
+        <h3 className="font-semibold text-neutral-200">{title}</h3>
+        <button
           type="button"
           onClick={onDownload}
           disabled={disabled}
-          className="rounded-md border border-border-subtle bg-surface-raised px-2 py-1 text-[11px] font-medium text-neutral-300 transition hover:text-neutral-100 disabled:cursor-default disabled:opacity-50"
+          aria-label={t("downloadOne", { title })}
+          title={t("downloadOne", { title })}
+          className="grid h-10 w-10 place-items-center rounded-lg text-neutral-400 transition hover:bg-white/8 hover:text-white disabled:opacity-50"
         >
-          {downloading ? "Exporting…" : "Download PNG"}
-        </button> */}
+          {downloading ? <LoaderCircle size={17} className="animate-spin" /> : <Download size={17} />}
+        </button>
       </div>
 
-      <div ref={containerRef} style={{ background: CHART_BG }} className="rounded-lg p-1">
-        <div className="h-48 w-full">
-          <ResponsiveContainer width="100%" height="100%">
-            <LineChart data={data} margin={{ top: 4, right: 12, left: 16, bottom: 0 }}>
-              <CartesianGrid stroke={GRID_COLOR} strokeDasharray="3 3" vertical={false} />
-              <XAxis
-                dataKey="t"
-                tickFormatter={formatMmSs}
-                tick={{ fill: AXIS_COLOR, fontSize: 11 }}
-                axisLine={{ stroke: GRID_COLOR }}
-                tickLine={false}
-                minTickGap={30}
-              />
-              <YAxis
-                tick={{ fill: AXIS_COLOR, fontSize: 11 }}
-                axisLine={{ stroke: GRID_COLOR }}
-                tickLine={false}
-                width={44}
-              />
-              <Tooltip
-                contentStyle={{
-                  background: TOOLTIP_BG,
-                  border: `1px solid ${GRID_COLOR}`,
-                  borderRadius: 8,
-                  fontSize: 12,
+      <div className="relative">
+        <div ref={containerRef} style={{ background: CHART_BG }}>
+          <div className={`w-full cursor-pointer ${tall ? "h-64" : "h-48"}`}>
+            <ResponsiveContainer width="100%" height="100%">
+              <AreaChart
+                data={data}
+                margin={{ top: 6, right: MARGIN_RIGHT, left: 0, bottom: 0 }}
+                onClick={(state) => {
+                  const at = Number(state?.activeLabel);
+                  if (Number.isFinite(at)) onSeek(at);
                 }}
-                labelStyle={{ color: "#e5e5e5" }}
-                itemStyle={{ color: ACCENT }}
-                labelFormatter={(label) => t("elapsed", { time: formatMmSs(Number(label)) })}
-                formatter={(value) => [`${Number(value).toFixed(decimals)} ${unit}`, title]}
-              />
-              <Line
-                type="monotone"
-                dataKey={dataKey}
-                stroke={ACCENT}
-                strokeWidth={2}
-                dot={false}
-                isAnimationActive={false}
-              />
-            </LineChart>
-          </ResponsiveContainer>
+              >
+                <defs>
+                  <linearGradient id={gradientId} x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0" stopColor={ACCENT} stopOpacity={0.3} />
+                    <stop offset="1" stopColor={ACCENT} stopOpacity={0} />
+                  </linearGradient>
+                </defs>
+                <CartesianGrid stroke={GRID_COLOR} vertical={false} />
+                {/* A true time axis: evenly spaced samples would drift
+                    away from the playhead wherever fixes are missing. */}
+                <XAxis
+                  dataKey="t"
+                  type="number"
+                  domain={["dataMin", "dataMax"]}
+                  tickFormatter={formatMmSs}
+                  tick={{ fill: AXIS_COLOR, fontSize: 12 }}
+                  axisLine={false}
+                  tickLine={false}
+                  minTickGap={40}
+                />
+                <YAxis
+                  tick={{ fill: AXIS_COLOR, fontSize: 12 }}
+                  axisLine={false}
+                  tickLine={false}
+                  width={AXIS_WIDTH}
+                />
+                <Tooltip
+                  cursor={{ stroke: AXIS_COLOR, strokeWidth: 1 }}
+                  contentStyle={{ background: TOOLTIP_BG, border: "none", borderRadius: 10, fontSize: 13 }}
+                  labelStyle={{ color: "#c6d5db" }}
+                  itemStyle={{ color: ACCENT }}
+                  labelFormatter={(label) => t("elapsed", { time: formatMmSs(Number(label)) })}
+                  formatter={(value) => [`${Number(value).toFixed(decimals)} ${unit}`, title]}
+                />
+                <Area
+                  type="monotone"
+                  dataKey={dataKey}
+                  stroke={ACCENT}
+                  strokeWidth={2}
+                  fill={`url(#${gradientId})`}
+                  dot={false}
+                  activeDot={{ r: 4, fill: CHART_CURSOR, stroke: "none" }}
+                  isAnimationActive={false}
+                />
+              </AreaChart>
+            </ResponsiveContainer>
+          </div>
         </div>
+        {/* Outside the exported element, so it never ends up in a PNG. */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute bottom-[30px] top-1.5 w-0.5 -translate-x-1/2 rounded-full bg-accent shadow-[0_0_10px_var(--accent)]"
+          style={{
+            left: `calc(${AXIS_WIDTH}px + (100% - ${AXIS_WIDTH + MARGIN_RIGHT}px) * var(--playhead, 0))`,
+          }}
+        />
       </div>
     </div>
   );

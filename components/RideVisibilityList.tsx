@@ -1,7 +1,8 @@
 "use client";
 
-import { motion } from "framer-motion";
+import { Check } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
+import Link from "next/link";
 import type { AppLocale } from "@/i18n/request";
 import { routeColorForId } from "@/lib/colorScale";
 import { intlLocaleFor } from "@/lib/locale-format";
@@ -12,44 +13,62 @@ interface RideVisibilityListProps {
   rides: RideEntry[];
   hiddenIds: Set<string>;
   onToggle: (id: string) => void;
+  activeId: string | null;
+  onActiveChange: (id: string | null) => void;
 }
 
-export default function RideVisibilityList({ rides, hiddenIds, onToggle }: RideVisibilityListProps) {
+/** The map's legend: the checkbox shows or hides a route in its own colour,
+ * the name opens the ride. */
+export default function RideVisibilityList({
+  rides,
+  hiddenIds,
+  onToggle,
+  activeId,
+  onActiveChange,
+}: RideVisibilityListProps) {
   const t = useTranslations("rideLog");
+  const tMap = useTranslations("map");
   const intlLocale = intlLocaleFor(useLocale() as AppLocale);
   return (
-    <motion.ul
-      className="space-y-2"
-      initial={{ opacity: 0, y: 10 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true }}
-      transition={{ duration: 0.4, ease: "easeOut" }}
-    >
+    <ul>
       {rides.map((entry) => {
         const visible = !hiddenIds.has(entry.id);
+        const label = getRideEntryLabel(entry, intlLocale, t("untitled"));
         return (
-          <li key={entry.id}>
-            <label className="flex cursor-pointer items-center gap-3 rounded-lg border border-border-subtle bg-surface p-2.5 transition hover:border-accent/40">
+          <li
+            key={entry.id}
+            onPointerEnter={() => onActiveChange(visible ? entry.id : null)}
+            onPointerLeave={() => onActiveChange(null)}
+            className={`flex items-center gap-1 rounded-lg transition-colors ${activeId === entry.id ? "bg-white/8" : ""}`}
+          >
+            <label className="relative grid h-11 w-11 shrink-0 cursor-pointer place-items-center">
               <input
                 type="checkbox"
+                aria-label={tMap("show", { label })}
                 checked={visible}
                 onChange={() => onToggle(entry.id)}
-                className="h-4 w-4 shrink-0 accent-accent"
+                className="peer absolute inset-0 cursor-pointer opacity-0"
               />
-              {/* Same routeColorForId(entry.id) the map itself uses, so
-                  this swatch always matches the rendered route exactly. */}
               <span
                 aria-hidden="true"
-                className="h-3 w-3 shrink-0 rounded-full"
-                style={{ backgroundColor: routeColorForId(entry.id) }}
-              />
-              <span className="min-w-0 flex-1 truncate text-sm text-neutral-200">
-                {getRideEntryLabel(entry, intlLocale, t("untitled"))}
+                className="grid h-5 w-5 place-items-center rounded-md border-2 text-[#1a1710] transition-colors peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-headlight"
+                style={{
+                  borderColor: routeColorForId(entry.id),
+                  backgroundColor: visible ? routeColorForId(entry.id) : "transparent",
+                }}
+              >
+                {visible && <Check size={14} strokeWidth={3.5} />}
               </span>
             </label>
+            <Link
+              href={`/ride/${entry.slug}`}
+              className={`min-w-0 flex-1 truncate py-2.5 pr-3 transition ${visible ? "text-neutral-100" : "text-neutral-500"} hover:text-headlight`}
+            >
+              {label}
+            </Link>
           </li>
         );
       })}
-    </motion.ul>
+    </ul>
   );
 }

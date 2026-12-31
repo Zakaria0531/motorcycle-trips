@@ -3,22 +3,31 @@
 import { useLocale, useTranslations } from "next-intl";
 import dynamic from "next/dynamic";
 import Link from "next/link";
-import { useParams, useRouter } from "next/navigation";
+import { useParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import { useRides } from "@/hooks/useRides";
 import type { AppLocale } from "@/i18n/request";
+import PageStatus from "@/components/PageStatus";
+import { DEMO_RIDE, DEMO_SLUG } from "@/lib/demoRoute";
 import { intlLocaleFor } from "@/lib/locale-format";
 import { getRideEntryLabel } from "@/lib/rideEntry";
 import type { RideEntry } from "@/lib/types";
 
 function RideViewLoadingFallback() {
   const t = useTranslations("ridePage");
-  return (
-    <div className="mx-auto max-w-5xl py-24 text-center font-mono text-sm text-neutral-500">
-      {t("loadingMap")}
-    </div>
-  );
+  return <PageStatus>{t("loadingMap")}</PageStatus>;
 }
+
+const DEMO_ENTRY: RideEntry = {
+  id: DEMO_SLUG,
+  slug: DEMO_SLUG,
+  fileName: null,
+  customName: null,
+  legacyName: null,
+  savedAt: 0,
+  ride: DEMO_RIDE,
+  weather: null,
+};
 
 const RideView = dynamic(() => import("@/components/RideView"), {
   ssr: false,
@@ -31,11 +40,11 @@ type LookupState = RideEntry | null | undefined;
 
 export default function RidePage() {
   const params = useParams<{ slug: string }>();
-  const router = useRouter();
   const { authLoading, findRideBySlug } = useRides();
   const [entry, setEntry] = useState<LookupState>(undefined);
   const t = useTranslations("ridePage");
   const tRideLog = useTranslations("rideLog");
+  const tRideView = useTranslations("rideView");
   const intlLocale = intlLocaleFor(useLocale() as AppLocale);
 
   // Waits for auth state to resolve first — otherwise a signed-in user's
@@ -49,6 +58,10 @@ export default function RidePage() {
       setEntry(null);
       return;
     }
+    if (slug === DEMO_SLUG) {
+      setEntry(DEMO_ENTRY);
+      return;
+    }
     let active = true;
     findRideBySlug(slug).then((found) => {
       if (active) setEntry(found);
@@ -60,29 +73,21 @@ export default function RidePage() {
 
   if (entry === undefined) {
     return (
-      <main className="flex-1 px-4 pb-10 sm:px-8">
-        <div className="mx-auto max-w-5xl py-24 text-center font-mono text-sm text-neutral-500">
-          {t("loading")}
-        </div>
+      <main className="flex-1">
+        <PageStatus>{t("loading")}</PageStatus>
       </main>
     );
   }
 
   if (entry === null) {
     return (
-      <main className="flex-1 px-4 pb-10 sm:px-8">
-        <div className="mx-auto max-w-md py-24 text-center">
-          <h1 className="font-display text-2xl font-semibold tracking-tight text-neutral-100">
-            {t("notFoundTitle")}
-          </h1>
-          <p className="mt-2 text-sm text-neutral-500">
-            {t("notFoundBodyPrefix")} <code className="font-mono">localStorage</code>
-            {t("notFoundBodySuffix")}
+      <main className="grid flex-1 place-items-center px-5 pt-[var(--nav-height)]">
+        <div className="max-w-lg py-20">
+          <h1 className="display text-5xl text-neutral-100 sm:text-6xl">{t("notFoundTitle")}</h1>
+          <p className="mt-5 leading-relaxed text-neutral-300">
+            {t("notFoundBodyPrefix")} <code>localStorage</code>{t("notFoundBodySuffix")}
           </p>
-          <Link
-            href="/"
-            className="mt-6 inline-block rounded-lg border border-border-subtle bg-surface-raised px-4 py-2 text-sm font-medium text-neutral-200 transition hover:text-white"
-          >
+          <Link href="/" className="btn btn-primary mt-8">
             {t("backToUpload")}
           </Link>
         </div>
@@ -90,14 +95,15 @@ export default function RidePage() {
     );
   }
 
+  const demo = entry === DEMO_ENTRY;
   return (
-    <main className="flex-1 px-4 py-10 sm:px-8">
+    <main className="flex-1">
       <RideView
         rideId={entry.id}
         ride={entry.ride}
-        rideLabel={getRideEntryLabel(entry, intlLocale, tRideLog("untitled"))}
+        rideLabel={demo ? tRideView("demoLabel") : getRideEntryLabel(entry, intlLocale, tRideLog("untitled"))}
         weather={entry.weather}
-        onReset={() => router.push("/")}
+        demo={demo}
       />
     </main>
   );

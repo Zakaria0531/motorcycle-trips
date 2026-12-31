@@ -2,18 +2,15 @@
 
 import { useTranslations } from "next-intl";
 import dynamic from "next/dynamic";
-import Link from "next/link";
 import { useCallback, useState } from "react";
+import NoRides from "@/components/NoRides";
+import PageStatus from "@/components/PageStatus";
 import RideVisibilityList from "@/components/RideVisibilityList";
 import { useRides } from "@/hooks/useRides";
 
 function MapLoadingFallback() {
   const t = useTranslations("map");
-  return (
-    <div className="flex h-full items-center justify-center font-mono text-sm text-neutral-500">
-      {t("loading")}
-    </div>
-  );
+  return <div className="grid h-full place-items-center text-neutral-400">{t("loading")}</div>;
 }
 
 const AllRidesMap = dynamic(() => import("@/components/AllRidesMap"), {
@@ -26,6 +23,8 @@ export default function MapPage() {
   const t = useTranslations("map");
   // Empty = nothing hidden = every ride visible, which is the default.
   const [hiddenIds, setHiddenIds] = useState<Set<string>>(new Set());
+  // The ride under the pointer, on the map or in the list: both light up.
+  const [activeId, setActiveId] = useState<string | null>(null);
 
   const toggleRide = useCallback((id: string) => {
     setHiddenIds((prev) => {
@@ -38,52 +37,41 @@ export default function MapPage() {
 
   if (ridesLoading) {
     return (
-      <main className="flex-1 px-4 pb-16 pt-10 sm:px-8 md:pt-14">
-        <div className="mx-auto max-w-5xl py-24 text-center font-mono text-sm text-neutral-500">
-          {t("loading")}
-        </div>
+      <main className="flex-1">
+        <PageStatus>{t("loading")}</PageStatus>
       </main>
     );
   }
 
   if (rides.length === 0) {
     return (
-      <main className="flex-1 px-4 pb-16 pt-10 sm:px-8 md:pt-14">
-        <div className="mx-auto max-w-md py-24 text-center">
-          <h1 className="font-display text-2xl font-semibold tracking-tight text-neutral-100">
-            {t("emptyTitle")}
-          </h1>
-          <p className="mt-2 text-sm text-neutral-500">{t("emptySubtext")}</p>
-          <Link
-            href="/"
-            className="mt-6 inline-block rounded-lg border border-border-subtle bg-surface-raised px-4 py-2 text-sm font-medium text-neutral-200 transition hover:text-white"
-          >
-            {t("uploadLink")}
-          </Link>
+      <main className="flex-1 overflow-x-clip">
+        <div className="mx-auto max-w-[90rem] px-5 sm:px-8">
+          <NoRides title={t("emptyTitle")} body={t("emptySubtext")} action={t("uploadLink")} />
         </div>
       </main>
     );
   }
 
+  // Wide screens: the map is the page, with the list floating on it. Narrow
+  // ones: the map on top, the list below.
   return (
-    <main className="flex-1 px-4 pb-16 pt-10 sm:px-8 md:pt-14">
-      <div className="mx-auto max-w-5xl">
-        <h1 className="font-display text-3xl font-semibold tracking-tight text-neutral-100 sm:text-4xl">
-          {t("title")}
-        </h1>
-        <p className="mt-2 max-w-md text-sm leading-relaxed text-neutral-400">{t("subtitle")}</p>
-
-        <div className="mt-6 h-[70vh] min-h-[420px] overflow-hidden rounded-lg border border-border-subtle">
-          <AllRidesMap rides={rides} hiddenIds={hiddenIds} />
-        </div>
-
-        <div className="mt-10 border-t border-border-subtle pt-8">
-          <h2 className="font-display text-lg font-semibold tracking-wide text-neutral-200">
-            {t("ridesShown")}
-          </h2>
-          <div className="mt-3">
-            <RideVisibilityList rides={rides} hiddenIds={hiddenIds} onToggle={toggleRide} />
-          </div>
+    <main className="flex-1 lg:relative lg:h-svh lg:min-h-[36rem] lg:flex-none">
+      <div className="isolate h-[72svh] lg:absolute lg:inset-0 lg:h-auto">
+        <AllRidesMap rides={rides} hiddenIds={hiddenIds} activeId={activeId} onActiveChange={setActiveId} />
+      </div>
+      <div className="lg:glass flex flex-col px-5 pb-16 pt-8 sm:px-8 lg:absolute lg:bottom-6 lg:left-8 lg:top-[calc(var(--nav-height)+1rem)] lg:w-[23rem] lg:rounded-2xl lg:p-6">
+        <h1 className="display text-6xl text-neutral-100">{t("title")}</h1>
+        <p className="mt-3 text-neutral-300">{t("subtitle")}</p>
+        <h2 className="mt-6 font-semibold text-neutral-200">{t("ridesShown")}</h2>
+        <div className="mt-2 min-h-0 flex-1 lg:-mx-3 lg:overflow-y-auto">
+          <RideVisibilityList
+            rides={rides}
+            hiddenIds={hiddenIds}
+            onToggle={toggleRide}
+            activeId={activeId}
+            onActiveChange={setActiveId}
+          />
         </div>
       </div>
     </main>

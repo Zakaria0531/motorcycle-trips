@@ -1,39 +1,24 @@
+import { useMemo } from "react";
 import { buildRouteThumbnail } from "@/lib/routeThumbnail";
 import type { RidePoint } from "@/lib/types";
 
-interface RouteThumbnailProps {
-  points: RidePoint[];
-  size?: number;
-}
-
-/** A tiny sparkline of a ride's actual route shape — the same "ride as a
- * line" idea as the hero preview and the full ride map, just at list
- * scale. Start/end dots reuse the map's own green/red convention. */
-export default function RouteThumbnail({ points, size = 56 }: RouteThumbnailProps) {
-  const route = buildRouteThumbnail(points, size, 6);
-
+/** A ride's route shape. Inside a `.group` (a ride's link), hovering or
+ * focusing it draws a tail light along the route. */
+export default function RouteThumbnail({ points, className = "" }: { points: RidePoint[]; className?: string }) {
+  const route = useMemo(() => buildRouteThumbnail(points, 200, 20, 160), [points]);
+  if (!route) return <span className={className} />;
+  const line = {
+    points: route.polyline,
+    fill: "none",
+    strokeLinecap: "round",
+    strokeLinejoin: "round",
+  } as const;
   return (
-    <svg
-      viewBox={`0 0 ${size} ${size}`}
-      width={size}
-      height={size}
-      className="shrink-0 rounded-md border border-border-subtle bg-surface-raised"
-      aria-hidden="true"
-    >
-      {route && (
-        <>
-          <polyline
-            points={route.polyline}
-            fill="none"
-            stroke="var(--accent)"
-            strokeWidth={1.5}
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          />
-          <circle cx={route.start.x} cy={route.start.y} r={1.75} fill="var(--signal)" />
-          <circle cx={route.end.x} cy={route.end.y} r={1.75} fill="var(--redline)" />
-        </>
-      )}
+    <svg viewBox="0 0 200 200" className={className} aria-hidden="true">
+      <polyline {...line} stroke="var(--border-subtle)" strokeWidth={9} />
+      <polyline {...line} stroke="var(--headlight)" strokeWidth={2.5} />
+      <polyline {...line} pathLength={1} className="route-ink" stroke="var(--accent)" strokeWidth={4} />
+      <circle cx={route.end.x} cy={route.end.y} r={4.5} fill="var(--headlight)" />
     </svg>
   );
 }

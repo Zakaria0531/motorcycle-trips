@@ -1,3 +1,26 @@
+import {
+  Activity,
+  CalendarCheck,
+  CloudRain,
+  Compass,
+  CornerRightDown,
+  Flag,
+  Flame,
+  Footprints,
+  Gauge,
+  Moon,
+  Motorbike,
+  OctagonAlert,
+  Route,
+  Signpost,
+  Snowflake,
+  Sun,
+  TriangleRight,
+  Trophy,
+  Waves,
+  Zap,
+  type LucideIcon,
+} from "lucide-react";
 import type { LifetimeTotals, PersonalRecords, WeatherAchievementFlags } from "./insights";
 
 export type AchievementCategory =
@@ -25,7 +48,7 @@ export interface AchievementStats {
   /** Deepest lean to either side — achievements don't care which. */
   maxLeanDeg: number;
   rideCount: number;
-  /** m/s², raw accelerometer-magnitude peak — same unit StatsDashboard's
+  /** m/s², raw accelerometer-magnitude peak — same unit RideSummary's
    * "Max peak accel" already shows on the ride detail page. */
   maxPeakAccel: number;
   hasRainRide: boolean;
@@ -55,7 +78,7 @@ export function buildAchievementStats(
 
 export interface Achievement {
   id: string;
-  emoji: string;
+  icon: LucideIcon;
   category: AchievementCategory;
   threshold: number;
   getValue: (stats: AchievementStats) => number;
@@ -66,46 +89,46 @@ export interface Achievement {
 // keyed by `id`, same as every other page's copy in this app.
 export const ACHIEVEMENTS: Achievement[] = [
   // Distance
-  { id: "firstSteps", emoji: "🌱", category: "distance", threshold: 10, getValue: (s) => s.totalDistanceKm },
-  { id: "gettingSomewhere", emoji: "📈", category: "distance", threshold: 100, getValue: (s) => s.totalDistanceKm },
-  { id: "explorer", emoji: "🌍", category: "distance", threshold: 500, getValue: (s) => s.totalDistanceKm },
-  { id: "longHauler", emoji: "🚀", category: "distance", threshold: 1000, getValue: (s) => s.totalDistanceKm },
-  { id: "toTheMoon", emoji: "🌕", category: "distance", threshold: 5000, getValue: (s) => s.totalDistanceKm },
+  { id: "firstSteps", icon: Footprints, category: "distance", threshold: 10, getValue: (s) => s.totalDistanceKm },
+  { id: "gettingSomewhere", icon: Signpost, category: "distance", threshold: 100, getValue: (s) => s.totalDistanceKm },
+  { id: "explorer", icon: Compass, category: "distance", threshold: 500, getValue: (s) => s.totalDistanceKm },
+  { id: "longHauler", icon: Route, category: "distance", threshold: 1000, getValue: (s) => s.totalDistanceKm },
+  { id: "toTheMoon", icon: Moon, category: "distance", threshold: 5000, getValue: (s) => s.totalDistanceKm },
 
   // Speed
-  { id: "quick", emoji: "⚡", category: "speed", threshold: 100, getValue: (s) => s.maxSpeedKmh },
-  { id: "fast", emoji: "🔥", category: "speed", threshold: 150, getValue: (s) => s.maxSpeedKmh },
-  { id: "blisteringlyFast", emoji: "🚀", category: "speed", threshold: 200, getValue: (s) => s.maxSpeedKmh },
+  { id: "quick", icon: Gauge, category: "speed", threshold: 100, getValue: (s) => s.maxSpeedKmh },
+  { id: "fast", icon: Zap, category: "speed", threshold: 150, getValue: (s) => s.maxSpeedKmh },
+  { id: "blisteringlyFast", icon: Flame, category: "speed", threshold: 200, getValue: (s) => s.maxSpeedKmh },
 
   // Lean angle
-  { id: "gettingAFeelForIt", emoji: "🌀", category: "lean", threshold: 20, getValue: (s) => s.maxLeanDeg },
-  { id: "confident", emoji: "📐", category: "lean", threshold: 35, getValue: (s) => s.maxLeanDeg },
-  { id: "kneeDown", emoji: "😤", category: "lean", threshold: 50, getValue: (s) => s.maxLeanDeg },
+  { id: "gettingAFeelForIt", icon: Waves, category: "lean", threshold: 20, getValue: (s) => s.maxLeanDeg },
+  { id: "confident", icon: TriangleRight, category: "lean", threshold: 35, getValue: (s) => s.maxLeanDeg },
+  { id: "kneeDown", icon: CornerRightDown, category: "lean", threshold: 50, getValue: (s) => s.maxLeanDeg },
 
   // Ride count
-  { id: "firstRide", emoji: "🏁", category: "rides", threshold: 1, getValue: (s) => s.rideCount },
-  { id: "regular", emoji: "🗓️", category: "rides", threshold: 10, getValue: (s) => s.rideCount },
-  { id: "dedicated", emoji: "🏆", category: "rides", threshold: 50, getValue: (s) => s.rideCount },
+  { id: "firstRide", icon: Flag, category: "rides", threshold: 1, getValue: (s) => s.rideCount },
+  { id: "regular", icon: CalendarCheck, category: "rides", threshold: 10, getValue: (s) => s.rideCount },
+  { id: "dedicated", icon: Trophy, category: "rides", threshold: 50, getValue: (s) => s.rideCount },
 
   // Acceleration / G-force — thresholds are raw peakAccel magnitude
   // (m/s²), which includes the ~9.81 m/s² gravity baseline (Sensor
   // Logger's Accelerometer stream isn't gravity-isolated — see
   // lib/clean.ts). 12 m/s² / 16 m/s² correspond to roughly 1.2g / 1.6g
   // total, i.e. a firm brake/swerve vs. a genuinely hard one — same
-  // number RideCharts' G-force chart and StatsDashboard's "Max peak
+  // number RideCharts' G-force chart and RideSummary's "Max peak
   // accel" already show, just interpreted against a threshold here.
-  { id: "heavyBraking", emoji: "🎢", category: "acceleration", threshold: 12, getValue: (s) => s.maxPeakAccel },
-  { id: "whiteKnuckle", emoji: "🌪️", category: "acceleration", threshold: 16, getValue: (s) => s.maxPeakAccel },
+  { id: "heavyBraking", icon: OctagonAlert, category: "acceleration", threshold: 12, getValue: (s) => s.maxPeakAccel },
+  { id: "whiteKnuckle", icon: Activity, category: "acceleration", threshold: 16, getValue: (s) => s.maxPeakAccel },
 
   // Weather — boolean "does any cached ride match?" checks, encoded as
   // 0/1 against a threshold of 1 so they use the same achieved/progress
   // logic as every numeric achievement.
-  { id: "rainOrShine", emoji: "🌧️", category: "weather", threshold: 1, getValue: (s) => (s.hasRainRide ? 1 : 0) },
-  { id: "coldStart", emoji: "❄️", category: "weather", threshold: 1, getValue: (s) => (s.hasColdRide ? 1 : 0) },
-  { id: "sunnyRide", emoji: "☀️", category: "weather", threshold: 1, getValue: (s) => (s.hasClearRide ? 1 : 0) },
+  { id: "rainOrShine", icon: CloudRain, category: "weather", threshold: 1, getValue: (s) => (s.hasRainRide ? 1 : 0) },
+  { id: "coldStart", icon: Snowflake, category: "weather", threshold: 1, getValue: (s) => (s.hasColdRide ? 1 : 0) },
+  { id: "sunnyRide", icon: Sun, category: "weather", threshold: 1, getValue: (s) => (s.hasClearRide ? 1 : 0) },
 
   // Bike
-  { id: "bonded", emoji: "🏍️", category: "bike", threshold: 1, getValue: (s) => (s.hasBike ? 1 : 0) },
+  { id: "bonded", icon: Motorbike, category: "bike", threshold: 1, getValue: (s) => (s.hasBike ? 1 : 0) },
 ];
 
 export const ACHIEVEMENT_CATEGORIES: AchievementCategory[] = [

@@ -1,34 +1,36 @@
 # Ride Replay
 
-A Next.js app for turning a [Sensor Logger](https://www.tszheichoi.com/sensorlogger) (iOS) ZIP export from a motorcycle ride into cleaned ride stats, a real street map of the route, and an animated replay.
+Ride Replay turns a [Sensor Logger](https://www.tszheichoi.com/sensorlogger) ZIP export of a motorcycle ride into a 3D road that you can ride again. It also shows a street map, statistics, and charts of the ride.
 
 Live at [https://ridereplay.vercel.app](https://ridereplay.vercel.app)
 
 ## Overview
 
-Upload a Sensor Logger ZIP export and the app parses and cleans the GPS, orientation, and accelerometer data client-side, then shows:
+You upload a Sensor Logger ZIP export. The browser reads and cleans the GPS, orientation, and accelerometer data, then the app shows the ride. You do not need an account. If you want your saved rides on more than one device, sign in with Google.
 
-- A stats dashboard summarizing the ride
-- A real street map with the route colored by speed or lean angle
-- An animated replay: a marker moves along the actual route in sync with recorded speed, with play/pause/scrub/speed controls
-- Speed, acceleration, and G-force charts, exportable as PNGs
-- Saved rides, either kept in the browser (guest mode) or synced across devices if you sign in
-
-ZIP parsing and cleaning always happen client-side. No account is required — sign in with Google only if you want your saved rides to follow you across devices.
+To see the app without a recording, open `/ride/demo`.
 
 ## Features
 
-- **Stats dashboard** — duration, distance, max speed, average moving speed, % time stopped, max lean left/right, max peak acceleration
-- **Interactive map** (Leaflet + OpenStreetMap tiles) — route polyline colored by speed or lean angle (toggle), start/end markers, click a route segment for its speed/lean/elapsed-time at that point
-- **Animated replay** — a marker interpolates smoothly between GPS fixes and rotates to face the direction of travel; play/pause, scrub bar, 1x–16x playback speed, map-follow toggle, live speed/lean readout
-- **Charts** — speed, acceleration, and G-force over elapsed ride time; each chart has its own high-resolution "Download PNG" button, plus a "Download All" button that bundles all three into a single zip
-- **Saved rides** — signed out, rides save to `localStorage` (rename/delete supported); signed in, they save to your account instead and follow you across devices (delete only — cloud rides can't be renamed yet)
-- **Google sign-in** — optional; on first sign-in, any rides already saved as a guest in that browser can be copied into your account
+- **3D ride**: the GPS route becomes a road, and a motorcycle rides it at the recorded speed and lean angle. There are three cameras (chase, front, and drone), and you can drag to look around. The landscape is decorative and does not show real terrain.
+- **Street map** (Leaflet and OpenStreetMap): the route has the color of the speed or the lean angle. Click a part of the route to see its speed, lean angle, and elapsed time.
+- **Replay controls**: play, pause, and playback from 1x to 16x. The scrub bar shows the speed or lean angle of the full ride.
+- **Statistics**: distance, duration, maximum and average speed, time stopped, maximum lean angle to each side, peak acceleration, and the weather at the start.
+- **Charts**: speed, acceleration, and G-force. Click a chart to move the replay to that moment. You can download each chart as a PNG, or all three in one ZIP.
+- **Ride log**: signed out, rides stay in `localStorage`. Signed in, rides are in your account. You can rename and delete rides in both cases.
+- **Map**: all saved rides on one map.
+- **Insights**: totals, personal records, a calendar of ride days, and achievements.
+- **My Bike**: a profile of your motorcycle, with details from the Dutch RDW vehicle register.
+- **English and Dutch**
+
+If the browser has no WebGL, the ride page shows the street map instead of the 3D ride. If the system asks for reduced motion, the replay does not start by itself and the pages do not move elements.
 
 ## Tech stack
 
 - [Next.js](https://nextjs.org) (App Router) + TypeScript
 - Tailwind CSS
+- [three.js](https://threejs.org) for the 3D ride (`lib/scene`)
+- [Framer Motion](https://motion.dev) for page animations
 - [react-leaflet](https://react-leaflet.js.org) / [Leaflet](https://leafletjs.com) with OpenStreetMap tiles
 - [Recharts](https://recharts.org) for the charts
 - [JSZip](https://stuk.github.io/jszip/) for reading the uploaded export and for the "Download All" chart zip
@@ -45,6 +47,14 @@ npm run dev
 ```
 
 Open [http://localhost:3000](http://localhost:3000) and upload a ride export. Guest mode (localStorage-only saved rides) works with no further setup.
+
+### Checks
+
+```bash
+npm test
+npm run lint
+npm run build
+```
 
 ### Enabling Google sign-in / cloud sync (optional)
 
@@ -77,10 +87,9 @@ A `.zip` file exported from the Sensor Logger iOS app, containing at its root:
 ## Notes and known limitations
 
 - Lean angle is an approximation: it assumes the phone was mounted rigidly and level on the bike, and the left/right sign convention hasn't been verified against a known real-world corner
-- Route replay interpolates linearly between GPS fixes (~1Hz) rather than snapping to roads
+- The replay draws a smooth line between GPS fixes (about one per second). It does not snap the route to real roads.
 - ZIP parsing and cleaning always happen client-side — the ride ZIP itself is never uploaded anywhere
 - Guest-mode saved rides live in the browser's `localStorage` only (per-browser, not synced, capped to the 10 most recent). Signed-in saved rides sync via Supabase instead and aren't capped
-- Cloud-saved rides can be deleted but not renamed yet (guest-mode rides support both)
 
 ## Deployment
 

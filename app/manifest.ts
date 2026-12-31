@@ -7,8 +7,8 @@ export default function manifest(): MetadataRoute.Manifest {
     description: "Motorcycle ride replay and analysis from Sensor Logger exports",
     start_url: "/",
     display: "standalone",
-    background_color: "#0a0b0d",
-    theme_color: "#0a0b0d",
+    background_color: "#0d1a23",
+    theme_color: "#0d1a23",
     icons: [
       {
         src: "/icon-192.png",

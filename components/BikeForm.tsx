@@ -1,7 +1,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { useState, type SubmitEvent } from "react";
+import { useId, useState, type SubmitEvent } from "react";
 import DatePicker from "@/components/DatePicker";
 import type { BikeInput } from "@/lib/bike-cloud";
 
@@ -42,9 +42,7 @@ function toBikeInput(values: BikeFormValues): BikeInput {
   };
 }
 
-const FIELD_CLASS =
-  "mt-1.5 w-full rounded-lg border border-border-subtle bg-transparent px-3 py-2 text-sm text-neutral-200 transition focus:border-accent/50 focus:outline-none disabled:opacity-50";
-const LABEL_CLASS = "block text-xs font-medium text-neutral-400";
+const LABEL_CLASS = "mb-1.5 block text-sm font-medium text-neutral-300";
 
 function Field({
   label,
@@ -61,16 +59,20 @@ function Field({
   type?: string;
   placeholder?: string;
 }) {
+  const id = useId();
   return (
     <div>
-      <label className={LABEL_CLASS}>{label}</label>
+      <label htmlFor={id} className={LABEL_CLASS}>
+        {label}
+      </label>
       <input
+        id={id}
         type={type}
         value={value}
         disabled={disabled}
         placeholder={placeholder}
         onChange={(e) => onChange(e.target.value)}
-        className={FIELD_CLASS}
+        className="field"
       />
     </div>
   );
@@ -98,6 +100,7 @@ export default function BikeForm({
   onSubmit,
 }: BikeFormProps) {
   const t = useTranslations("bikeForm");
+  const dateId = useId();
   const [values, setValues] = useState(initialValues);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -121,13 +124,13 @@ export default function BikeForm({
   };
 
   return (
-    <form onSubmit={handleSubmit} className="mt-4">
+    <form onSubmit={handleSubmit} className="mt-10 max-w-3xl">
       {notice && (
-        <p className="mb-4 rounded-lg border border-border-subtle bg-surface p-3 text-sm text-neutral-400">
+        <p role="status" className="mb-6 text-lg text-neutral-200">
           {notice}
         </p>
       )}
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+      <div className="grid gap-x-6 gap-y-5 sm:grid-cols-2">
         <Field
           label={t("licensePlate")}
           value={values.licensePlate}
@@ -159,25 +162,26 @@ export default function BikeForm({
           type="number"
         />
         <div>
-          <label className={LABEL_CLASS}>{t("firstRegistered")}</label>
-          <div className="mt-1.5">
-            <DatePicker
-              value={values.firstRegistered}
-              onChange={set("firstRegistered")}
-              disabled={saving}
-              placeholder={t("datePickerPlaceholder")}
-            />
-          </div>
+          <label htmlFor={dateId} className={LABEL_CLASS}>
+            {t("firstRegistered")}
+          </label>
+          <DatePicker
+            id={dateId}
+            value={values.firstRegistered}
+            onChange={set("firstRegistered")}
+            disabled={saving}
+            placeholder={t("datePickerPlaceholder")}
+          />
         </div>
       </div>
 
-      {error && <p className="mt-3 text-sm text-redline">{error}</p>}
+      {error && <p role="alert" className="mt-4 text-redline">{error}</p>}
 
-      <div className="mt-5 flex gap-2">
+      <div className="mt-7 flex flex-wrap gap-3">
         <button
           type="submit"
           disabled={saving}
-          className="rounded-lg border border-border-subtle bg-surface-raised px-4 py-2 text-sm font-medium text-neutral-200 transition hover:text-white disabled:cursor-not-allowed disabled:opacity-50"
+          className="btn btn-primary"
         >
           {saving ? t("saving") : (submitLabel ?? t("save"))}
         </button>
@@ -186,7 +190,7 @@ export default function BikeForm({
             type="button"
             onClick={onCancel}
             disabled={saving}
-            className="rounded-lg border border-border-subtle px-4 py-2 text-sm font-medium text-neutral-300 transition hover:text-white disabled:cursor-not-allowed disabled:opacity-50"
+            className="btn btn-quiet"
           >
             {t("cancel")}
           </button>

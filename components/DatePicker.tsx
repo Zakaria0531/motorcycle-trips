@@ -9,6 +9,7 @@ import type { AppLocale } from "@/i18n/request";
 import { intlLocaleFor } from "@/lib/locale-format";
 
 interface DatePickerProps {
+  id?: string;
   /** ISO "YYYY-MM-DD", or "" for no selection — matches the plain
    * string form state every other field in BikeForm uses. */
   value: string;
@@ -31,11 +32,10 @@ function toIsoDate(date: Date): string {
 }
 
 /** Themed replacement for a native <input type="date"> — same trigger
- * styling as the app's other text inputs (see FIELD_CLASS in
- * BikeForm.tsx) so it doesn't read as a different kind of control
+ * styling as the app's other text inputs (`.field`) so it doesn't read as a different kind of control
  * sitting in the same form, opening a calendar popover instead of the
  * browser's native (and, per the prior fix, barely-visible) picker. */
-export default function DatePicker({ value, onChange, disabled, placeholder }: DatePickerProps) {
+export default function DatePicker({ id, value, onChange, disabled, placeholder }: DatePickerProps) {
   const [open, setOpen] = useState(false);
   const selected = parseIsoDate(value);
   const locale = useLocale() as AppLocale;
@@ -45,8 +45,9 @@ export default function DatePicker({ value, onChange, disabled, placeholder }: D
   return (
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger
+        id={id}
         disabled={disabled}
-        className="w-full rounded-lg border border-border-subtle bg-transparent px-3 py-2 text-left text-sm text-neutral-200 transition focus:border-accent/50 focus:outline-none disabled:opacity-50 aria-expanded:border-accent/50"
+        className="field text-left"
       >
         {selected ? (
           new Intl.DateTimeFormat(intlLocale, { dateStyle: "medium" }).format(selected)
@@ -68,9 +69,9 @@ export default function DatePicker({ value, onChange, disabled, placeholder }: D
           }}
           classNames={{
             // The generated Calendar defaults "today" to a muted/gray
-            // fill — repointed at the accent orange (text only, not a
+            // fill — repointed at the accent red (text only, not a
             // filled background) so it reads as "today" without
-            // competing with the solid-orange selected-day treatment.
+            // competing with the solid selected-day treatment.
             today: "text-accent font-semibold",
           }}
         />

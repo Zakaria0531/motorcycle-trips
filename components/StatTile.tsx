@@ -1,59 +1,57 @@
+import { ArrowUpRight } from "lucide-react";
 import Link from "next/link";
+import CountUp from "@/components/CountUp";
 
 interface StatTileProps {
   label: string;
-  value: string;
+  /** A number counts up on first view; a string is shown as it is. */
+  value: number | string;
+  /** How to print a numeric value. */
+  format?: (value: number) => string;
   unit?: string;
-  /** Static caveat/disclaimer text (e.g. StatsDashboard's lean-angle
-   * accuracy note) — wraps, doesn't react to hover. */
+  /** A caveat about how the number was measured. */
   note?: string;
-  /** Supplementary attribution (e.g. the insights page's "which ride
-   * set this record") — truncates to one line and dims further on
-   * hover, matching the record cards' existing behavior. */
+  /** Where the number comes from, e.g. which ride set a record. */
   caption?: string;
-  /** Makes the tile a link (used by the insights page's record cards) —
-   * same hover treatment either way, just an anchor instead of a div. */
   href?: string;
+  size?: "md" | "lg";
 }
 
-// Shared by every stat card in the app (StatsDashboard, WeatherCard's
-// sibling layout aside, and the insights page's "Lifetime totals" and
-// "Personal records" tiles) so the hover treatment — border and value
-// fade to the accent color — only exists in one place. `group`/
-// `group-hover:` is what lets the value span react to hovering
-// anywhere on the card, not just the span itself. Exported so
-// components whose layout doesn't fit this tile's props (WeatherCard's
-// icon + wind/precip rows) can still apply the identical hover
-// treatment to their own markup instead of redefining it.
-export const STAT_CARD_CLASS =
-  "group block min-w-0 rounded-lg border border-border-subtle bg-surface p-4 transition hover:border-accent/40";
-export const STAT_VALUE_CLASS =
-  "font-mono text-2xl font-medium tabular-nums text-neutral-100 transition group-hover:text-accent";
-
-export default function StatTile({ label, value, unit, note, caption, href }: StatTileProps) {
-  const content = (
+export default function StatTile({
+  label,
+  value,
+  format = String,
+  unit,
+  note,
+  caption,
+  href,
+  size = "md",
+}: StatTileProps) {
+  const body = (
     <>
-      <div className="font-mono text-[11px] uppercase tracking-wider text-neutral-500">{label}</div>
-      <div className="mt-1.5 flex items-baseline gap-1">
-        <span className={STAT_VALUE_CLASS}>{value}</span>
-        {unit && <span className="font-mono text-sm text-neutral-500">{unit}</span>}
+      <div className="flex items-start justify-between gap-2 text-sm text-neutral-400">
+        {label}
+        {href && (
+          <ArrowUpRight
+            size={18}
+            aria-hidden="true"
+            className="shrink-0 transition duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-headlight"
+          />
+        )}
       </div>
-      {note && <div className="mt-1 text-[11px] text-neutral-500">{note}</div>}
-      {caption && (
-        <div className="mt-1 truncate text-[11px] text-neutral-500 transition group-hover:text-neutral-400">
-          {caption}
-        </div>
-      )}
+      <div className={`readout mt-2 break-words text-neutral-100 ${size === "lg" ? "text-5xl sm:text-6xl" : "text-2xl sm:text-3xl"}`}>
+        {typeof value === "number" ? <CountUp value={value} format={format} /> : value}
+        {unit && <span className="ml-1.5 text-[0.45em] font-medium tracking-normal text-neutral-400">{unit}</span>}
+      </div>
+      {caption && <div className="mt-1.5 truncate text-sm text-neutral-400">{caption}</div>}
+      {note && <div className="mt-2 max-w-[34ch] text-sm leading-snug text-neutral-500">{note}</div>}
     </>
   );
-
-  if (href) {
-    return (
-      <Link href={href} className={STAT_CARD_CLASS}>
-        {content}
-      </Link>
-    );
-  }
-
-  return <div className={STAT_CARD_CLASS}>{content}</div>;
+  const shape = "block min-w-0 border-t border-border-subtle pt-4";
+  if (!href) return <div className={shape}>{body}</div>;
+  return (
+    <Link href={href} className={`group transition-colors duration-300 hover:border-headlight ${shape}`}>
+      {body}
+    </Link>
+  );
 }

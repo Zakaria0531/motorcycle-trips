@@ -9,7 +9,9 @@ import {
   useRef,
   useState,
 } from "react";
+import { useTranslations } from "next-intl";
 import { CircleMarker, MapContainer, Polyline, Popup } from "react-leaflet";
+import { formatClock } from "@/components/ReplayDock";
 import { colorForFraction } from "@/lib/colorScale";
 import type { RidePoint } from "@/lib/types";
 import RideMapTileLayer, { keepMouseDragAlwaysEnabled, useGestureHandlingOptions } from "./RideMapTileLayer";
@@ -18,20 +20,13 @@ export type ColorMode = "speed" | "lean";
 
 export interface RideMapHandle {
   setMarker: (lat: number, lon: number, bearingDeg: number, leanDeg: number) => void;
-  hideMarker: () => void;
   panTo: (lat: number, lon: number) => void;
-  fitToRoute: () => void;
 }
 
 interface RideMapProps {
   points: RidePoint[];
   colorMode: ColorMode;
   onReady?: () => void;
-  /** Disables all user interaction (drag/scroll/zoom/click-to-popup) and
-   * hides the zoom control — used only by the homepage hero's decorative,
-   * always-fitted preview. Defaults to true, the ride-detail page's
-   * normal interactive behavior, which this prop leaves untouched. */
-  interactive?: boolean;
 }
 
 const REPLAY_ICON = L.divIcon({
@@ -39,25 +34,25 @@ const REPLAY_ICON = L.divIcon({
   html: `
     <div class="ride-replay-marker__rotate">
       <div class="ride-replay-marker__lean" style="width:100%;height:100%;">
-        <svg viewBox="0 0 24 24" width="28" height="28" style="filter:drop-shadow(0 1px 3px rgba(0,0,0,.7))">
-          <circle cx="12" cy="12" r="11" fill="#f97316" fill-opacity="0.18" />
-          <path d="M12 2.5 L19 20 L12 16 L5 20 Z" fill="#f97316" stroke="#fff7ed" stroke-width="1.2" stroke-linejoin="round" />
+        <svg viewBox="0 0 24 24" width="40" height="40" style="filter:drop-shadow(0 0 7px rgba(255,84,54,.8))">
+          <path d="M12 2.5 L19 20 L12 16 L5 20 Z" fill="#ff5436" stroke="#fff" stroke-width="1.4" stroke-linejoin="round" />
         </svg>
       </div>
     </div>
   `,
-  iconSize: [28, 28],
-  iconAnchor: [14, 14],
+  iconSize: [40, 40],
+  iconAnchor: [20, 20],
 });
 
 function RideMapImpl(
-  { points, colorMode, onReady, interactive = true }: RideMapProps,
+  { points, colorMode, onReady }: RideMapProps,
   ref: React.ForwardedRef<RideMapHandle>
 ) {
+  const t = useTranslations("map");
+  const tUnits = useTranslations("units");
   const [map, setMap] = useState<L.Map | null>(null);
   const gestureHandlingOptions = useGestureHandlingOptions();
   const markerRef = useRef<L.Marker | null>(null);
-  const boundsRef = useRef<L.LatLngBounds | null>(null);
   const [popupInfo, setPopupInfo] = useState<{
     lat: number;
     lon: number;
@@ -88,14 +83,14 @@ function RideMapImpl(
   useEffect(() => {
     if (!map || points.length === 0) return;
     const bounds = L.latLngBounds(points.map((p) => [p.lat, p.lon] as [number, number]));
-    boundsRef.current = bounds;
-    map.fitBounds(bounds, { padding: [32, 32] });
+    // Room for the controls laid over the top and bottom of the map.
+    map.fitBounds(bounds, { paddingTopLeft: [32, 150], paddingBottomRight: [32, 230] });
   }, [map, points]);
 
   useEffect(() => {
-    if (!map || !interactive) return;
+    if (!map) return;
     return keepMouseDragAlwaysEnabled(map);
-  }, [map, interactive]);
+  }, [map]);
 
   // Drop just the "Leaflet" link from the attribution control — the tile
   // layer's own "OpenStreetMap contributors" attribution is required by
@@ -124,16 +119,8 @@ function RideMapImpl(
           leanEl.style.transform = `skewX(${lean}deg)`;
         }
       },
-      hideMarker() {
-        markerRef.current?.setOpacity(0);
-      },
       panTo(lat, lon) {
         map?.panTo([lat, lon], { animate: true, duration: 0.3, noMoveStart: true });
-      },
-      fitToRoute() {
-        if (boundsRef.current && map) {
-          map.fitBounds(boundsRef.current, { padding: [32, 32] });
-        }
       },
     }),
     [map]
@@ -178,14 +165,10 @@ function RideMapImpl(
       zoom={13}
       className="h-full w-full"
       preferCanvas
-      dragging={interactive}
-      scrollWheelZoom={interactive}
-      touchZoom={interactive}
-      doubleClickZoom={interactive}
-      boxZoom={interactive}
-      keyboard={interactive}
-      zoomControl={interactive}
-      {...(interactive ? { gestureHandling: true, gestureHandlingOptions } : {})}
+      // Page controls cover the corners; wheel, pinch and keyboard zoom.
+      zoomControl={false}
+      gestureHandling
+      gestureHandlingOptions={gestureHandlingOptions}
     >
       <RideMapTileLayer />
 
@@ -193,23 +176,19 @@ function RideMapImpl(
         <Polyline
           key={seg.key}
           positions={seg.positions}
-          pathOptions={{ color: seg.color, weight: 4, opacity: 0.9 }}
-          eventHandlers={
-            interactive
-              ? {
-                  click: () =>
-                    setPopupInfo({
-                      lat: seg.point.lat,
-                      lon: seg.point.lon,
-                      speedKmh: seg.point.speedKmh,
-                      lean: seg.point.rollSmooth,
-                      t: seg.point.t,
-                    }),
-                  mouseover: (e) => e.target.setStyle({ weight: 7 }),
-                  mouseout: (e) => e.target.setStyle({ weight: 4 }),
-                }
-              : undefined
-          }
+          pathOptions={{ color: seg.color, weight: 5, opacity: 0.95 }}
+          eventHandlers={{
+            click: () =>
+              setPopupInfo({
+                lat: seg.point.lat,
+                lon: seg.point.lon,
+                speedKmh: seg.point.speedKmh,
+                lean: seg.point.rollSmooth,
+                t: seg.point.t,
+              }),
+            mouseover: (e) => e.target.setStyle({ weight: 9 }),
+            mouseout: (e) => e.target.setStyle({ weight: 5 }),
+          }}
         />
       ))}
 
@@ -218,10 +197,16 @@ function RideMapImpl(
           position={[popupInfo.lat, popupInfo.lon]}
           eventHandlers={{ remove: () => setPopupInfo(null) }}
         >
-          <div className="text-xs space-y-0.5">
-            <div>Speed: {popupInfo.speedKmh.toFixed(1)} km/h</div>
-            <div>Lean: {popupInfo.lean.toFixed(1)}&deg;</div>
-            <div>Elapsed: {formatClock(popupInfo.t - points[0].t)}</div>
+          <div className="space-y-0.5 text-sm">
+            <div>
+              {t("speed")}: {popupInfo.speedKmh.toFixed(1)} {tUnits("kmh")}
+            </div>
+            <div>
+              {t("lean")}: {popupInfo.lean.toFixed(1)}&deg;
+            </div>
+            <div>
+              {t("elapsed")}: {formatClock(popupInfo.t - points[0].t)}
+            </div>
           </div>
         </Popup>
       )}
@@ -230,29 +215,22 @@ function RideMapImpl(
         <CircleMarker
           center={[start.lat, start.lon]}
           radius={7}
-          pathOptions={{ color: "#fff", weight: 2, fillColor: "#22c55e", fillOpacity: 1 }}
+          pathOptions={{ color: "#fff", weight: 2, fillColor: "#6fd0a4", fillOpacity: 1 }}
         >
-          <Popup>Start</Popup>
+          <Popup>{t("start")}</Popup>
         </CircleMarker>
       )}
       {end && end !== start && (
         <CircleMarker
           center={[end.lat, end.lon]}
           radius={7}
-          pathOptions={{ color: "#fff", weight: 2, fillColor: "#ef4444", fillOpacity: 1 }}
+          pathOptions={{ color: "#fff", weight: 2, fillColor: "#ff5436", fillOpacity: 1 }}
         >
-          <Popup>End</Popup>
+          <Popup>{t("end")}</Popup>
         </CircleMarker>
       )}
     </MapContainer>
   );
-}
-
-function formatClock(totalSeconds: number): string {
-  const s = Math.max(0, Math.round(totalSeconds));
-  const m = Math.floor(s / 60);
-  const sec = s % 60;
-  return `${m}:${sec.toString().padStart(2, "0")}`;
 }
 
 const RideMap = forwardRef(RideMapImpl);

@@ -8,25 +8,35 @@
     "insights": "Inzichten",
     "myBike": "Mijn motor",
     "about": "Over",
-    "more": "Meer",
     "close": "Sluiten",
     "primaryLabel": "Hoofdnavigatie",
-    "moreNavLabel": "Meer navigatielinks",
+    "moreNavLabel": "Menu",
     "signIn": "Inloggen",
     "language": {
       "en": "EN",
       "nl": "NL",
       "label": "Taal"
-    }
+    },
+    "openMenu": "Menu openen"
   },
   "home": {
     "hero": {
-      "headline": "Elke rit, afgespeeld als een lijn.",
-      "subtext": "Zet er een Sensor Logger-export in en krijg een echte kaart van de route, een volledig statistiekenoverzicht en een marker die de rit naspeelt op basis van de opgenomen snelheid."
+      "headline": "Rijd hem nog eens.",
+      "subtext": "Je telefoon neemt de rit op. Ride Replay maakt er een weg van die je opnieuw kunt rijden, met de snelheid en hellingshoek die je in elke bocht had.",
+      "demo": "Rijd de demo",
+      "dropHint": "Je kunt je Sensor Logger-.zip ook ergens op deze pagina neerzetten."
     },
     "signIn": {
       "message": "Log in met Google om je ritten te synchroniseren tussen apparaten en je eigen motor aan je account toe te voegen.",
       "button": "Inloggen met Google"
+    },
+    "story": {
+      "speedTitle": "Snelheid, geschilderd op de weg",
+      "speedBody": "De weg achter je kleurt mee met je snelheid: blauw als je rustig rijdt, rood als je gas geeft.",
+      "leanTitle": "Zie hoe ver je platging",
+      "leanBody": "De motor hangt zoals die van jou hing. De hoek komt uit de bewegingssensoren van je telefoon, dus zie het als een goede schatting.",
+      "endTitle": "Nu jouw rit.",
+      "endBody": "Neem een rit op met de gratis app <app>Sensor Logger</app>, exporteer hem als .zip en open hem hier. Je browser leest het bestand. Je ritten blijven in deze browser, tenzij je inlogt om ze te synchroniseren."
     }
   },
   "upload": {
@@ -35,10 +45,10 @@
     "toastLoading": "Rit wordt verwerkt en opgeslagen…",
     "toastSuccess": "Rit opgeslagen",
     "toastErrorFallback": "Kon de rit-export niet verwerken.",
-    "loadingTitle": "Ritgegevens verwerken…",
-    "loadingSubtext": "Verwerken, GPS-punten opschonen en sensordata samenvoegen",
-    "idleTitle": "Sleep hier een Sensor Logger-export naartoe, of klik om te bladeren",
-    "idleSubtext": "Verwacht een .zip met Location.csv, Orientation.csv, Accelerometer.csv, Metadata.csv"
+    "loadingTitle": "Rit wordt gelezen…",
+    "idleSubtext": "Verwacht een .zip met Location.csv, Orientation.csv, Accelerometer.csv, Metadata.csv",
+    "button": "Rit uploaden",
+    "dropTitle": "Laat hier los"
   },
   "rideLog": {
     "title": "Ritoverzicht",
@@ -53,11 +63,25 @@
     "deleteAria": "Verwijder {label}"
   },
   "rideView": {
-    "backToUpload": "← Andere rit uploaden",
+    "backToUpload": "Terug",
     "colorBy": "Kleur op basis van",
     "speed": "Snelheid",
-    "lean": "Hoek ⓘ",
-    "leanTitle": "De hoek is een benadering: ervan uitgaande dat de telefoon stevig en waterpas op de motor gemonteerd was."
+    "lean": "Hoek",
+    "leanTitle": "De hoek is een benadering: ervan uitgaande dat de telefoon stevig en waterpas op de motor gemonteerd was.",
+    "view3d": "3D-rit",
+    "viewMap": "Kaart",
+    "viewLabel": "Weergave",
+    "cameraLabel": "Camera",
+    "cameraChase": "Achter",
+    "cameraSide": "Voor",
+    "cameraDrone": "Drone",
+    "sceneNote": "Sleep om rond te kijken. Het landschap is decor, geen echt terrein.",
+    "demoLabel": "Demorit, Mulholland Highway",
+    "demoCta": "Upload je eigen rit",
+    "slow": "Langzaam",
+    "fast": "Snel",
+    "upright": "Rechtop",
+    "leaned": "Plat"
   },
   "statsDashboard": {
     "rideFallback": "Rit",
@@ -77,10 +101,10 @@
     "pause": "Pauzeren",
     "play": "Afspelen",
     "speed": "Snelheid",
-    "followOn": "Kaart volgen aan",
-    "followOff": "Kaart volgen uit",
     "currentSpeed": "Snelheid",
-    "currentLean": "Hoek"
+    "currentLean": "Hoek",
+    "scrub": "Positie in de rit",
+    "follow": "Volg motor"
   },
   "rideCharts": {
     "title": "Grafieken",
@@ -93,7 +117,8 @@
     "toastDownloaded": "Grafiek gedownload",
     "toastDownloadFailed": "Grafiek exporteren mislukt",
     "toastAllDownloaded": "Grafieken gedownload",
-    "toastAllDownloadFailed": "Grafieken exporteren mislukt"
+    "toastAllDownloadFailed": "Grafieken exporteren mislukt",
+    "downloadOne": "Download {title} als PNG"
   },
   "weather": {
     "label": "Weer",
@@ -196,7 +221,6 @@
     "defaultHeading": "Mijn motor",
     "edit": "Bewerken",
     "lookupIntro": "Voer het kenteken van je motor in om de gegevens automatisch op te halen uit het RDW-kentekenregister.",
-    "lookupPlaceholder": "Kenteken",
     "lookUp": "Opzoeken",
     "lookingUp": "Opzoeken…",
     "lookupErrorFallback": "Opzoeken mislukt",
@@ -211,7 +235,7 @@
     "loading": "Inzichten laden…",
     "emptyTitle": "Nog geen ritten",
     "emptySubtext": "Upload een rit om je totalen, records en geschiedenis op te bouwen.",
-    "uploadLink": "← Rit uploaden",
+    "uploadLink": "Rit uploaden",
     "title": "Inzichten",
     "subtitle": "Totalen, persoonlijke records en ritgeschiedenis over al je opgeslagen ritten.",
     "lifetimeTotals": "Totalen",
@@ -251,44 +275,108 @@
         "bike": "{current} / {target}"
       },
       "items": {
-        "firstSteps": { "title": "Eerste Stappen", "description": "Rijd in totaal 10 km." },
-        "gettingSomewhere": { "title": "Op Weg", "description": "Rijd in totaal 100 km." },
-        "explorer": { "title": "Ontdekkingsreiziger", "description": "Rijd in totaal 500 km." },
-        "longHauler": { "title": "Kilometervreter", "description": "Rijd in totaal 1.000 km." },
-        "toTheMoon": { "title": "Naar de Maan", "description": "Rijd in totaal 5.000 km." },
-        "quick": { "title": "Vlot", "description": "Haal 100 km/u tijdens een rit." },
-        "fast": { "title": "Snel", "description": "Haal 150 km/u tijdens een rit." },
-        "blisteringlyFast": { "title": "Bloedsnel", "description": "Haal 200 km/u tijdens een rit." },
-        "gettingAFeelForIt": { "title": "Het Gevoel Te Pakken", "description": "Leun 20° naar een van beide kanten." },
-        "confident": { "title": "Zelfverzekerd", "description": "Leun 35° naar een van beide kanten." },
-        "kneeDown": { "title": "Knie Op de Grond", "description": "Leun 50° naar een van beide kanten." },
-        "firstRide": { "title": "Eerste Rit", "description": "Registreer je eerste rit." },
-        "regular": { "title": "Vaste Rijder", "description": "Registreer 10 ritten." },
-        "dedicated": { "title": "Toegewijd", "description": "Registreer 50 ritten." },
-        "heavyBraking": { "title": "Hard Remmen", "description": "Haal 12 m/s² piek-G-kracht tijdens een rit." },
-        "whiteKnuckle": { "title": "Hart in de Keel", "description": "Haal 16 m/s² piek-G-kracht tijdens een rit." },
-        "rainOrShine": { "title": "Weer of Geen Weer", "description": "Registreer een rit met regen in de opgeslagen weersgegevens." },
-        "coldStart": { "title": "Koude Start", "description": "Registreer een rit met een opgeslagen temperatuur onder de 5°C." },
-        "sunnyRide": { "title": "Zonnige Rit", "description": "Registreer een rit met helder of zonnig opgeslagen weer." },
+        "firstSteps": {
+          "title": "Eerste Stappen",
+          "description": "Rijd in totaal 10 km."
+        },
+        "gettingSomewhere": {
+          "title": "Op Weg",
+          "description": "Rijd in totaal 100 km."
+        },
+        "explorer": {
+          "title": "Ontdekkingsreiziger",
+          "description": "Rijd in totaal 500 km."
+        },
+        "longHauler": {
+          "title": "Kilometervreter",
+          "description": "Rijd in totaal 1.000 km."
+        },
+        "toTheMoon": {
+          "title": "Naar de Maan",
+          "description": "Rijd in totaal 5.000 km."
+        },
+        "quick": {
+          "title": "Vlot",
+          "description": "Haal 100 km/u tijdens een rit."
+        },
+        "fast": {
+          "title": "Snel",
+          "description": "Haal 150 km/u tijdens een rit."
+        },
+        "blisteringlyFast": {
+          "title": "Bloedsnel",
+          "description": "Haal 200 km/u tijdens een rit."
+        },
+        "gettingAFeelForIt": {
+          "title": "Het Gevoel Te Pakken",
+          "description": "Leun 20° naar een van beide kanten."
+        },
+        "confident": {
+          "title": "Zelfverzekerd",
+          "description": "Leun 35° naar een van beide kanten."
+        },
+        "kneeDown": {
+          "title": "Knie Op de Grond",
+          "description": "Leun 50° naar een van beide kanten."
+        },
+        "firstRide": {
+          "title": "Eerste Rit",
+          "description": "Registreer je eerste rit."
+        },
+        "regular": {
+          "title": "Vaste Rijder",
+          "description": "Registreer 10 ritten."
+        },
+        "dedicated": {
+          "title": "Toegewijd",
+          "description": "Registreer 50 ritten."
+        },
+        "heavyBraking": {
+          "title": "Hard Remmen",
+          "description": "Haal 12 m/s² piek-G-kracht tijdens een rit."
+        },
+        "whiteKnuckle": {
+          "title": "Hart in de Keel",
+          "description": "Haal 16 m/s² piek-G-kracht tijdens een rit."
+        },
+        "rainOrShine": {
+          "title": "Weer of Geen Weer",
+          "description": "Registreer een rit met regen in de opgeslagen weersgegevens."
+        },
+        "coldStart": {
+          "title": "Koude Start",
+          "description": "Registreer een rit met een opgeslagen temperatuur onder de 5°C."
+        },
+        "sunnyRide": {
+          "title": "Zonnige Rit",
+          "description": "Registreer een rit met helder of zonnig opgeslagen weer."
+        },
         "bonded": {
           "title": "Verbonden",
           "description": "Voeg een motor toe aan je account.",
           "lockedMessage": "<link>Voeg je motor toe</link> aan je account om deze mijlpaal te behalen."
         }
-      }
+      },
+      "unlockedCount": "{count} van {total} behaald"
     }
   },
   "map": {
     "loading": "Kaart laden…",
     "emptyTitle": "Nog geen ritten",
     "emptySubtext": "Upload een rit om de route op de kaart te zien verschijnen.",
-    "uploadLink": "← Rit uploaden",
+    "uploadLink": "Rit uploaden",
     "title": "Kaart",
-    "subtitle": "De route van elke opgeslagen rit op één plek. Beweeg over een route om te zien welke rit het is, klik om hem te openen.",
+    "subtitle": "Al je opgeslagen ritten op één kaart. Klik op een route om de rit te openen.",
     "ridesShown": "Getoonde ritten",
     "gestureTouch": "Gebruik twee vingers om de kaart te verplaatsen",
     "gestureScroll": "Gebruik ctrl + scrollen om in te zoomen",
-    "gestureScrollMac": "Gebruik ⌘ + scrollen om in te zoomen"
+    "gestureScrollMac": "Gebruik ⌘ + scrollen om in te zoomen",
+    "speed": "Snelheid",
+    "lean": "Hoek",
+    "elapsed": "Verstreken",
+    "start": "Start",
+    "end": "Einde",
+    "show": "Toon {label}"
   },
   "ridePage": {
     "loading": "Rit laden…",
@@ -296,21 +384,34 @@
     "notFoundTitle": "Rit niet gevonden",
     "notFoundBodyPrefix": "Deze rit staat niet opgeslagen in je account of in de",
     "notFoundBodySuffix": "van deze browser.",
-    "backToUpload": "← Terug naar uploaden"
+    "backToUpload": "Terug naar home"
   },
   "about": {
     "metaTitle": "Over — Ride Replay",
     "title": "Over deze app",
-    "intro": "Ride Replay maakt van een Sensor Logger-export van een motorrit opgeschoonde statistieken, een echte plattegrond van de route en een geanimeerde herhaling gesynchroniseerd met de opgenomen snelheid.",
+    "intro": "Ride Replay maakt van een telefoonopname van je motorrit een weg die je in 3D opnieuw kunt rijden, met de snelheid en hellingshoek van elke bocht.",
     "builtBy": "Gemaakt door Zakaria Hader — een motorrijder die zijn ritten op een mooie manier wilde terugkijken, niet alleen een telefoon vol ruwe GPS-punten.",
     "howItWorksTitle": "Hoe het werkt",
-    "howItWorksBody": "Sensordata wordt vastgelegd met <sensorLoggerLink>Sensor Logger</sensorLoggerLink>, een gratis telefoon-app die GPS-locatie, oriëntatie en versnellingsmetergegevens vastlegt terwijl hij op de motor gemonteerd is. Upload de geëxporteerde .zip en de Location-, Orientation-, Accelerometer- en Metadata-CSV's worden geanalyseerd en samengevoegd waarbij onderweg snelheid, hoek, versnellingspieken en rij-/stilstandstatus worden berekend. Het resultaat is een echte plattegrond van de route, een volledig statistiekendashboard en een marker die de rit naspeelt op basis van de opgenomen snelheid.",
     "downloadIos": "Downloaden voor iOS",
     "downloadAndroid": "Downloaden voor Android",
     "creditsTitle": "Credits & techniek",
-    "creditsBody": "Ontwikkeld met Next.js, React en TypeScript, gestyled met Tailwind CSS. Kaarten draaien op Leaflet en OpenStreetMap. Grafieken worden gerenderd met Recharts. Rit-exports worden geparsed met PapaParse en uitgepakt met JSZip. Ingelogde accounts en cloudopslag van ritten draaien op Supabase; het weer op het startmoment van elke rit komt van Open-Meteo.",
+    "creditsBody": "Gebouwd met Next.js, React, TypeScript en Tailwind CSS. De 3D-rit draait op three.js, de kaarten op Leaflet en OpenStreetMap en de grafieken op Recharts. PapaParse en JSZip lezen de ritexports. Supabase regelt accounts en cloudopslag, en het weer komt van Open-Meteo.",
     "sourceTitle": "Source code",
-    "sourceBody": "Ride Replay is open source. Bekijk de code, meld issues, of draag bij op GitHub."
+    "sourceBody": "Ride Replay is open source. Bekijk de code, meld issues, of draag bij op GitHub.",
+    "steps": {
+      "record": {
+        "title": "Opnemen",
+        "body": "Bevestig je telefoon op de motor en neem de rit op met <app>Sensor Logger</app>, een gratis app die gps, oriëntatie en versnelling vastlegt."
+      },
+      "export": {
+        "title": "Exporteren",
+        "body": "Exporteer de opname als .zip en open die in Ride Replay. Je browser leest het bestand en berekent voor elke seconde je snelheid, hellingshoek, versnelling en stops."
+      },
+      "ride": {
+        "title": "Opnieuw rijden",
+        "body": "De route wordt een 3D-weg die je van achteren, van voren of van boven kunt filmen. Je kunt de rit ook op een plattegrond volgen en je ritten met elkaar vergelijken."
+      }
+    }
   },
   "account": {
     "loading": "Account laden…",

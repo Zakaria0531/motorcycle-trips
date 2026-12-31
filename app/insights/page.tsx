@@ -1,9 +1,13 @@
 "use client";
 
-import { motion } from "framer-motion";
+import { motion, useReducedMotion } from "framer-motion";
 import { useLocale, useTranslations } from "next-intl";
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
+import NoRides from "@/components/NoRides";
+import PageHeader from "@/components/PageHeader";
+import PageStatus from "@/components/PageStatus";
+import Reveal from "@/components/Reveal";
 import RideCalendarHeatmap from "@/components/RideCalendarHeatmap";
 import RidesOverTimeChart from "@/components/RidesOverTimeChart";
 import StatTile from "@/components/StatTile";
@@ -15,7 +19,6 @@ import {
   buildAchievementStats,
   getAchievementStatus,
   type Achievement,
-  type AchievementCategory,
   type AchievementStats,
 } from "@/lib/achievements";
 import { loadBike } from "@/lib/bike-cloud";
@@ -24,34 +27,39 @@ import { intlLocaleFor } from "@/lib/locale-format";
 import { getRideEntryLabel } from "@/lib/rideEntry";
 import { formatDuration } from "@/lib/stats";
 
+const HEADING_CLASS = "display text-4xl text-neutral-100 sm:text-5xl";
+
 function RecordTile({
   label,
   record,
   format,
   unit,
-  intlLocale,
-  untitledFallback,
+  size,
 }: {
   label: string;
   record: RideRecord | null;
   format: (value: number) => string;
   unit?: string;
-  intlLocale: string;
-  untitledFallback: string;
+  size?: "md" | "lg";
 }) {
-  if (!record) return <StatTile label={label} value="—" />;
-
+  const tRideLog = useTranslations("rideLog");
+  const intlLocale = intlLocaleFor(useLocale() as AppLocale);
+  if (!record) return <StatTile label={label} value="—" size={size} />;
   return (
     <StatTile
       label={label}
-      value={format(record.value)}
+      value={record.value}
+      format={format}
       unit={unit}
-      caption={getRideEntryLabel(record.entry, intlLocale, untitledFallback)}
+      size={size}
+      caption={getRideEntryLabel(record.entry, intlLocale, tRideLog("untitled"))}
       href={`/ride/${record.entry.slug}`}
     />
   );
 }
 
+/** Everything about a badge is always visible: nothing hides in a tooltip,
+ * which touch screens don't have. The ring is the progress towards it. */
 function AchievementBadge({
   achievement,
   stats,
@@ -63,143 +71,101 @@ function AchievementBadge({
 }) {
   const t = useTranslations("insights.achievements");
   const tUnits = useTranslations("units");
+  const reduce = useReducedMotion();
   const { achieved, progress, currentValue, targetValue } = getAchievementStatus(achievement, stats);
-
-  // Always rendered now — mobile has no hover, so a title-attribute
-  // tooltip (the previous approach) was invisible to touch users. See
-  // below for where it's placed relative to the progress indicator.
-  const description = (
-    <span className="text-[10px] leading-snug text-neutral-500">
-      {t(`items.${achievement.id}.description`)}
-    </span>
-  );
+  const Icon = achievement.icon;
+  // "No bike yet" isn't partly done, so it gets a link instead of a count.
+  const lockedBike = achievement.id === "bonded" && !achieved;
 
   return (
-    <div
-      className={`flex flex-col items-center gap-1 rounded-lg border p-3 text-center transition ${
-        achieved ? "border-accent/50 bg-accent/5" : "border-border-subtle bg-surface"
-      }`}
-    >
-      <span aria-hidden="true" className={`text-3xl ${achieved ? "" : "grayscale opacity-40"}`}>
-        {achievement.emoji}
-      </span>
+    <li className="flex items-center gap-4">
       <span
-        className={`text-xs font-medium leading-tight ${achieved ? "text-neutral-100" : "text-neutral-500"}`}
+        className={`relative grid h-[4.5rem] w-[4.5rem] shrink-0 place-items-center rounded-full ${
+          achieved ? "text-headlight shadow-[0_0_2rem_-0.4rem_rgb(255_227_179/0.55)]" : "text-neutral-500"
+        }`}
       >
-        {t(`items.${achievement.id}.title`)}
-      </span>
-      {achieved ? (
-        <>
-          <span className="text-[10px] font-medium uppercase tracking-wide text-accent">
-            {t("unlocked")}
-          </span>
-          {description}
-        </>
-      ) : achievement.id === "bonded" ? (
-        // Bonded's locked state is descriptive text with a link instead of
-        // the usual progress bar — there's nothing partial about "no bike
-        // yet", so a 0/1 progress bar would read oddly here. That text
-        // already is the always-visible explanation this card needs, so
-        // no separate description line is added on top of it.
-        <span className="text-[10px] leading-snug text-neutral-500">
-          {t.rich("items.bonded.lockedMessage", {
-            link: (chunks) => (
-              <Link href="/my-bike" className="font-medium text-accent hover:underline">
-                {chunks}
-              </Link>
-            ),
-          })}
-        </span>
-      ) : (
-        <>
-          <div className="mt-0.5 h-1 w-full max-w-16 overflow-hidden rounded-full bg-white/10">
-            <div
-              className="h-full rounded-full bg-neutral-500"
-              style={{ width: `${progress * 100}%` }}
+        <svg viewBox="0 0 72 72" fill="none" className="absolute inset-0 -rotate-90" aria-hidden="true">
+          <circle cx={36} cy={36} r={33} stroke="var(--surface-raised)" strokeWidth={4} />
+          {progress > 0 && (
+            <motion.circle
+              cx={36}
+              cy={36}
+              r={33}
+              stroke={achieved ? "var(--headlight)" : "var(--slow)"}
+              strokeWidth={4}
+              strokeLinecap="round"
+              initial={{ pathLength: reduce ? progress : 0 }}
+              whileInView={{ pathLength: progress }}
+              viewport={{ once: true }}
+              transition={{ duration: 1.4, ease: [0.16, 1, 0.3, 1] }}
             />
-          </div>
-          <span className="font-mono text-[10px] text-neutral-500">
-            {t(`progress.${achievement.category}`, {
-              current: numberFormat.format(Math.round(currentValue)),
-              target: numberFormat.format(Math.round(targetValue)),
-              unit: tUnits("kmh"),
-            })}
-          </span>
-          {description}
-        </>
-      )}
-    </div>
-  );
-}
-
-function AchievementCategoryGroup({
-  category,
-  stats,
-  numberFormat,
-}: {
-  category: AchievementCategory;
-  stats: AchievementStats;
-  numberFormat: Intl.NumberFormat;
-}) {
-  const t = useTranslations("insights.achievements");
-  const items = ACHIEVEMENTS.filter((a) => a.category === category);
-
-  return (
-    <div>
-      <h3 className="text-xs font-medium uppercase tracking-wide text-neutral-500">
-        {t(`categories.${category}`)}
-      </h3>
-      <div className="mt-2 grid grid-cols-3 gap-3 sm:grid-cols-4 md:grid-cols-5">
-        {items.map((achievement) => (
-          <AchievementBadge
-            key={achievement.id}
-            achievement={achievement}
-            stats={stats}
-            numberFormat={numberFormat}
-          />
-        ))}
+          )}
+        </svg>
+        <Icon size={27} strokeWidth={1.75} aria-hidden="true" />
+      </span>
+      <div className="min-w-0">
+        <h4 className={`font-semibold ${achieved ? "text-neutral-100" : "text-neutral-300"}`}>
+          {t(`items.${achievement.id}.title`)}
+        </h4>
+        <p className="text-sm leading-snug text-neutral-400">
+          {lockedBike
+            ? t.rich("items.bonded.lockedMessage", {
+                link: (chunks) => (
+                  <Link href="/my-bike" className="link">
+                    {chunks}
+                  </Link>
+                ),
+              })
+            : t(`items.${achievement.id}.description`)}
+        </p>
+        {!lockedBike && (
+          <p className={`mt-0.5 text-sm ${achieved ? "text-headlight" : "text-neutral-400"}`}>
+            {achieved
+              ? t("unlocked")
+              : t(`progress.${achievement.category}`, {
+                  current: numberFormat.format(Math.round(currentValue)),
+                  target: numberFormat.format(Math.round(targetValue)),
+                  unit: tUnits("kmh"),
+                })}
+          </p>
+        )}
       </div>
-    </div>
+    </li>
   );
 }
 
-/** Shown both on the normal Insights page and in the zero-rides empty
- * state — buildAchievementStats naturally comes out all-zero when there
- * are no rides, so every badge renders locked with 0 progress rather
- * than the section needing a separate empty-state branch of its own. */
-function AchievementsSection({
-  stats,
-  intlLocale,
-}: {
-  stats: AchievementStats;
-  intlLocale: string;
-}) {
+/** Also shown before the first ride: with no rides every stat is zero, so
+ * each badge simply renders locked. */
+function AchievementsSection({ stats }: { stats: AchievementStats }) {
   const t = useTranslations("insights.achievements");
+  const intlLocale = intlLocaleFor(useLocale() as AppLocale);
   const numberFormat = useMemo(() => new Intl.NumberFormat(intlLocale), [intlLocale]);
+  const unlocked = ACHIEVEMENTS.filter((a) => getAchievementStatus(a, stats).achieved).length;
 
   return (
-    <motion.section
-      className="mt-10 border-t border-border-subtle pt-8"
-      initial={{ opacity: 0, y: 10 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true }}
-      transition={{ duration: 0.4, ease: "easeOut" }}
-    >
-      <h2 className="font-display text-lg font-semibold tracking-wide text-neutral-200">
-        {t("title")}
-      </h2>
-      <p className="mt-1 text-xs text-neutral-500">{t("subtitle")}</p>
-      <div className="mt-4 space-y-6">
+    <section>
+      <Reveal className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2">
+        <h2 className={HEADING_CLASS}>{t("title")}</h2>
+        <span className="text-neutral-400">{t("unlockedCount", { count: unlocked, total: ACHIEVEMENTS.length })}</span>
+      </Reveal>
+      <div className="mt-8">
         {ACHIEVEMENT_CATEGORIES.map((category) => (
-          <AchievementCategoryGroup
-            key={category}
-            category={category}
-            stats={stats}
-            numberFormat={numberFormat}
-          />
+          <Reveal key={category} className="grid gap-x-8 gap-y-5 border-t border-border-subtle py-7 lg:grid-cols-[11rem_1fr]">
+            <h3 className="text-lg font-semibold text-neutral-200">{t(`categories.${category}`)}</h3>
+            <ul className="grid gap-x-8 gap-y-7 sm:grid-cols-2 xl:grid-cols-3">
+              {ACHIEVEMENTS.filter((a) => a.category === category).map((achievement) => (
+                <AchievementBadge
+                  key={achievement.id}
+                  achievement={achievement}
+                  stats={stats}
+                  numberFormat={numberFormat}
+                />
+              ))}
+            </ul>
+          </Reveal>
         ))}
       </div>
-    </motion.section>
+    </section>
   );
 }
 
@@ -207,7 +173,6 @@ export default function InsightsPage() {
   const { rides, ridesLoading, user } = useRides();
   const t = useTranslations("insights");
   const tUnits = useTranslations("units");
-  const tRideLog = useTranslations("rideLog");
   const intlLocale = intlLocaleFor(useLocale() as AppLocale);
 
   // Fetched alongside the rest of the page's data (folded into the same
@@ -261,138 +226,69 @@ export default function InsightsPage() {
 
   if (ridesLoading || !bikeStatusLoaded) {
     return (
-      <main className="flex-1 px-4 pb-16 pt-10 sm:px-8 md:pt-14">
-        <div className="mx-auto max-w-5xl py-24 text-center font-mono text-sm text-neutral-500">
-          {t("loading")}
-        </div>
+      <main className="flex-1">
+        <PageStatus>{t("loading")}</PageStatus>
       </main>
     );
   }
 
   if (rides.length === 0) {
     return (
-      <main className="flex-1 px-4 pb-16 pt-10 sm:px-8 md:pt-14">
-        <div className="mx-auto max-w-5xl">
-          <div className="mx-auto max-w-md py-24 text-center">
-            <h1 className="font-display text-2xl font-semibold tracking-tight text-neutral-100">
-              {t("emptyTitle")}
-            </h1>
-            <p className="mt-2 text-sm text-neutral-500">{t("emptySubtext")}</p>
-            <Link
-              href="/"
-              className="mt-6 inline-block rounded-lg border border-border-subtle bg-surface-raised px-4 py-2 text-sm font-medium text-neutral-200 transition hover:text-white"
-            >
-              {t("uploadLink")}
-            </Link>
-          </div>
-          <AchievementsSection stats={achievementStats} intlLocale={intlLocale} />
+      <main className="flex-1 overflow-x-clip">
+        <div className="mx-auto max-w-[90rem] px-5 pb-24 sm:px-8">
+          <NoRides title={t("emptyTitle")} body={t("emptySubtext")} action={t("uploadLink")} />
+          <AchievementsSection stats={achievementStats} />
         </div>
       </main>
     );
   }
 
   return (
-    <main className="flex-1 px-4 pb-16 pt-10 sm:px-8 md:pt-14">
-      <div className="mx-auto max-w-5xl">
-        <h1 className="font-display text-3xl font-semibold tracking-tight text-neutral-100 sm:text-4xl">
-          {t("title")}
-        </h1>
-        <p className="mt-2 max-w-md text-sm leading-relaxed text-neutral-400">{t("subtitle")}</p>
+    <main className="flex-1">
+      <div className="mx-auto max-w-[90rem] space-y-24 px-5 pb-24 sm:px-8">
+        <div>
+          <PageHeader title={t("title")}>{t("subtitle")}</PageHeader>
+          <Reveal delay={0.1} className="mt-14">
+            <h2 className="sr-only">{t("lifetimeTotals")}</h2>
+            <div className="grid gap-x-8 gap-y-10 sm:grid-cols-3">
+              <StatTile size="lg" label={t("distance")} value={totals.totalDistanceKm} format={(v) => v.toFixed(1)} unit="km" />
+              <StatTile size="lg" label={t("timeRidden")} value={totals.totalDurationSec} format={formatDuration} />
+              <StatTile size="lg" label={t("ridesLogged")} value={totals.rideCount} format={(v) => v.toFixed(0)} />
+            </div>
+          </Reveal>
+        </div>
 
-        <motion.section
-          className="mt-8"
-          initial={{ opacity: 0, y: 10 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.4, ease: "easeOut" }}
-        >
-          <h2 className="font-display text-lg font-semibold tracking-wide text-neutral-200">
-            {t("lifetimeTotals")}
-          </h2>
-          <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-3">
-            <StatTile label={t("ridesLogged")} value={String(totals.rideCount)} />
-            <StatTile label={t("distance")} value={totals.totalDistanceKm.toFixed(1)} unit="km" />
-            <StatTile label={t("timeRidden")} value={formatDuration(totals.totalDurationSec)} />
+        <Reveal>
+          <h2 className={HEADING_CLASS}>{t("personalRecords")}</h2>
+          <div className="mt-8 grid gap-x-8 gap-y-10 sm:grid-cols-2 lg:grid-cols-6 [&>*]:lg:col-span-2 [&>*:nth-child(-n+2)]:lg:col-span-3">
+            <RecordTile size="lg" label={t("fastestSpeed")} record={records.fastestSpeed} format={(v) => v.toFixed(0)} unit={tUnits("kmh")} />
+            <RecordTile size="lg" label={t("longestByDistance")} record={records.longestByDistance} format={(v) => v.toFixed(1)} unit="km" />
+            <RecordTile label={t("deepestLeanLeft")} record={records.deepestLeanLeft} format={(v) => `${v.toFixed(0)}°`} />
+            <RecordTile label={t("deepestLeanRight")} record={records.deepestLeanRight} format={(v) => `${v.toFixed(0)}°`} />
+            <RecordTile label={t("longestByDuration")} record={records.longestByDuration} format={formatDuration} />
           </div>
-        </motion.section>
+        </Reveal>
 
-        <motion.section
-          className="mt-10 border-t border-border-subtle pt-8"
-          initial={{ opacity: 0, y: 10 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.4, ease: "easeOut" }}
-        >
-          <h2 className="font-display text-lg font-semibold tracking-wide text-neutral-200">
-            {t("personalRecords")}
-          </h2>
-          <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-3">
-            <RecordTile
-              label={t("fastestSpeed")}
-              record={records.fastestSpeed}
-              format={(v) => v.toFixed(0)}
-              unit={tUnits("kmh")}
-              intlLocale={intlLocale}
-              untitledFallback={tRideLog("untitled")}
-            />
-            <RecordTile
-              label={t("deepestLeanLeft")}
-              record={records.deepestLeanLeft}
-              format={(v) => v.toFixed(0)}
-              unit="deg"
-              intlLocale={intlLocale}
-              untitledFallback={tRideLog("untitled")}
-            />
-            <RecordTile
-              label={t("deepestLeanRight")}
-              record={records.deepestLeanRight}
-              format={(v) => v.toFixed(0)}
-              unit="deg"
-              intlLocale={intlLocale}
-              untitledFallback={tRideLog("untitled")}
-            />
-            <RecordTile
-              label={t("longestByDistance")}
-              record={records.longestByDistance}
-              format={(v) => v.toFixed(1)}
-              unit="km"
-              intlLocale={intlLocale}
-              untitledFallback={tRideLog("untitled")}
-            />
-            <RecordTile
-              label={t("longestByDuration")}
-              record={records.longestByDuration}
-              format={(v) => formatDuration(v)}
-              intlLocale={intlLocale}
-              untitledFallback={tRideLog("untitled")}
-            />
-          </div>
-        </motion.section>
-
-        <AchievementsSection stats={achievementStats} intlLocale={intlLocale} />
-
-        <section className="mt-10 border-t border-border-subtle pt-8">
-          <h2 className="font-display text-lg font-semibold tracking-wide text-neutral-200">
-            {t("rideFrequency")}
-          </h2>
-          <p className="mt-1 text-xs text-neutral-500">{t("rideFrequencySubtext")}</p>
-          <div className="mt-4 rounded-lg border border-border-subtle bg-surface p-4">
+        <Reveal>
+          <h2 className={HEADING_CLASS}>{t("rideFrequency")}</h2>
+          <p className="mt-3 text-neutral-400">{t("rideFrequencySubtext")}</p>
+          <div className="mt-8">
             <RideCalendarHeatmap days={calendarDays} />
           </div>
-        </section>
+        </Reveal>
 
-        <section className="mt-10 border-t border-border-subtle pt-8">
-          <h2 className="font-display text-lg font-semibold tracking-wide text-neutral-200">
-            {t("ridesOverTime")}
-          </h2>
-          <div className="mt-4 rounded-lg border border-border-subtle bg-surface p-4">
+        <Reveal>
+          <h2 className={HEADING_CLASS}>{t("ridesOverTime")}</h2>
+          <div className="mt-8">
             {overTime.length > 0 ? (
               <RidesOverTimeChart points={overTime} />
             ) : (
-              <p className="py-12 text-center text-sm text-neutral-500">{t("noDatedRides")}</p>
+              <p className="text-neutral-400">{t("noDatedRides")}</p>
             )}
           </div>
-        </section>
+        </Reveal>
+
+        <AchievementsSection stats={achievementStats} />
       </div>
     </main>
   );

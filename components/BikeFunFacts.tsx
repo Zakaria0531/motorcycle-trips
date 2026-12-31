@@ -1,5 +1,7 @@
 "use client";
 
+import { motion } from "framer-motion";
+import { RefreshCw } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useRef, useState } from "react";
 
@@ -59,39 +61,43 @@ export default function BikeFunFacts({
   }, [hasFacts, canGenerate]);
 
   return (
-    <section className="mt-10 border-t border-border-subtle pt-8">
-      <div className="flex items-center justify-between">
-        <h2 className="font-display text-lg font-semibold tracking-wide text-neutral-200">
-          {t("title")}
-        </h2>
+    <section>
+      <div className="flex flex-wrap items-center justify-between gap-4">
+        <h2 className="display text-4xl text-neutral-100 sm:text-5xl">{t("title")}</h2>
         {hasFacts && (
-          <button
-            type="button"
-            onClick={generate}
-            disabled={loading}
-            className="shrink-0 text-xs font-medium text-neutral-400 transition hover:text-accent disabled:cursor-not-allowed disabled:opacity-50"
-          >
+          <button type="button" onClick={generate} disabled={loading} className="btn btn-quiet">
+            <RefreshCw size={17} className={loading ? "animate-spin" : ""} />
             {loading ? t("regenerating") : t("regenerate")}
           </button>
         )}
       </div>
 
-      {loading && !hasFacts && <p className="mt-3 text-sm text-neutral-500">{t("generating")}</p>}
-      {!loading && !hasFacts && !canGenerate && (
-        <p className="mt-3 text-sm text-neutral-500">{t("needsBrandOrModel")}</p>
+      {loading && !hasFacts && (
+        <p role="status" className="mt-5 text-neutral-400">
+          {t("generating")}
+        </p>
       )}
-      {error && <p className="mt-3 text-sm text-redline">{error}</p>}
+      {!loading && !hasFacts && !canGenerate && <p className="mt-5 text-neutral-400">{t("needsBrandOrModel")}</p>}
+      {error && (
+        <p role="alert" className="mt-5 text-redline">
+          {error}
+        </p>
+      )}
       {hasFacts && (
-        <ol className="mt-4 divide-y divide-border-subtle border-t border-border-subtle">
+        <ul className={`mt-8 grid gap-x-10 gap-y-9 transition-opacity md:grid-cols-2 ${loading ? "opacity-40" : ""}`}>
           {facts!.map((fact, i) => (
-            <li key={i} className="flex gap-4 py-4">
-              <span className="shrink-0 font-mono text-2xl font-medium tabular-nums text-accent">
-                {String(i + 1).padStart(2, "0")}
-              </span>
-              <p className="text-sm leading-relaxed text-neutral-300">{fact}</p>
-            </li>
+            <motion.li
+              key={fact}
+              initial={{ opacity: 0, y: 24 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              transition={{ duration: 0.7, delay: (i % 2) * 0.08, ease: [0.16, 1, 0.3, 1] }}
+              className="max-w-[54ch] border-t border-border-subtle pt-5 text-lg leading-relaxed text-neutral-200"
+            >
+              {fact}
+            </motion.li>
           ))}
-        </ol>
+        </ul>
       )}
     </section>
   );

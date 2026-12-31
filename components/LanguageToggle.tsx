@@ -31,7 +31,7 @@ export default function LanguageToggle({ className = "" }: { className?: string 
     <div
       role="group"
       aria-label={t("label")}
-      className={`flex shrink-0 overflow-hidden rounded-lg border border-border-subtle ${className}`}
+      className={`flex h-10 shrink-0 items-center rounded-[0.6rem] bg-white/5 p-1 ${className}`}
     >
       {LOCALES.map((code) => {
         const active = code === locale;
@@ -42,10 +42,10 @@ export default function LanguageToggle({ className = "" }: { className?: string 
             onClick={() => handleSelect(code)}
             disabled={pending}
             aria-pressed={active}
-            className={`px-2.5 py-1.5 text-xs font-medium transition disabled:cursor-not-allowed disabled:opacity-50 ${
+            className={`h-8 rounded-md px-2.5 text-sm font-medium transition disabled:cursor-not-allowed disabled:opacity-50 ${
               active
-                ? "bg-accent/15 text-accent"
-                : "text-neutral-400 hover:bg-white/10 hover:text-white"
+                ? "bg-white/12 text-white"
+                : "text-neutral-400 hover:text-white"
             }`}
           >
             {t(code)}

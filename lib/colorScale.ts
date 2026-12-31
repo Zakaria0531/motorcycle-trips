@@ -1,31 +1,23 @@
-// Blue -> green -> yellow -> red gradient, keyed by fraction of max (0..1).
+// Slow blue -> pale ice -> headlight cream -> tail-light red, keyed by fraction of max
+// (0..1). The 3D road's shader uses the same stops.
 const STOPS: Array<{ t: number; rgb: [number, number, number] }> = [
-  { t: 0, rgb: [59, 130, 246] }, // blue-500
-  { t: 0.35, rgb: [34, 197, 94] }, // green-500
-  { t: 0.65, rgb: [234, 179, 8] }, // yellow-500
-  { t: 1, rgb: [239, 68, 68] }, // red-500
+  { t: 0, rgb: [79, 163, 189] },
+  { t: 0.28, rgb: [185, 220, 226] },
+  { t: 0.52, rgb: [255, 227, 179] },
+  { t: 1, rgb: [255, 84, 54] },
 ];
 
-// A categorical palette for telling overlapping routes apart on the
-// all-rides map. A same-hue/opacity-only approach (the previous version
-// of this palette) stops being distinguishable past 2-3 overlapping
-// routes, so this instead rotates hue around the wheel in 30deg steps —
-// deliberately skipping the yellow-green/green arc (~40-150deg), which
-// read as neon/generic against this dark, warm-accented theme in an
-// earlier version of this palette. Every color shares the same
-// saturation/lightness "recipe" (~78% saturation, ~54% lightness) so the
-// set reads as jewel-tone variations of one palette rather than a
-// rainbow, and orange (index 0) is the literal accent hex, not an
-// approximation, so it stays a first-class, unmodified member.
+// Tells overlapping routes apart on the all-rides map. Hues are spread out
+// and kept light, so every line stays readable on the dark blue tiles.
 const ROUTE_PALETTE = [
-  "#f97316", // orange — the app's accent, exact hex
-  "hsl(350deg 78% 54%)", // red
-  "hsl(320deg 78% 54%)", // magenta
-  "hsl(290deg 78% 54%)", // purple
-  "hsl(260deg 78% 54%)", // violet
-  "hsl(230deg 78% 54%)", // blue
-  "hsl(200deg 78% 54%)", // sky blue
-  "hsl(170deg 78% 54%)", // teal
+  "#ff5436", // tail-light red, the app's accent
+  "#ffe3b3", // headlight cream
+  "#62c4e0", // sky
+  "#6fd0a4", // mint
+  "#f7a35c", // amber
+  "#c3a6ff", // violet
+  "#ff9ec2", // pink
+  "#d6e36a", // lime
 ];
 
 /** A stable color for a given ride, keyed by a hash of its own id rather

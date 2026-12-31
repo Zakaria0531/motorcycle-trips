@@ -1,17 +1,21 @@
 "use client";
 
 import { motion, useReducedMotion } from "framer-motion";
+import { LoaderCircle, Pencil, Search } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
-import { useEffect, useState, type SubmitEvent } from "react";
+import { useEffect, useState, type ReactNode, type SubmitEvent } from "react";
 import BikeForm, { EMPTY_BIKE_FORM_VALUES, type BikeFormValues } from "@/components/BikeForm";
 import BikeFunFacts from "@/components/BikeFunFacts";
 import BikeSkeleton from "@/components/BikeSkeleton";
 import GoogleIcon from "@/components/GoogleIcon";
+import PageHeader from "@/components/PageHeader";
+import Plate from "@/components/Plate";
 import StatTile from "@/components/StatTile";
 import { useRides } from "@/hooks/useRides";
 import type { AppLocale } from "@/i18n/request";
 import { loadBike, saveBike, type Bike, type BikeInput } from "@/lib/bike-cloud";
 import { intlLocaleFor } from "@/lib/locale-format";
+import { formatPlate } from "@/lib/plate";
 
 interface LookupResult {
   found: boolean;
@@ -69,6 +73,7 @@ function BikeSetupFlow({
   const [kenteken, setKenteken] = useState("");
   const [looking, setLooking] = useState(false);
   const [lookupResult, setLookupResult] = useState<LookupResult | null>(null);
+  const [lookupCount, setLookupCount] = useState(0);
   const [lookupError, setLookupError] = useState<string | null>(null);
 
   const handleLookup = async (e: SubmitEvent) => {
@@ -82,6 +87,7 @@ function BikeSetupFlow({
       const json = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(json.error || t("lookupErrorFallback"));
       setLookupResult(json as LookupResult);
+      setLookupCount((n) => n + 1);
     } catch (err) {
       setLookupError(err instanceof Error ? err.message : t("lookupErrorFallback"));
     } finally {
@@ -95,44 +101,60 @@ function BikeSetupFlow({
   };
 
   return (
-    <section className="mt-8">
-      <p className="text-sm leading-relaxed text-neutral-400">{t("lookupIntro")}</p>
-
-      <form onSubmit={handleLookup} className="mt-4 flex flex-col gap-2 sm:flex-row">
-        <input
-          type="text"
-          value={kenteken}
-          disabled={looking}
-          onChange={(e) => setKenteken(e.target.value)}
-          placeholder={t("lookupPlaceholder")}
-          className="w-full max-w-xs rounded-lg border border-border-subtle bg-transparent px-3 py-2 text-sm uppercase tracking-wide text-neutral-200 transition focus:border-accent/50 focus:outline-none disabled:opacity-50"
-        />
-        <button
-          type="submit"
-          disabled={looking || !kenteken.trim()}
-          className="shrink-0 rounded-lg border border-border-subtle bg-surface-raised px-4 py-2 text-sm font-medium text-neutral-200 transition hover:text-white disabled:cursor-not-allowed disabled:opacity-50"
-        >
-          {looking ? t("lookingUp") : t("lookUp")}
-        </button>
+    <section className="mt-14">
+      <form onSubmit={handleLookup}>
+        <label htmlFor="kenteken" className="block max-w-[52ch] text-neutral-300">
+          {t("lookupIntro")}
+        </label>
+        <div className="mt-6 flex flex-wrap items-center gap-5">
+          <Plate className="text-[clamp(2.25rem,9vw,4.25rem)]">
+            <input
+              id="kenteken"
+              type="text"
+              value={kenteken}
+              disabled={looking}
+              onChange={(e) => setKenteken(e.target.value)}
+              onBlur={() => setKenteken(formatPlate(kenteken))}
+              placeholder="MB-12-34"
+              maxLength={11}
+              autoComplete="off"
+              autoCapitalize="characters"
+              spellCheck={false}
+              className="plate-text w-[6.4em] bg-transparent px-[0.3em] py-[0.12em] text-center placeholder:text-[#14110a]/30 focus:outline-none"
+            />
+          </Plate>
+          <button type="submit" disabled={looking || !kenteken.trim()} className="btn btn-primary">
+            {looking ? <LoaderCircle size={18} className="animate-spin" /> : <Search size={18} />}
+            {looking ? t("lookingUp") : t("lookUp")}
+          </button>
+        </div>
       </form>
-      {lookupError && <p className="mt-2 text-sm text-redline">{lookupError}</p>}
+      {lookupError && (
+        <p role="alert" className="mt-4 text-redline">
+          {lookupError}
+        </p>
+      )}
 
       {lookupResult && (
-        <BikeForm
-          // Remounts the form (fresh internal state) whenever a new
-          // lookup result comes in — found vs. not-found need different
-          // initial values, and a stale filled-in draft from a previous
-          // attempt shouldn't linger.
-          key={lookupResult.found ? "found" : "not-found"}
-          initialValues={
-            lookupResult.found
-              ? lookupToFormValues(lookupResult)
-              : { ...EMPTY_BIKE_FORM_VALUES, licensePlate: kenteken.replace(/[\s-]/g, "").toUpperCase() }
-          }
-          notice={lookupResult.found ? undefined : t("notFoundNotice")}
-          submitLabel={tBikeForm("saveBike")}
-          onSubmit={handleSave}
-        />
+        <motion.div
+          // A fresh form for every lookup: a half-edited draft from the
+          // previous plate must not linger.
+          key={lookupCount}
+          initial={{ opacity: 0, y: 24 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.7, ease: [0.16, 1, 0.3, 1] }}
+        >
+          <BikeForm
+            initialValues={
+              lookupResult.found
+                ? lookupToFormValues(lookupResult)
+                : { ...EMPTY_BIKE_FORM_VALUES, licensePlate: kenteken.replace(/[\s-]/g, "").toUpperCase() }
+            }
+            notice={lookupResult.found ? undefined : t("notFoundNotice")}
+            submitLabel={tBikeForm("saveBike")}
+            onSubmit={handleSave}
+          />
+        </motion.div>
       )}
     </section>
   );
@@ -162,47 +184,42 @@ function BikeProfile({
 
   if (editing) {
     return (
-      <section className="mt-8">
-        <BikeForm
-          initialValues={bikeToFormValues(bike)}
-          submitLabel={tBikeForm("saveChanges")}
-          onCancel={() => setEditing(false)}
-          onSubmit={handleSave}
-        />
-      </section>
+      <BikeForm
+        initialValues={bikeToFormValues(bike)}
+        submitLabel={tBikeForm("saveChanges")}
+        onCancel={() => setEditing(false)}
+        onSubmit={handleSave}
+      />
     );
   }
 
   return (
-    <>
-      <section className="mt-8">
-        <div className="flex items-baseline justify-between gap-3 border-b border-border-subtle pb-2">
-          <h2 className="font-display text-lg font-semibold tracking-wide text-neutral-200">
-            {heading}
-          </h2>
-          <button
-            type="button"
-            onClick={() => setEditing(true)}
-            className="shrink-0 text-xs font-medium text-neutral-400 transition hover:text-accent"
-          >
+    <div className="mt-14 space-y-24">
+      <section>
+        {bike.licensePlate && (
+          <Plate className="text-[clamp(2.25rem,9vw,4.25rem)]">
+            <span className="plate-text px-[0.45em] py-[0.12em]">{formatPlate(bike.licensePlate)}</span>
+          </Plate>
+        )}
+        <div className="mt-8 flex flex-wrap items-center justify-between gap-4">
+          <h2 className="display text-4xl text-neutral-100 sm:text-6xl">{heading}</h2>
+          <button type="button" onClick={() => setEditing(true)} className="btn btn-quiet">
+            <Pencil size={17} />
             {t("edit")}
           </button>
         </div>
-        <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-3">
-          <StatTile label={tBikeForm("licensePlate")} value={bike.licensePlate || "—"} />
+        <div className="mt-10 grid grid-cols-2 gap-x-8 gap-y-10 lg:grid-cols-3">
           <StatTile label={tBikeForm("brand")} value={bike.brand || "—"} />
           <StatTile label={tBikeForm("model")} value={bike.model || "—"} />
           <StatTile label={tBikeForm("vehicleType")} value={bike.vehicleType || "—"} />
           <StatTile label={tBikeForm("color")} value={bike.color || "—"} />
           <StatTile
-            label={tBikeForm("weight")}
-            value={bike.weightKg != null ? String(bike.weightKg) : "—"}
+            label={tBikeForm("weight").replace(/\s*\(kg\)$/, "")}
+            value={bike.weightKg ?? "—"}
             unit={bike.weightKg != null ? t("weightUnit") : undefined}
+            format={(v) => v.toFixed(0)}
           />
-          <StatTile
-            label={tBikeForm("firstRegistered")}
-            value={formatDateReadable(bike.firstRegistered, intlLocale)}
-          />
+          <StatTile label={tBikeForm("firstRegistered")} value={formatDateReadable(bike.firstRegistered, intlLocale)} />
         </div>
       </section>
 
@@ -213,19 +230,19 @@ function BikeProfile({
         facts={bike.funFacts}
         onFactsUpdated={(funFacts) => onUpdated({ ...bike, funFacts })}
       />
-    </>
+    </div>
   );
 }
 
-function MyBikeHeader() {
+function PageBody({ children }: { children: ReactNode }) {
   const t = useTranslations("myBike");
   return (
-    <>
-      <h1 className="font-display text-3xl font-semibold tracking-tight text-neutral-100 sm:text-4xl">
-        {t("title")}
-      </h1>
-      <p className="mt-2 max-w-md text-sm leading-relaxed text-neutral-400">{t("subtitle")}</p>
-    </>
+    <main className="flex-1">
+      <div className="mx-auto max-w-[90rem] px-5 pb-24 sm:px-8">
+        <PageHeader title={t("title")}>{t("subtitle")}</PageHeader>
+        {children}
+      </div>
+    </main>
   );
 }
 
@@ -234,14 +251,15 @@ function SignInPrompt() {
   const t = useTranslations("myBike");
 
   return (
-    <div className="mt-16 py-8 text-center">
-      <p className="text-sm text-neutral-400">{t("signIn.message")}</p>
-      <button
-        type="button"
-        onClick={signInWithGoogle}
-        className="mt-6 inline-flex items-center justify-center gap-2 rounded-lg border border-border-subtle bg-surface-raised px-4 py-2 text-sm font-medium text-neutral-200 transition hover:text-white cursor-pointer"
-      >
-        <GoogleIcon size={16} />
+    <div className="mt-14">
+      <Plate className="text-[clamp(2.25rem,9vw,4.25rem)]">
+        <span aria-hidden="true" className="plate-text px-[0.45em] py-[0.12em] text-[#14110a]/35">
+          MB-12-34
+        </span>
+      </Plate>
+      <p className="mt-8 text-lg text-neutral-300">{t("signIn.message")}</p>
+      <button type="button" onClick={signInWithGoogle} className="btn btn-primary mt-5">
+        <GoogleIcon size={18} />
         {t("signIn.button")}
       </button>
     </div>
@@ -273,72 +291,53 @@ export default function MyBikePage() {
 
   if (authLoading) {
     return (
-      <main className="flex-1 px-4 pb-16 pt-10 sm:px-8 md:pt-14">
-        <div className="mx-auto max-w-2xl">
-          <MyBikeHeader />
-          <div className="mt-8">
-            <BikeSkeleton />
-          </div>
-        </div>
-      </main>
+      <PageBody>
+        <BikeSkeleton />
+      </PageBody>
     );
   }
 
-  // Signed-out visitors stay on this page — no manual redirect — and see
-  // an inline prompt explaining what "My Bike" is and how to add one,
-  // rather than getting bounced to "/". Once signInWithGoogle completes,
-  // `user` flips to non-null through the normal auth listener in
-  // useRides, and this component re-renders straight into the bike-loading
-  // effect above, no extra wiring needed.
+  // Signed out, this page explains itself instead of redirecting. Signing in
+  // flips `user`, which re-renders straight into the loading effect above.
   if (!user) {
     return (
-      <main className="flex-1 px-4 pb-16 pt-10 sm:px-8 md:pt-14">
-        <div className="mx-auto max-w-2xl">
-          <MyBikeHeader />
-          <SignInPrompt />
-        </div>
-      </main>
+      <PageBody>
+        <SignInPrompt />
+      </PageBody>
     );
   }
 
-  if (bike === undefined && !loadError) {
+  if (loadError) {
     return (
-      <main className="flex-1 px-4 pb-16 pt-10 sm:px-8 md:pt-14">
-        <div className="mx-auto max-w-2xl">
-          <MyBikeHeader />
-          <div className="mt-8">
-            <BikeSkeleton />
-          </div>
-        </div>
-      </main>
+      <PageBody>
+        <p role="alert" className="mt-10 text-redline">
+          {loadError}
+        </p>
+      </PageBody>
+    );
+  }
+
+  if (bike === undefined) {
+    return (
+      <PageBody>
+        <BikeSkeleton />
+      </PageBody>
     );
   }
 
   return (
-    <main className="flex-1 px-4 pb-16 pt-10 sm:px-8 md:pt-14">
-      <div className="mx-auto max-w-2xl">
-        <MyBikeHeader />
-
-        {loadError && <p className="mt-4 text-sm text-redline">{loadError}</p>}
-
-        {!loadError && (
-          // One coordinated reveal for the page's primary content
-          // (either the bike profile + fun facts, or the setup flow) —
-          // mount-triggered, this is the page's own main content on
-          // load, not something scrolled into view later.
-          <motion.div
-            initial={shouldReduceMotion ? false : { opacity: 0, y: 10 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.4, ease: "easeOut" }}
-          >
-            {bike ? (
-              <BikeProfile userId={user.id} bike={bike} onUpdated={setBike} />
-            ) : (
-              <BikeSetupFlow userId={user.id} onSaved={setBike} />
-            )}
-          </motion.div>
+    <PageBody>
+      <motion.div
+        initial={shouldReduceMotion ? false : { opacity: 0, y: 28 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
+      >
+        {bike ? (
+          <BikeProfile userId={user.id} bike={bike} onUpdated={setBike} />
+        ) : (
+          <BikeSetupFlow userId={user.id} onSaved={setBike} />
         )}
-      </div>
-    </main>
+      </motion.div>
+    </PageBody>
   );
 }

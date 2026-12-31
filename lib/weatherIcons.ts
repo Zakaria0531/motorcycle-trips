@@ -58,7 +58,7 @@ export const DEFAULT_WEATHER_ICON: LucideIcon = Cloud;
  * lib/insights.ts) — derived from WEATHER_ICONS above rather than a
  * separate hand-maintained code list, so it can never drift from the
  * rain/sun icon this same code already gets shown with everywhere else
- * (WeatherCard, the ride log's per-row indicator). "Rain" here matches
+ * (RideSummary, the ride log's per-row indicator). "Rain" here matches
  * whatever code renders the CloudRain icon (drizzle intentionally
  * excluded — it gets its own CloudDrizzle icon, a lighter condition);
  * "clear" matches whatever renders the plain Sun icon. */

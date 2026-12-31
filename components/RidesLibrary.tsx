@@ -1,6 +1,7 @@
 "use client";
 
-import { motion } from "framer-motion";
+import { AnimatePresence, motion } from "framer-motion";
+import { LoaderCircle, Pencil, Trash2 } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -14,7 +15,7 @@ import type { RideEntry } from "@/lib/types";
 import { DEFAULT_WEATHER_ICON, WEATHER_ICONS } from "@/lib/weatherIcons";
 import RouteThumbnail from "./RouteThumbnail";
 
-// Staggers each row's *first* weather request by this many ms so a list
+// Staggers each card's *first* weather request by this many ms so a list
 // full of rides with no cached weather yet (e.g. right after upgrading
 // to a version that caches weather at all) doesn't fire a burst of
 // simultaneous requests — one more request joins roughly every 200ms
@@ -22,13 +23,8 @@ import RouteThumbnail from "./RouteThumbnail";
 // entirely regardless of this delay.
 const WEATHER_FETCH_STAGGER_MS = 200;
 
-// Generous tap padding below sm: (44px is the standard minimum touch
-// target) collapses to the original compact desktop padding at sm: and
-// up, where these are mouse-hover targets, not touch ones. The visible
-// button (text-only, no background) stays the same size either way —
-// only the invisible hit area grows.
-const ACTION_BUTTON_CLASS =
-  "shrink-0 rounded px-3 py-3.5 text-xs text-neutral-500 transition disabled:cursor-default disabled:opacity-50 sm:px-1.5 sm:py-1";
+const ACTION_CLASS =
+  "grid h-11 w-11 place-items-center rounded-lg text-neutral-400 transition hover:bg-white/8 disabled:cursor-default disabled:opacity-60";
 
 // Guest-mode delete/rename resolve inside a single microtask (no real
 // network call), and an `await` on an already-fast promise doesn't force
@@ -43,7 +39,7 @@ function nextPaint(): Promise<void> {
   return new Promise((resolve) => requestAnimationFrame(() => resolve()));
 }
 
-interface RideRowProps {
+interface RideCardProps {
   entry: RideEntry;
   index: number;
   isEditing: boolean;
@@ -58,7 +54,7 @@ interface RideRowProps {
   inputRef: React.RefObject<HTMLInputElement | null>;
 }
 
-function RideRow({
+function RideCard({
   entry,
   index,
   isEditing,
@@ -71,7 +67,7 @@ function RideRow({
   onCancelEditing,
   onDelete,
   inputRef,
-}: RideRowProps) {
+}: RideCardProps) {
   const t = useTranslations("rideLog");
   const locale = useLocale() as AppLocale;
   const intlLocale = intlLocaleFor(locale);
@@ -90,115 +86,98 @@ function RideRow({
   const WeatherIcon =
     (weather?.weatherCode != null && WEATHER_ICONS[weather.weatherCode]) || DEFAULT_WEATHER_ICON;
 
-  const statsLine = (
-    <span className="mt-0.5 flex w-full items-center gap-1.5">
-      <span className="min-w-0 truncate font-mono text-xs text-neutral-500">
-        {t("statsLine", { distance: stats.distanceKm.toFixed(1), speed: stats.maxSpeedKmh.toFixed(0) })}
-      </span>
-      {/* Only shown once fetched — omitted (not a placeholder or error
-          note) while loading, errored, or unavailable, so a dense list
-          row never shows a broken/empty weather state. */}
-      {weather && (
-        <span className="flex shrink-0 items-center gap-1 font-mono text-xs text-neutral-500">
-          <span>·</span>
-          <WeatherIcon size={12} strokeWidth={2} />
-          <span>{weather.temperature != null ? Math.round(weather.temperature) : "—"}°C</span>
-        </span>
-      )}
-    </span>
-  );
-
   return (
-    <li
-      className={`flex flex-col gap-2 rounded-lg border border-border-subtle bg-surface p-2.5 transition hover:border-accent/40 sm:flex-row sm:items-center sm:gap-3 ${
-        isDeleting ? "pointer-events-none opacity-50" : ""
-      }`}
+    <motion.li
+      layout="position"
+      initial={{ opacity: 0, y: 28 }}
+      animate={{ opacity: 1, y: 0 }}
+      exit={{ opacity: 0, scale: 0.92 }}
+      transition={{ duration: 0.6, delay: Math.min(index, 8) * 0.05, ease: [0.16, 1, 0.3, 1] }}
+      className={isDeleting ? "pointer-events-none" : ""}
     >
-      {isEditing ? (
-        // A plain (non-link) container while editing — an <input> is
-        // interactive content and isn't valid nested inside an <a>, and
-        // clicking to edit a name shouldn't also trigger navigation.
-        <div className="flex min-w-0 flex-1 items-center gap-3">
-          <RouteThumbnail points={entry.ride.points} size={48} />
-          <input
-            ref={inputRef}
-            type="text"
-            value={draftName}
-            disabled={isSaving}
-            onChange={(e) => onDraftNameChange(e.target.value)}
-            onBlur={onCommitRename}
-            onKeyDown={(e) => {
-              if (e.key === "Enter") onCommitRename();
-              else if (e.key === "Escape") onCancelEditing();
-            }}
-            className="min-w-0 flex-1 truncate rounded border border-border-subtle bg-transparent px-1.5 py-1 text-sm text-neutral-200 transition disabled:opacity-50"
-          />
-        </div>
-      ) : (
-        // The whole card (thumbnail included) is one link to the ride —
-        // Rename/Delete below are siblings of this <a>, not descendants,
-        // so nothing interactive ends up nested inside it.
-        <Link
-          href={`/ride/${entry.slug}`}
-          className="group flex min-w-0 flex-1 items-center gap-3"
-        >
-          <RouteThumbnail points={entry.ride.points} size={48} />
-          {/* items-start on this flex-col wrapper makes children
-              shrink-to-fit by default, which silently defeats truncate —
-              w-full forces the label to actually take the wrapper's
-              (already width-constrained) box so overflow-hidden/ellipsis
-              has something to clip against. */}
-          <div className="flex min-w-0 flex-1 flex-col items-start text-left">
-            <span className="block w-full truncate text-sm font-medium text-neutral-200 transition group-hover:text-accent">
-              {label}
-            </span>
-            {statsLine}
-          </div>
-        </Link>
-      )}
+      <Link
+        href={`/ride/${entry.slug}`}
+        aria-label={label}
+        className="group relative block overflow-hidden rounded-2xl bg-surface transition-colors duration-500 hover:bg-surface-raised"
+      >
+        <RouteThumbnail
+          points={entry.ride.points}
+          className={`mx-auto aspect-[4/3] w-full p-4 transition duration-700 ease-out group-hover:scale-105 ${isDeleting ? "opacity-30" : ""}`}
+        />
+        {/* Only once it's known: a card never shows a broken weather state. */}
+        {weather && (
+          <span className="absolute right-4 top-4 flex items-center gap-1.5 text-sm text-neutral-300">
+            <WeatherIcon size={17} strokeWidth={1.75} />
+            {weather.temperature != null ? Math.round(weather.temperature) : "—"}°C
+          </span>
+        )}
+      </Link>
 
-      <div className="flex shrink-0 items-center gap-3 self-end sm:self-auto">
-        {!isEditing && (
+      <div className="mt-3 flex items-start gap-2">
+        <div className="min-w-0 flex-1">
+          {isEditing ? (
+            <input
+              ref={inputRef}
+              type="text"
+              aria-label={t("renameAria", { label })}
+              value={draftName}
+              disabled={isSaving}
+              onChange={(e) => onDraftNameChange(e.target.value)}
+              onBlur={onCommitRename}
+              onKeyDown={(e) => {
+                if (e.key === "Enter") onCommitRename();
+                else if (e.key === "Escape") onCancelEditing();
+              }}
+              className="field"
+            />
+          ) : (
+            <Link href={`/ride/${entry.slug}`} className="block truncate text-lg font-semibold text-neutral-100 transition hover:text-headlight">
+              {label}
+            </Link>
+          )}
+          <p className="mt-0.5 text-neutral-400">
+            {isDeleting
+              ? t("deleting")
+              : t("statsLine", { distance: stats.distanceKm.toFixed(1), speed: stats.maxSpeedKmh.toFixed(0) })}
+          </p>
+        </div>
+        <div className="flex shrink-0">
+          {!isEditing && (
+            <button
+              type="button"
+              onClick={() => onStartEditing(entry)}
+              className={`${ACTION_CLASS} hover:text-headlight`}
+              aria-label={t("renameAria", { label })}
+              title={t("rename")}
+            >
+              <Pencil size={17} />
+            </button>
+          )}
           <button
             type="button"
-            onClick={() => onStartEditing(entry)}
-            className={`${ACTION_BUTTON_CLASS} hover:text-accent`}
-            aria-label={t("renameAria", { label })}
+            onClick={() => onDelete(entry.id)}
+            disabled={isDeleting}
+            className={`${ACTION_CLASS} hover:text-redline`}
+            aria-label={t("deleteAria", { label })}
+            title={t("delete")}
           >
-            {t("rename")}
+            {isDeleting ? <LoaderCircle size={17} className="animate-spin" /> : <Trash2 size={17} />}
           </button>
-        )}
-        <button
-          type="button"
-          onClick={() => onDelete(entry.id)}
-          disabled={isDeleting}
-          className={`${ACTION_BUTTON_CLASS} hover:text-redline`}
-          aria-label={t("deleteAria", { label })}
-        >
-          {isDeleting ? t("deleting") : t("delete")}
-        </button>
+        </div>
       </div>
-    </li>
+    </motion.li>
   );
 }
 
-// Mirrors RideRow's real layout (48px thumbnail + title line + stats
-// line) so the loading state doesn't jump around once real rows land.
-// motion-safe: only (never bare animate-pulse) so prefers-reduced-motion
-// gets a static, dimmed placeholder instead of a pulsing one.
-function RideRowSkeleton() {
+const GRID_CLASS = "mt-8 grid grid-cols-1 gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-3";
+
+// Same shape as a real card, so nothing jumps when the rides arrive.
+function RideCardSkeleton() {
   return (
-    <li
-      aria-hidden="true"
-      className="flex flex-col gap-2 rounded-lg border border-border-subtle bg-surface p-2.5 sm:flex-row sm:items-center sm:gap-3"
-    >
-      <div className="flex min-w-0 flex-1 items-center gap-3">
-        <div className="h-12 w-12 shrink-0 rounded-md border border-border-subtle bg-surface-raised opacity-60 motion-safe:animate-pulse" />
-        <div className="flex min-w-0 flex-1 flex-col gap-2 py-0.5">
-          <div className="h-3.5 w-2/5 rounded bg-surface-raised opacity-60 motion-safe:animate-pulse" />
-          <div className="h-3 w-3/5 rounded bg-surface-raised opacity-60 motion-safe:animate-pulse" />
-        </div>
-      </div>
+    <li aria-hidden="true" className="motion-safe:animate-pulse">
+      <div className="aspect-[4/3] rounded-2xl bg-surface" />
+      <div className="mt-4 h-5 w-3/5 rounded bg-surface" />
+      <div className="mt-2 h-4 w-2/5 rounded bg-surface" />
     </li>
   );
 }
@@ -272,62 +251,46 @@ export default function RidesLibrary() {
   if (ridesLoading) {
     return (
       <div role="status" aria-label={t("loadingLabel")}>
-        <div className="mb-3 flex items-baseline justify-between border-b border-border-subtle pb-2">
-          <h2 className="font-display text-lg font-semibold tracking-wide text-neutral-200">
-            {t("title")}
-          </h2>
-        </div>
-        <ul className="space-y-2">
-          <RideRowSkeleton />
-          <RideRowSkeleton />
-          <RideRowSkeleton />
+        <h2 className="display text-5xl text-neutral-100 sm:text-6xl">{t("title")}</h2>
+        <ul className={GRID_CLASS}>
+          <RideCardSkeleton />
+          <RideCardSkeleton />
+          <RideCardSkeleton />
         </ul>
       </div>
     );
   }
 
-  // Genuinely zero rides once loading has settled — the hero above
-  // already prompts "drop a ride here", so no separate empty state is
-  // needed for this section specifically.
+  // The hero above already asks for a first ride.
   if (rides.length === 0) return null;
 
   return (
-    // whileInView (not animate/mount) — this section sits below the hero
-    // and upload zone, not necessarily the first thing seen, and should
-    // only reveal once, the first time it's actually scrolled into view.
-    <motion.div
-      initial={{ opacity: 0, y: 10 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true }}
-      transition={{ duration: 0.4, ease: "easeOut" }}
-    >
-      <div className="mb-3 flex items-baseline justify-between border-b border-border-subtle pb-2">
-        <h2 className="font-display text-lg font-semibold tracking-wide text-neutral-200">
-          {t("title")}
-        </h2>
-        <span className="font-mono text-xs text-neutral-500">
-          {t("saved", { count: rides.length })}
-        </span>
+    <section>
+      <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2">
+        <h2 className="display text-5xl text-neutral-100 sm:text-6xl">{t("title")}</h2>
+        <span className="text-neutral-400">{t("saved", { count: rides.length })}</span>
       </div>
-      <ul className="space-y-2">
-        {rides.map((r, index) => (
-          <RideRow
-            key={r.id}
-            entry={r}
-            index={index}
-            isEditing={editingId === r.id}
-            isSaving={savingId === r.id}
-            isDeleting={deletingIds.has(r.id)}
-            draftName={draftName}
-            onStartEditing={startEditing}
-            onDraftNameChange={setDraftName}
-            onCommitRename={commitRename}
-            onCancelEditing={cancelEditing}
-            onDelete={handleDelete}
-            inputRef={inputRef}
-          />
-        ))}
+      <ul className={GRID_CLASS}>
+        <AnimatePresence mode="popLayout">
+          {rides.map((r, index) => (
+            <RideCard
+              key={r.id}
+              entry={r}
+              index={index}
+              isEditing={editingId === r.id}
+              isSaving={savingId === r.id}
+              isDeleting={deletingIds.has(r.id)}
+              draftName={draftName}
+              onStartEditing={startEditing}
+              onDraftNameChange={setDraftName}
+              onCommitRename={commitRename}
+              onCancelEditing={cancelEditing}
+              onDelete={handleDelete}
+              inputRef={inputRef}
+            />
+          ))}
+        </AnimatePresence>
       </ul>
-    </motion.div>
+    </section>
   );
 }
