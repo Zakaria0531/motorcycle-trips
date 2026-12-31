@@ -226,8 +226,7 @@ export function RidesProvider({ children }: { children: ReactNode }) {
     try {
       await migrateGuestRidesToCloud(
         user.id,
-        pendingMigration.map((r) => r.id),
-        rides
+        pendingMigration.map((r) => r.id)
       );
       markPromptedForUser(user.id);
       setMigrationOffer(null);
@@ -241,7 +240,7 @@ export function RidesProvider({ children }: { children: ReactNode }) {
       // are no longer the rides to show.
       if (lastKnownUserIdRef.current === user.id) await reloadRides().catch(() => {});
     }
-  }, [user, pendingMigration, rides, reloadRides]);
+  }, [user, pendingMigration, reloadRides]);
 
   const dismissMigration = useCallback(() => {
     if (user) markPromptedForUser(user.id);

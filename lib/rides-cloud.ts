@@ -150,8 +150,7 @@ export async function renameCloudRide(id: string, displayName: string): Promise<
  * once the database has returned the saved row. */
 export async function migrateGuestRidesToCloud(
   userId: string,
-  guestIds: string[],
-  existingCloudRides: RideEntry[]
+  guestIds: string[]
 ): Promise<void> {
   const supabase = requireClient();
   const save = async (guest: StoredRide, slug: string) => {
@@ -178,8 +177,9 @@ export async function migrateGuestRidesToCloud(
       .single();
     if (error) throw error;
   };
-  await copyGuestRides(guestIds, existingCloudRides, {
+  await copyGuestRides(guestIds, {
     read: (id) => loadStoredRides().find((r) => r.id === id) ?? null,
+    find: findCloudRideBySlug,
     save,
     release: deleteStoredRide,
   });
