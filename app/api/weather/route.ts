@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { coarseCoordinate } from "@/lib/coarseLocation";
 import { weatherCodeLabel } from "@/lib/weatherCodes";
 import type { RideWeather } from "@/lib/types";
 
@@ -84,8 +85,10 @@ export async function GET(request: Request) {
   const endDate = uncappedEndDate > todayStr ? todayStr : uncappedEndDate;
 
   const url = new URL(OPEN_METEO_ARCHIVE_URL);
-  url.searchParams.set("latitude", String(lat));
-  url.searchParams.set("longitude", String(lon));
+  // The app already rounds these; this also covers tabs still open on an
+  // older version.
+  url.searchParams.set("latitude", String(coarseCoordinate(lat)));
+  url.searchParams.set("longitude", String(coarseCoordinate(lon)));
   url.searchParams.set("start_date", startDate);
   url.searchParams.set("end_date", endDate);
   url.searchParams.set("hourly", HOURLY_FIELDS);

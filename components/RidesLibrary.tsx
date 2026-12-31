@@ -13,6 +13,7 @@ import { getRideEntryLabel } from "@/lib/rideEntry";
 import { computeRideStats } from "@/lib/stats";
 import type { RideEntry } from "@/lib/types";
 import { DEFAULT_WEATHER_ICON, WEATHER_ICONS } from "@/lib/weatherIcons";
+import WeatherCredit from "./WeatherCredit";
 import RouteThumbnail from "./RouteThumbnail";
 
 // Staggers each card's *first* weather request by this many ms so a list
@@ -305,6 +306,7 @@ export default function RidesLibrary() {
           ))}
         </AnimatePresence>
       </ul>
+      {rides.some((r) => r.weather) && <WeatherCredit className="mt-8 inline-block" />}
     </section>
   );
 }

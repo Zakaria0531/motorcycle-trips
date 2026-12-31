@@ -129,6 +129,7 @@
   },
   "weather": {
     "label": "Weer",
+    "credit": "Weergegevens van Open-Meteo.com",
     "loading": "Laden…",
     "unavailable": "Weer niet beschikbaar",
     "wind": "Wind {value} km/u",
@@ -488,11 +489,12 @@
         "title": "Zonder account",
         "body": [
           "Je browser leest je ritbestand en berekent alles zelf. Het .zip-bestand wordt nooit verstuurd. Je laatste 10 ritten staan alleen in de opslag van je browser. Je wist ze door ze in het ritoverzicht te verwijderen of door de sitegegevens in je browser te wissen.",
-          "Twee dingen gaan ook zonder account naar buiten:"
+          "Deze gegevens gaan ook zonder account naar buiten:"
         ],
         "list": [
-          "Weer: het startpunt van je rit, afgerond op ongeveer 1 kilometer, en de starttijd gaan naar onze server. Die vraagt met het afgeronde punt en de datum het weer op bij Open-Meteo.",
-          "Kaart: je browser haalt de kaart direct op bij OpenStreetMap. OpenStreetMap ziet daardoor je IP-adres en welk gebied je bekijkt."
+          "Weer: het startpunt van je rit, afgerond op ongeveer 1 kilometer, en de starttijd en tijdzone gaan naar onze server. Die vraagt met het afgeronde punt en de datum het weer op bij Open-Meteo.",
+          "Kaart: je browser haalt de kaart direct op bij OpenStreetMap. OpenStreetMap ziet daardoor je IP-adres en welk gebied je bekijkt.",
+          "Adres van de ritpagina: daarin staat de naam van je ritbestand. Onze host Vercel ziet dat adres."
         ]
       },
       {
@@ -502,33 +504,33 @@
         ],
         "list": [
           "Je naam, e-mailadres en profielfoto van Google, en de weergavenaam die je zelf kiest.",
-          "De ritten die je opslaat: de volledige route met tijden, snelheid, hellingshoek en versnelling, de bestandsnaam, de naam van je telefoon en het weer.",
-          "Je motor, als je die toevoegt: kenteken, merk, model, type, kleur, gewicht, datum van eerste toelating en bijnaam."
+          "De ritten die je opslaat: de volledige route met tijden, snelheid, hellingshoek en versnelling, de bestandsnaam, de naam die je de rit geeft, de naam van je telefoon, de tijdzone en het weer.",
+          "Je motor, als je die toevoegt: kenteken, merk, model, type, kleur, gewicht, datum van eerste toelating, bijnaam en de weetjes erover."
         ]
       },
       {
         "title": "Je motor opzoeken",
         "body": [
-          "Als je je kenteken opzoekt, sturen we het naar het open register van de RDW. Voor de weetjes over je motor sturen we merk, model en voertuigtype naar Anthropic. Hun AI schrijft de weetjes. Je kenteken, naam en ritten gaan niet naar Anthropic."
+          "Als je je kenteken opzoekt, sturen we het naar het open register van de RDW. Voor de weetjes over je motor sturen we merk, model en voertuigtype naar Anthropic. Hun AI schrijft de weetjes. Dat gebeurt automatisch als je je motor hebt opgeslagen. We sturen je kenteken, naam en ritten niet naar Anthropic."
         ],
         "list": []
       },
       {
         "title": "Met wie we gegevens delen",
         "body": [
-          "We verkopen je gegevens niet en gebruiken geen advertenties of statistiekprogramma's. Deze partijen verwerken gegevens omdat de app anders niet werkt:"
+          "We verkopen je gegevens niet en gebruiken geen advertenties of statistiekprogramma's. Deze partijen verwerken gegevens, elk voor een onderdeel van de app:"
         ],
         "list": [
-          "Vercel: host de website en verwerkt daarbij technische gegevens, zoals je IP-adres.",
+          "Vercel: host de website en verwerkt daarbij technische gegevens: je IP-adres en de adressen die je browser opvraagt. Daar kan het afgeronde startpunt of je kenteken in staan.",
           "Supabase: bewaart accounts, ritten en motoren.",
-          "Google: regelt het inloggen.",
+          "Google: regelt het inloggen. Je browser haalt ook je profielfoto bij Google op, dus Google ziet dan je IP-adres.",
           "Open-Meteo, OpenStreetMap, RDW en Anthropic: zoals hierboven beschreven."
         ]
       },
       {
-        "title": "Buiten Europa",
+        "title": "Buiten de EU",
         "body": [
-          "Vercel, Supabase, Google en Anthropic zijn Amerikaanse bedrijven. Je gegevens kunnen daarom buiten de Europese Unie worden verwerkt."
+          "Vercel, Google en Anthropic zijn Amerikaanse bedrijven en Supabase zit in Singapore. OpenStreetMap en Open-Meteo kunnen gegevens ook buiten de EU verwerken."
         ],
         "list": []
       },
@@ -553,14 +555,14 @@
       {
         "title": "Hoe lang we gegevens bewaren",
         "body": [
-          "We bewaren je ritten, motor en account tot je ze verwijdert. Een rit verwijder je in het ritoverzicht. Op de accountpagina verwijder je je account, met al je ritten en je motor. Dat kun je niet ongedaan maken."
+          "We bewaren je ritten, motor en account tot je je account verwijdert. Losse ritten verwijder je in het ritoverzicht. Op de accountpagina verwijder je je account, met al je opgeslagen ritten en je motor. Dat kun je niet ongedaan maken. Ritten die je zonder account opsloeg, blijven in je browser staan tot je ze daar wist."
         ],
         "list": []
       },
       {
         "title": "Jouw rechten",
         "body": [
-          "Je mag je gegevens inzien, laten verbeteren, laten verwijderen of meenemen. Je mag ook bezwaar maken tegen het gebruik ervan. Ben je het niet eens met hoe we met je gegevens omgaan, dan kun je een klacht indienen bij de Autoriteit Persoonsgegevens."
+          "Je mag je gegevens inzien, laten verbeteren, laten verwijderen of meenemen. Je mag ook vragen het gebruik te beperken, of er bezwaar tegen maken. Je hoeft geen gegevens te geven, maar zonder Google-account kun je geen account maken. Ben je het niet eens met hoe we met je gegevens omgaan, dan kun je een klacht indienen bij de Autoriteit Persoonsgegevens."
         ],
         "list": []
       }

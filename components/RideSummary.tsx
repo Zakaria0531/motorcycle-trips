@@ -4,6 +4,7 @@ import { motion, useReducedMotion } from "framer-motion";
 import { Droplets, Wind } from "lucide-react";
 import { useTranslations } from "next-intl";
 import CountUp from "@/components/CountUp";
+import WeatherCredit from "@/components/WeatherCredit";
 import LeanGauge from "@/components/LeanGauge";
 import Reveal from "@/components/Reveal";
 import StatTile from "@/components/StatTile";
@@ -50,6 +51,7 @@ function Weather({ state }: { state: WeatherState }) {
           {t("precip", { value: weather.precipitation != null ? weather.precipitation.toFixed(1) : "—" })}
         </span>
       </div>
+      <WeatherCredit className="mt-3 inline-block" />
     </div>
   );
 }
