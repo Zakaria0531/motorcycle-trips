@@ -1,5 +1,5 @@
 import { copyGuestRides, nameForCopy } from "./copyGuestRides";
-import { assignSlug, type StoredRide } from "./storage";
+import { assignSlug, deleteStoredRide, loadStoredRides, type StoredRide } from "./storage";
 import { createClient } from "./supabase/client";
 import type { CleanedRide, RideEntry, RideWeather } from "./types";
 
@@ -146,13 +146,12 @@ export async function renameCloudRide(id: string, displayName: string): Promise<
   return rowToEntry(data);
 }
 
-/** Copies guest (localStorage) rides to the account. `onSaved` runs per ride,
+/** Moves guest (localStorage) rides to the account. Each original is deleted
  * once the database has returned the saved row. */
 export async function migrateGuestRidesToCloud(
   userId: string,
-  guestRides: StoredRide[],
-  existingCloudRides: RideEntry[],
-  onSaved: (guest: StoredRide) => void
+  guestIds: string[],
+  existingCloudRides: RideEntry[]
 ): Promise<void> {
   const supabase = requireClient();
   const save = async (guest: StoredRide, slug: string) => {
@@ -179,5 +178,9 @@ export async function migrateGuestRidesToCloud(
       .single();
     if (error) throw error;
   };
-  await copyGuestRides(guestRides, existingCloudRides, save, onSaved);
+  await copyGuestRides(guestIds, existingCloudRides, {
+    read: (id) => loadStoredRides().find((r) => r.id === id) ?? null,
+    save,
+    release: deleteStoredRide,
+  });
 }

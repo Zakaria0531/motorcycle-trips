@@ -112,7 +112,11 @@ export function RidesProvider({ children }: { children: ReactNode }) {
   const [authLoading, setAuthLoading] = useState(true);
   const [rides, setRides] = useState<RideEntry[]>([]);
   const [ridesLoading, setRidesLoading] = useState(true);
-  const [pendingMigration, setPendingMigration] = useState<StoredRide[] | null>(null);
+  // Tied to the account it was offered to, so it never shows for someone else.
+  const [migrationOffer, setMigrationOffer] = useState<{ userId: string; rides: StoredRide[] } | null>(
+    null
+  );
+  const pendingMigration = user && migrationOffer?.userId === user.id ? migrationOffer.rides : null;
 
   useEffect(() => {
     // Supabase isn't configured (no env vars) — stay permanently
@@ -214,30 +218,34 @@ export function RidesProvider({ children }: { children: ReactNode }) {
       return;
     }
     // eslint-disable-next-line react-hooks/set-state-in-effect
-    setPendingMigration(guestRides);
+    setMigrationOffer({ userId: user.id, rides: guestRides });
   }, [user, ridesLoading]);
 
   const migrateGuestRides = useCallback(async () => {
     if (!user || !pendingMigration) return;
     try {
-      // Each original goes once its copy is safely in the account.
-      await migrateGuestRidesToCloud(user.id, pendingMigration, rides, (guest) =>
-        deleteStoredRide(guest.id)
+      await migrateGuestRidesToCloud(
+        user.id,
+        pendingMigration.map((r) => r.id),
+        rides
       );
+      markPromptedForUser(user.id);
+      setMigrationOffer(null);
     } catch (err) {
-      // Offer only what's left, so a retry doesn't copy rides twice.
-      setPendingMigration(loadStoredRides());
-      await reloadRides().catch(() => {});
+      // Offer only what's left.
+      const left = loadStoredRides();
+      setMigrationOffer(left.length > 0 ? { userId: user.id, rides: left } : null);
       throw err;
+    } finally {
+      // A failed refresh doesn't undo the copy, and after a sign-out these
+      // are no longer the rides to show.
+      if (lastKnownUserIdRef.current === user.id) await reloadRides().catch(() => {});
     }
-    markPromptedForUser(user.id);
-    setPendingMigration(null);
-    await reloadRides();
   }, [user, pendingMigration, rides, reloadRides]);
 
   const dismissMigration = useCallback(() => {
     if (user) markPromptedForUser(user.id);
-    setPendingMigration(null);
+    setMigrationOffer(null);
   }, [user]);
 
   const signInWithGoogle = useCallback(async () => {

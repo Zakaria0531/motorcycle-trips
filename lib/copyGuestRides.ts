@@ -14,27 +14,60 @@ function isSameRide(guest: StoredRide, cloud: RideEntry): boolean {
   );
 }
 
-/** Copies guest rides to the account one by one. `onSaved` runs for a ride
- * only after `save` has confirmed it, so it's safe to delete the original
- * there. A failed save stops the run and leaves the rest untouched.
+/** Whether a ride is still what it was when it was read. Points only change
+ * on a re-upload, which also changes savedAt. */
+function isUnchanged(a: StoredRide, b: StoredRide): boolean {
+  const key = (r: StoredRide) => JSON.stringify([r.savedAt, r.customName, r.weather ?? null]);
+  return key(a) === key(b);
+}
+
+export interface CopySteps {
+  /** The ride as it is in the browser right now, or null once it's gone. */
+  read: (id: string) => StoredRide | null;
+  /** Resolves only when the account has the ride. */
+  save: (guest: StoredRide, slug: string) => Promise<void>;
+  /** Deletes the original. Runs only after `save`. */
+  release: (id: string) => void;
+}
+
+/** Copies guest rides to the account one by one, then deletes each original.
+ * A failed save stops the run and leaves the rest untouched.
+ *
+ * Rides are read again right before and after saving, because another window
+ * can rename or delete them in the meantime.
  *
  * Slugs are kept when possible, so existing /ride/[slug] links still work.
  * A ride whose copy already arrived (say, the connection dropped before the
- * answer came back) is saved over that copy instead of twice. */
+ * answer came back) is not stored twice, and a name it got in the account
+ * since then stays. */
 export async function copyGuestRides(
-  guestRides: StoredRide[],
+  ids: string[],
   cloudRides: RideEntry[],
-  save: (guest: StoredRide, slug: string) => Promise<void>,
-  onSaved: (guest: StoredRide) => void
+  { read, save, release }: CopySteps
 ): Promise<void> {
   const takenSlugs = new Set(cloudRides.map((r) => r.slug));
-  for (const guest of guestRides) {
-    const free = !takenSlugs.has(guest.slug) || cloudRides.some((r) => isSameRide(guest, r));
-    const slug = free
-      ? guest.slug
-      : assignSlug(guest.fileName || guest.name || "ride", takenSlugs).slug;
+  for (const id of ids) {
+    let guest = read(id);
+    if (!guest) continue;
+
+    const copy = cloudRides.find((r) => isSameRide(guest!, r));
+    if (copy && (copy.customName || !guest.customName)) {
+      release(id);
+      continue;
+    }
+
+    const slug =
+      copy || !takenSlugs.has(guest.slug)
+        ? guest.slug
+        : assignSlug(guest.fileName || guest.name || "ride", takenSlugs).slug;
     takenSlugs.add(slug);
-    await save(guest, slug);
-    onSaved(guest);
+
+    while (guest) {
+      await save(guest, slug);
+      const now = read(id);
+      if (!now || isUnchanged(guest, now)) break;
+      guest = now;
+    }
+    release(id);
   }
 }

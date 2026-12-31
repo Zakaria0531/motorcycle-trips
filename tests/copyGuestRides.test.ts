@@ -18,47 +18,80 @@ function guest(id: string, extra: Partial<StoredRide> = {}): StoredRide {
   };
 }
 
-const cloudCopy = (of: StoredRide, epoch: number) =>
-  ({ slug: of.slug, ride: { points: [], metadata: { recordingEpochMs: epoch } } }) as unknown as RideEntry;
+const cloudCopy = (of: StoredRide, epoch: number, customName: string | null = null) =>
+  ({
+    slug: of.slug,
+    customName,
+    ride: { points: [], metadata: { recordingEpochMs: epoch } },
+  }) as unknown as RideEntry;
 
-test("a ride is only released after it has been saved", async () => {
-  const log: string[] = [];
-  await copyGuestRides(
-    [guest("1"), guest("2")],
-    [],
-    async (g) => {
-      await Promise.resolve();
-      log.push(`saved ${g.id}`);
+/** A browser holding `rides`, and an account that records what it's sent. */
+function setup(rides: StoredRide[], onSave: (g: StoredRide) => void = () => {}) {
+  const browser = new Map(rides.map((r) => [r.id, r]));
+  const saved: { id: string; slug: string; name: string | null }[] = [];
+  return {
+    browser,
+    saved,
+    ids: rides.map((r) => r.id),
+    steps: {
+      read: (id: string) => browser.get(id) ?? null,
+      save: async (g: StoredRide, slug: string) => {
+        await Promise.resolve();
+        assert.ok(browser.has(g.id), "deleted before it was saved");
+        onSave(g);
+        saved.push({ id: g.id, slug, name: g.customName });
+      },
+      release: (id: string) => void browser.delete(id),
     },
-    (g) => log.push(`released ${g.id}`)
-  );
-  assert.deepEqual(log, ["saved 1", "released 1", "saved 2", "released 2"]);
+  };
+}
+
+test("every ride is saved first and then deleted from the browser", async () => {
+  const s = setup([guest("1"), guest("2")]);
+  await copyGuestRides(s.ids, [], s.steps);
+  assert.deepEqual(s.saved.map((r) => r.slug), ["ride-1", "ride-2"]);
+  assert.equal(s.browser.size, 0);
 });
 
 test("a failed save keeps that ride and everything after it", async () => {
-  const released: string[] = [];
-  await assert.rejects(
-    copyGuestRides(
-      [guest("1"), guest("2"), guest("3")],
-      [],
-      async (g) => {
-        if (g.id === "2") throw new Error("offline");
-      },
-      (g) => released.push(g.id)
-    ),
-    /offline/
-  );
-  assert.deepEqual(released, ["1"]);
+  const s = setup([guest("1"), guest("2"), guest("3")], (g) => {
+    if (g.id === "2") throw new Error("offline");
+  });
+  await assert.rejects(copyGuestRides(s.ids, [], s.steps), /offline/);
+  assert.deepEqual([...s.browser.keys()], ["2", "3"]);
 });
 
-test("a copy that already arrived is reused, another ride's slug is not", async () => {
-  const ride = guest("1");
-  const slugs: string[] = [];
-  const save = async (_: StoredRide, slug: string) => void slugs.push(slug);
-  await copyGuestRides([ride], [cloudCopy(ride, 1)], save, () => {});
-  await copyGuestRides([ride], [cloudCopy(ride, 999)], save, () => {});
-  assert.equal(slugs[0], ride.slug);
-  assert.notEqual(slugs[1], ride.slug);
+test("a ride renamed during the save keeps its new name", async () => {
+  const s = setup([guest("1")], (g) => {
+    if (!g.customName) s.browser.set("1", { ...g, customName: "New name" });
+  });
+  await copyGuestRides(s.ids, [], s.steps);
+  assert.equal(s.saved.at(-1)?.name, "New name");
+  assert.equal(s.browser.size, 0);
+});
+
+test("a ride deleted in another window is not brought back", async () => {
+  const s = setup([guest("1"), guest("2")]);
+  s.browser.delete("1");
+  await copyGuestRides(s.ids, [], s.steps);
+  assert.deepEqual(s.saved.map((r) => r.id), ["2"]);
+});
+
+test("a copy that already arrived is left alone, unless only the original has a name", async () => {
+  const known = setup([guest("1")]);
+  await copyGuestRides(known.ids, [cloudCopy(guest("1"), 1, "Renamed online")], known.steps);
+  assert.deepEqual(known.saved, []);
+  assert.equal(known.browser.size, 0);
+
+  const named = setup([guest("1", { customName: "Mine" })]);
+  await copyGuestRides(named.ids, [cloudCopy(guest("1"), 1)], named.steps);
+  assert.deepEqual(named.saved, [{ id: "1", slug: "ride-1", name: "Mine" }]);
+});
+
+test("another ride's slug is not reused", async () => {
+  const s = setup([guest("1")]);
+  await copyGuestRides(s.ids, [cloudCopy(guest("1"), 999)], s.steps);
+  assert.notEqual(s.saved[0].slug, "ride-1");
 });
 
 test("the name someone gave a ride goes along", () => {
