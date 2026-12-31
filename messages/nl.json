@@ -187,7 +187,7 @@
     "dayTitleWithRides": "{date} — {count, plural, one {# rit} other {# ritten}}, {distance} km"
   },
   "migratePrompt": {
-    "message": "Je hebt {count, plural, one {# rit} other {# ritten}} opgeslagen in deze browser. {count, plural, one {Voeg hem} other {Voeg ze}} toe aan je account, zodat {count, plural, one {hij} other {ze}} synchroniseert tussen apparaten?",
+    "message": "Je hebt {count, plural, one {# rit} other {# ritten}} opgeslagen in deze browser. {count, plural, one {Voeg hem} other {Voeg ze}} toe aan je account, zodat {count, plural, one {hij synchroniseert} other {ze synchroniseren}} tussen apparaten? Daarna wissen we {count, plural, one {hem} other {ze}} uit deze browser.",
     "notNow": "Niet nu",
     "addToAccount": "Toevoegen aan mijn account",
     "adding": "Toevoegen…",
@@ -555,7 +555,7 @@
       {
         "title": "Hoe lang we gegevens bewaren",
         "body": [
-          "We bewaren je ritten, motor en account tot je je account verwijdert. Losse ritten verwijder je in het ritoverzicht. Op de accountpagina verwijder je je account, met al je opgeslagen ritten en je motor. Dat kun je niet ongedaan maken. Ritten die je zonder account opsloeg, blijven in je browser staan tot je ze daar wist."
+          "We bewaren je ritten, motor en account tot je je account verwijdert. Losse ritten verwijder je in het ritoverzicht. Op de accountpagina verwijder je je account, met al je opgeslagen ritten en je motor. Dat kun je niet ongedaan maken. Ritten die je zonder account opsloeg, blijven in je browser staan tot je ze daar wist of aan je account toevoegt."
         ],
         "list": []
       },

@@ -1,3 +1,4 @@
+import { copyGuestRides, nameForCopy } from "./copyGuestRides";
 import { assignSlug, type StoredRide } from "./storage";
 import { createClient } from "./supabase/client";
 import type { CleanedRide, RideEntry, RideWeather } from "./types";
@@ -145,39 +146,38 @@ export async function renameCloudRide(id: string, displayName: string): Promise<
   return rowToEntry(data);
 }
 
-/** Uploads a batch of guest (localStorage) rides to the cloud on first
- * sign-in. Preserves each ride's existing slug when possible (so existing
- * /ride/[slug] links keep working after migration), reassigning only on a
- * collision with an already-cloud-saved ride or an earlier ride in this
- * same batch. */
+/** Copies guest (localStorage) rides to the account. `onSaved` runs per ride,
+ * once the database has returned the saved row. */
 export async function migrateGuestRidesToCloud(
   userId: string,
   guestRides: StoredRide[],
-  existingCloudRides: RideEntry[]
+  existingCloudRides: RideEntry[],
+  onSaved: (guest: StoredRide) => void
 ): Promise<void> {
   const supabase = requireClient();
-  const takenSlugs = new Set(existingCloudRides.map((r) => r.slug));
-
-  for (const guest of guestRides) {
-    const slug = takenSlugs.has(guest.slug)
-      ? assignSlug(guest.fileName || guest.name || "ride", takenSlugs).slug
-      : guest.slug;
-    takenSlugs.add(slug);
-
-    const { error } = await supabase.from("rides").upsert(
-      {
-        user_id: userId,
-        slug,
-        filename: guest.fileName,
-        device_name: guest.ride.metadata.deviceName,
-        recorded_at: recordedAtOf(guest.ride),
-        data: guest.ride,
-        // Carries over any already-fetched weather so it isn't re-fetched
-        // right after migrating to the cloud.
-        weather: guest.weather ?? null,
-      },
-      { onConflict: "user_id,slug" }
-    );
+  const save = async (guest: StoredRide, slug: string) => {
+    const { error } = await supabase
+      .from("rides")
+      .upsert(
+        {
+          user_id: userId,
+          slug,
+          filename: guest.fileName,
+          display_name: nameForCopy(guest),
+          device_name: guest.ride.metadata.deviceName,
+          recorded_at: recordedAtOf(guest.ride),
+          // Keeps the ride log in the same order.
+          created_at: guest.savedAt ? new Date(guest.savedAt).toISOString() : undefined,
+          data: guest.ride,
+          // Carries over any already-fetched weather so it isn't re-fetched
+          // right after migrating to the cloud.
+          weather: guest.weather ?? null,
+        },
+        { onConflict: "user_id,slug" }
+      )
+      .select("id")
+      .single();
     if (error) throw error;
-  }
+  };
+  await copyGuestRides(guestRides, existingCloudRides, save, onSaved);
 }

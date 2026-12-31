@@ -219,7 +219,17 @@ export function RidesProvider({ children }: { children: ReactNode }) {
 
   const migrateGuestRides = useCallback(async () => {
     if (!user || !pendingMigration) return;
-    await migrateGuestRidesToCloud(user.id, pendingMigration, rides);
+    try {
+      // Each original goes once its copy is safely in the account.
+      await migrateGuestRidesToCloud(user.id, pendingMigration, rides, (guest) =>
+        deleteStoredRide(guest.id)
+      );
+    } catch (err) {
+      // Offer only what's left, so a retry doesn't copy rides twice.
+      setPendingMigration(loadStoredRides());
+      await reloadRides().catch(() => {});
+      throw err;
+    }
     markPromptedForUser(user.id);
     setPendingMigration(null);
     await reloadRides();

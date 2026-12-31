@@ -187,7 +187,7 @@
     "dayTitleWithRides": "{date} — {count, plural, one {# ride} other {# rides}}, {distance} km"
   },
   "migratePrompt": {
-    "message": "You have {count, plural, one {# ride} other {# rides}} saved in this browser. Add {count, plural, one {it} other {them}} to your account so they sync across devices?",
+    "message": "You have {count, plural, one {# ride} other {# rides}} saved in this browser. Add {count, plural, one {it} other {them}} to your account so {count, plural, one {it syncs} other {they sync}} across devices? We then erase {count, plural, one {it} other {them}} from this browser.",
     "notNow": "Not now",
     "addToAccount": "Add to my account",
     "adding": "Adding…",
@@ -555,7 +555,7 @@
       {
         "title": "How long we keep data",
         "body": [
-          "We keep your rides, bike and account until you delete your account. You delete single rides in the ride log. On the account page you delete your account, with all your saved rides and your bike. You cannot undo this. Rides you saved without an account stay in your browser until you erase them there."
+          "We keep your rides, bike and account until you delete your account. You delete single rides in the ride log. On the account page you delete your account, with all your saved rides and your bike. You cannot undo this. Rides you saved without an account stay in your browser until you erase them there or add them to your account."
         ],
         "list": []
       },
