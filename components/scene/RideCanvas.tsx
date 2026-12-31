@@ -5,6 +5,9 @@ import { RideScene, type SceneFrame } from "@/lib/scene/RideScene";
 import { buildRidePath, type RidePath } from "@/lib/scene/ridePath";
 import type { RidePoint } from "@/lib/types";
 
+/** How long a lost WebGL context gets to come back. */
+const CONTEXT_RESTORE_MS = 4000;
+
 interface RideCanvasProps {
   points: RidePoint[];
   /** Called once per frame; answers where the bike is and how to film it. */
@@ -16,6 +19,8 @@ interface RideCanvasProps {
   cameraKey?: string;
   /** Shown when WebGL is missing or the ride has no usable shape. */
   fallback?: ReactNode;
+  /** Called when the fallback replaces the scene. Pass a stable function. */
+  onUnavailable?: () => void;
   className?: string;
 }
 
@@ -28,6 +33,7 @@ export default function RideCanvas({
   draggable = false,
   cameraKey,
   fallback = null,
+  onUnavailable,
   className = "",
 }: RideCanvasProps) {
   const hostRef = useRef<HTMLDivElement>(null);
@@ -39,6 +45,11 @@ export default function RideCanvas({
   useEffect(() => {
     onFrameRef.current = onFrame;
   }, [onFrame]);
+
+  const unavailable = failed || !path;
+  useEffect(() => {
+    if (unavailable) onUnavailable?.();
+  }, [unavailable, onUnavailable]);
 
   useEffect(() => {
     const host = hostRef.current;
@@ -74,14 +85,42 @@ export default function RideCanvas({
     });
     visible.observe(host);
 
+    // three.js rebuilds its own state after a lost context, but a paused
+    // scene has to be told to draw again.
+    let lost = false;
+    let giveUp: ReturnType<typeof setTimeout> | undefined;
+    // A browser may hold the context back until its tab is visible again, so
+    // only count down while it is.
+    const countDown = () => {
+      clearTimeout(giveUp);
+      if (!lost || document.visibilityState !== "visible") return;
+      giveUp = setTimeout(() => setFailed(true), CONTEXT_RESTORE_MS);
+    };
+    const onLost = () => {
+      lost = true;
+      countDown();
+    };
+    const onRestored = () => {
+      lost = false;
+      countDown();
+      scene.invalidate();
+    };
+    document.addEventListener("visibilitychange", countDown);
+    canvas.addEventListener("webglcontextlost", onLost);
+    canvas.addEventListener("webglcontextrestored", onRestored);
+
     return () => {
+      clearTimeout(giveUp);
+      document.removeEventListener("visibilitychange", countDown);
+      canvas.removeEventListener("webglcontextlost", onLost);
+      canvas.removeEventListener("webglcontextrestored", onRestored);
       visible.disconnect();
       resize.disconnect();
       scene.dispose();
       canvas.remove();
       sceneRef.current = null;
     };
-  }, [path]);
+  }, [path, failed]);
 
   useEffect(() => {
     sceneRef.current?.setColorMode(colorMode);
@@ -119,7 +158,7 @@ export default function RideCanvas({
     };
   }, [draggable]);
 
-  if (failed || !path) return <>{fallback}</>;
+  if (unavailable) return <>{fallback}</>;
 
   return (
     <div

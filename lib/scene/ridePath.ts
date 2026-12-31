@@ -48,15 +48,28 @@ export interface RidePath {
   atDistance: (s: number) => PathState;
 }
 
-function catmullRom(p0: number, p1: number, p2: number, p3: number, u: number): number {
+/** Centripetal Catmull-Rom between p1 and p2. d0, d1 and d2 are the square
+ * roots of the distances p0-p1, p1-p2 and p2-p3. Taking those into account
+ * stops the curve from overshooting where a GPS gap meets normal fixes. */
+function catmullRom(
+  p0: number,
+  p1: number,
+  p2: number,
+  p3: number,
+  d0: number,
+  d1: number,
+  d2: number,
+  u: number
+): number {
+  const m1 = ((p1 - p0) / d0 - (p2 - p0) / (d0 + d1) + (p2 - p1) / d1) * d1;
+  const m2 = ((p2 - p1) / d1 - (p3 - p1) / (d1 + d2) + (p3 - p2) / d2) * d1;
   const u2 = u * u;
   const u3 = u2 * u;
   return (
-    0.5 *
-    (2 * p1 +
-      (p2 - p0) * u +
-      (2 * p0 - 5 * p1 + 4 * p2 - p3) * u2 +
-      (3 * p1 - p0 - 3 * p2 + p3) * u3)
+    (2 * u3 - 3 * u2 + 1) * p1 +
+    (u3 - 2 * u2 + u) * m1 +
+    (3 * u2 - 2 * u3) * p2 +
+    (u3 - u2) * m2
   );
 }
 
@@ -131,11 +144,16 @@ export function buildRidePath(points: RidePoint[]): RidePath | null {
   for (let i = 0; i < n - 1; i++) {
     const a = Math.max(0, i - 1);
     const d = Math.min(n - 1, i + 2);
-    const steps = Math.max(1, Math.ceil(Math.hypot(nx[i + 1] - nx[i], nz[i + 1] - nz[i]) / spacing));
+    const gap = Math.hypot(nx[i + 1] - nx[i], nz[i + 1] - nz[i]);
+    const d1 = Math.sqrt(gap);
+    // The ends of the ride have no neighbour, so they borrow this distance.
+    const d0 = a < i ? Math.sqrt(Math.hypot(nx[i] - nx[a], nz[i] - nz[a])) : d1;
+    const d2 = d > i + 1 ? Math.sqrt(Math.hypot(nx[d] - nx[i + 1], nz[d] - nz[i + 1])) : d1;
+    const steps = Math.max(1, Math.ceil(gap / spacing));
     for (let k = 1; k <= steps; k++) {
       const u = k / steps;
-      const px = catmullRom(nx[a], nx[i], nx[i + 1], nx[d], u);
-      const pz = catmullRom(nz[a], nz[i], nz[i + 1], nz[d], u);
+      const px = catmullRom(nx[a], nx[i], nx[i + 1], nx[d], d0, d1, d2, u);
+      const pz = catmullRom(nz[a], nz[i], nz[i + 1], nz[d], d0, d1, d2, u);
       total += Math.hypot(px - x[x.length - 1], pz - z[z.length - 1]);
       x.push(px);
       z.push(pz);

@@ -85,3 +85,14 @@ test("every number stays finite with duplicate timestamps", () => {
     for (const value of Object.values(path.atTime(t))) assert.ok(Number.isFinite(value));
   }
 });
+
+test("a long GPS gap doesn't make the road double back", () => {
+  // 14 m/s, with a minute missing in the middle, as in a tunnel.
+  const times = [...Array(20).keys(), ...Array.from({ length: 20 }, (_, i) => 79 + i)];
+  const path = buildRidePath(times.map((t) => fix(t, t * 14)));
+  assert.ok(path);
+  close(path.length, (98 * 14) / METRES_PER_UNIT, 0.1);
+  for (let i = 1; i < path.count; i++) {
+    assert.ok(path.z[i] <= path.z[i - 1] + 1e-3, `the road turns back at sample ${i}`);
+  }
+});

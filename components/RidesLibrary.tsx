@@ -26,6 +26,8 @@ const WEATHER_FETCH_STAGGER_MS = 200;
 const ACTION_CLASS =
   "grid h-11 w-11 place-items-center rounded-lg text-neutral-400 transition hover:bg-white/8 disabled:cursor-default disabled:opacity-60";
 
+const CARD_CLASS = "group relative block overflow-hidden rounded-2xl bg-surface";
+
 // Guest-mode delete/rename resolve inside a single microtask (no real
 // network call), and an `await` on an already-fast promise doesn't force
 // a paint on its own — React can (and does) batch the pending-state
@@ -86,6 +88,22 @@ function RideCard({
   const WeatherIcon =
     (weather?.weatherCode != null && WEATHER_ICONS[weather.weatherCode]) || DEFAULT_WEATHER_ICON;
 
+  const picture = (
+    <>
+      <RouteThumbnail
+        points={entry.ride.points}
+        className={`mx-auto aspect-[4/3] w-full p-4 transition duration-700 ease-out group-hover:scale-105 ${isDeleting ? "opacity-30" : ""}`}
+      />
+      {/* Only once it's known: a card never shows a broken weather state. */}
+      {weather && (
+        <span className="absolute right-4 top-4 flex items-center gap-1.5 text-sm text-neutral-300">
+          <WeatherIcon size={17} strokeWidth={1.75} />
+          {weather.temperature != null ? Math.round(weather.temperature) : "—"}°C
+        </span>
+      )}
+    </>
+  );
+
   return (
     <motion.li
       layout="position"
@@ -95,23 +113,18 @@ function RideCard({
       transition={{ duration: 0.6, delay: Math.min(index, 8) * 0.05, ease: [0.16, 1, 0.3, 1] }}
       className={isDeleting ? "pointer-events-none" : ""}
     >
-      <Link
-        href={`/ride/${entry.slug}`}
-        aria-label={label}
-        className="group relative block overflow-hidden rounded-2xl bg-surface transition-colors duration-500 hover:bg-surface-raised"
-      >
-        <RouteThumbnail
-          points={entry.ride.points}
-          className={`mx-auto aspect-[4/3] w-full p-4 transition duration-700 ease-out group-hover:scale-105 ${isDeleting ? "opacity-30" : ""}`}
-        />
-        {/* Only once it's known: a card never shows a broken weather state. */}
-        {weather && (
-          <span className="absolute right-4 top-4 flex items-center gap-1.5 text-sm text-neutral-300">
-            <WeatherIcon size={17} strokeWidth={1.75} />
-            {weather.temperature != null ? Math.round(weather.temperature) : "—"}°C
-          </span>
-        )}
-      </Link>
+      {/* No link while renaming: a click there only means "done typing". */}
+      {isEditing ? (
+        <div className={CARD_CLASS}>{picture}</div>
+      ) : (
+        <Link
+          href={`/ride/${entry.slug}`}
+          aria-label={label}
+          className={`${CARD_CLASS} transition-colors duration-500 hover:bg-surface-raised`}
+        >
+          {picture}
+        </Link>
+      )}
 
       <div className="mt-3 flex items-start gap-2">
         <div className="min-w-0 flex-1">
@@ -248,7 +261,8 @@ export default function RidesLibrary() {
     });
   };
 
-  if (ridesLoading) {
+  // Only the first load: later reloads keep the cards in place.
+  if (ridesLoading && rides.length === 0) {
     return (
       <div role="status" aria-label={t("loadingLabel")}>
         <h2 className="display text-5xl text-neutral-100 sm:text-6xl">{t("title")}</h2>

@@ -27,6 +27,8 @@ export function useRideUpload() {
     async (file: File) => {
       if (!file.name.toLowerCase().endsWith(".zip")) {
         setError(t("notAZip"));
+        // The inline message sits in the hero, which may be off-screen.
+        toast.error(t("notAZip"));
         return;
       }
       setLoading(true);

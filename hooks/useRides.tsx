@@ -174,6 +174,16 @@ export function RidesProvider({ children }: { children: ReactNode }) {
     };
   }, [supabase, t]);
 
+  // Someone else's rides (or a guest's) must not stay on screen while this
+  // account's rides load.
+  const ownerId = user?.id ?? null;
+  const [ridesOwner, setRidesOwner] = useState(ownerId);
+  if (ridesOwner !== ownerId) {
+    setRidesOwner(ownerId);
+    setRides([]);
+    setRidesLoading(true);
+  }
+
   const reloadRides = useCallback(async () => {
     setRidesLoading(true);
     try {

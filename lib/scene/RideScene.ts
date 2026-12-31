@@ -101,6 +101,8 @@ export class RideScene {
   private running = false;
   private dirty = true;
   private lastView = new Matrix4();
+  /** Bike distance, heading and lean in the last picture drawn. */
+  private drawn = [Number.NaN, 0, 0];
   private width = 1;
   private height = 1;
 
@@ -301,6 +303,11 @@ export class RideScene {
     if (this.lastMs) this.render(0);
   }
 
+  /** Draws the next frame even if nothing moved. */
+  invalidate(): void {
+    this.dirty = true;
+  }
+
   setColorMode(mode: "speed" | "lean"): void {
     this.modeTarget = mode === "lean" ? 1 : 0;
   }
@@ -386,13 +393,17 @@ export class RideScene {
     // Paused and settled: the picture is identical, so skip the draw.
     this.camera.updateMatrixWorld();
     const view = this.camera.matrixWorld;
+    // The bike can move while a wide shot holds the camera in place.
+    const bike = [state.s, this.heading, this.lean];
     const still =
       !this.dirty &&
       this.reveal >= 1 &&
       Math.abs(u.uMode.value - this.modeTarget) < 0.002 &&
+      bike.every((v, i) => Math.abs(v - this.drawn[i]) < 1e-3) &&
       view.elements.every((v, i) => Math.abs(v - this.lastView.elements[i]) < 1e-5);
     if (still) return;
     this.lastView.copy(view);
+    this.drawn = bike;
     this.dirty = false;
     this.renderer.render(this.scene, this.camera);
   }

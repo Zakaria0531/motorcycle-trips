@@ -94,9 +94,14 @@ function MobileMenu({ pathname, onClose, triggerRef }: MobileMenuProps) {
         first.focus();
       }
     };
+    // From this width on the menu is hidden, so it must not keep the page
+    // locked, for example after turning a phone sideways.
+    const wide = window.matchMedia("(min-width: 768px)");
+    wide.addEventListener("change", onClose);
     document.addEventListener("keydown", handleKeyDown);
     return () => {
       document.documentElement.style.overflow = "";
+      wide.removeEventListener("change", onClose);
       document.removeEventListener("keydown", handleKeyDown);
       trigger?.focus();
     };
@@ -157,6 +162,12 @@ export default function NavBar() {
   const [scrolled, setScrolled] = useState(false);
   const triggerRef = useRef<HTMLButtonElement>(null);
   const closeMenu = useCallback(() => setMenuOpen(false), []);
+  // Also closes on navigation the menu didn't start, like the back button.
+  const [menuPath, setMenuPath] = useState(pathname);
+  if (menuPath !== pathname) {
+    setMenuPath(pathname);
+    setMenuOpen(false);
+  }
 
   const { scrollY } = useScroll();
   useMotionValueEvent(scrollY, "change", (y) => setScrolled(y > 24));

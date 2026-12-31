@@ -44,6 +44,7 @@ export default function RideView({ rideId, ride, rideLabel, weather, demo = fals
   const chartsRef = useRef<HTMLDivElement>(null);
   const weatherState = useRideWeather(rideId, ride, weather);
   const [view, setView] = useState<"3d" | "map">("3d");
+  const [has3d, setHas3d] = useState(true);
   const [camera, setCamera] = useState<CameraName>("chase");
   const [colorMode, setColorMode] = useState<ColorMode>("speed");
   const [follow, setFollow] = useState(true);
@@ -83,16 +84,35 @@ export default function RideView({ rideId, ride, rideLabel, weather, demo = fals
   );
 
   const replay = useReplay(points, handleFrame);
-  const { play } = replay;
+  const { play, toggle, seek } = replay;
+  const autoplayRef = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const stats = useMemo(() => computeRideStats(ride, intlLocale), [ride, intlLocale]);
 
   useEffect(() => {
     timeRef.current = points[0]?.t ?? 0;
     showPlayhead(timeRef.current);
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const id = setTimeout(play, AUTOPLAY_DELAY_MS);
-    return () => clearTimeout(id);
+    autoplayRef.current = setTimeout(play, AUTOPLAY_DELAY_MS);
+    return () => clearTimeout(autoplayRef.current);
   }, [points, play, showPlayhead]);
+
+  // Whoever takes the controls first keeps them: no autoplay after that.
+  const handleToggle = useCallback(() => {
+    clearTimeout(autoplayRef.current);
+    toggle();
+  }, [toggle]);
+  const handleSeek = useCallback(
+    (time: number) => {
+      clearTimeout(autoplayRef.current);
+      seek(time);
+    },
+    [seek]
+  );
+
+  const showMapOnly = useCallback(() => {
+    setHas3d(false);
+    setView("map");
+  }, []);
 
   // The map mounts when it's first shown, possibly halfway through a ride.
   const placeMarker = useCallback(() => {
@@ -131,7 +151,7 @@ export default function RideView({ rideId, ride, rideLabel, weather, demo = fals
               colorMode={colorMode}
               draggable
               cameraKey={camera}
-              fallback={flatMap}
+              onUnavailable={showMapOnly}
               className="h-full w-full"
             />
           ) : (
@@ -149,15 +169,17 @@ export default function RideView({ rideId, ride, rideLabel, weather, demo = fals
               <h1 className="display-sm mt-1 line-clamp-2 text-xl text-white sm:text-2xl">{rideLabel}</h1>
             </div>
             <div className="flex flex-wrap gap-2 md:justify-end">
-              <Segmented
-                label={t("viewLabel")}
-                value={view}
-                onChange={setView}
-                options={[
-                  { value: "3d", label: t("view3d") },
-                  { value: "map", label: t("viewMap") },
-                ]}
-              />
+              {has3d && (
+                <Segmented
+                  label={t("viewLabel")}
+                  value={view}
+                  onChange={setView}
+                  options={[
+                    { value: "3d", label: t("view3d") },
+                    { value: "map", label: t("viewMap") },
+                  ]}
+                />
+              )}
               <Segmented
                 label={t("colorBy")}
                 value={colorMode}
@@ -214,18 +236,31 @@ export default function RideView({ rideId, ride, rideLabel, weather, demo = fals
                 points={points}
                 colorMode={colorMode}
                 playing={replay.playing}
-                onToggle={replay.toggle}
+                onToggle={handleToggle}
                 startT={replay.startT}
                 endT={replay.endT}
                 durationSec={replay.durationSec}
                 elapsedSec={replay.elapsedSec}
-                onSeek={replay.seek}
+                onSeek={handleSeek}
                 speedMultiplier={replay.speedMultiplier}
                 onSpeedChange={replay.setSpeedMultiplier}
               />
             </div>
             <div className="mt-3 flex min-h-5 items-center justify-between gap-6 text-sm text-neutral-400">
-              <span>{view === "3d" ? t("sceneNote") : ""}</span>
+              {view === "3d" ? (
+                <span>{t("sceneNote")}</span>
+              ) : (
+                // The controls cover the map's own credit, which
+                // OpenStreetMap's licence requires.
+                <a
+                  href="https://www.openstreetmap.org/copyright"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="pointer-events-auto transition hover:text-white"
+                >
+                  © OpenStreetMap contributors
+                </a>
+              )}
               <span className="hidden shrink-0 items-center gap-2.5 sm:flex">
                 {colorMode === "speed" ? t("slow") : t("upright")}
                 <span aria-hidden="true" className="h-1.5 w-28 rounded-full bg-[linear-gradient(90deg,#4fa3bd,#b9dce2_28%,#ffe3b3_52%,#ff5436)]" />
@@ -246,7 +281,7 @@ export default function RideView({ rideId, ride, rideLabel, weather, demo = fals
         <RideSummary stats={stats} deviceName={ride.metadata.deviceName} weather={weatherState} />
         <Reveal>
           <div ref={chartsRef}>
-            <RideCharts points={points} metadata={ride.metadata} onSeek={replay.seek} />
+            <RideCharts points={points} metadata={ride.metadata} onSeek={handleSeek} />
           </div>
         </Reveal>
       </div>
