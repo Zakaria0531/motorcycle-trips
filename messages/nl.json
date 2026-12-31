@@ -19,6 +19,10 @@
     },
     "openMenu": "Menu openen"
   },
+  "footer": {
+    "source": "Broncode op GitHub",
+    "madeBy": "Gemaakt door ZHD Solutions"
+  },
   "home": {
     "hero": {
       "headline": "Rijd hem nog eens.",

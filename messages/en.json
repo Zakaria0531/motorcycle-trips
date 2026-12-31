@@ -19,6 +19,10 @@
     },
     "openMenu": "Open menu"
   },
+  "footer": {
+    "source": "Source code on GitHub",
+    "madeBy": "Made by ZHD Solutions"
+  },
   "home": {
     "hero": {
       "headline": "Ride it again.",

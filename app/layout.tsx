@@ -3,6 +3,7 @@ import { Archivo } from "next/font/google";
 import { NextIntlClientProvider } from "next-intl";
 import { getLocale, getMessages } from "next-intl/server";
 import { Toaster } from "sonner";
+import Footer from "@/components/Footer";
 import MigratePrompt from "@/components/MigratePrompt";
 import MotionProvider from "@/components/MotionProvider";
 import NavBar from "@/components/NavBar";
@@ -41,6 +42,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
               <NavBar />
               <MigratePrompt />
               {children}
+              <Footer />
             </RidesProvider>
           </MotionProvider>
         </NextIntlClientProvider>
