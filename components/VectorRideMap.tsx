@@ -1,15 +1,21 @@
 "use client";
 
-import "maplibre-gl/dist/maplibre-gl.css";
 import type { GeoJSONSource, Map as MapLibreMap, Marker, Popup } from "maplibre-gl";
 import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useImperativeHandle, useRef, useState, type Ref } from "react";
 import { formatClock } from "@/components/ReplayDock";
-import { LAYER_ABOVE_RIDE, rideMapStyle } from "@/lib/mapStyle";
-import { followShare, ROUTE_TOLERANCE, routeBounds, routeSegments } from "@/lib/rideRoute";
+import { LAYER_ABOVE_RIDE } from "@/lib/mapStyle";
+import {
+  followShare,
+  ROUTE_TOLERANCE,
+  routeBounds,
+  routeSegments,
+  type ColorMode,
+  type RideMapHandle,
+} from "@/lib/rideRoute";
 import type { RidePoint } from "@/lib/types";
+import { canDrawVectorMap, createVectorMap, hitArea, loadMapLibre } from "@/lib/vectorMap";
 import { leanTransform, REPLAY_ARROW_SVG } from "./replayMarker";
-import type { ColorMode, RideMapHandle } from "./RideMap";
 
 interface VectorRideMapProps {
   ref: Ref<RideMapHandle>;
@@ -18,15 +24,8 @@ interface VectorRideMapProps {
   onReady: () => void;
   /** Someone dragged the map away from the bike. */
   onDragAway: () => void;
-  /** This browser can't draw the map (no WebGL 2). */
+  /** This browser can't draw the map. */
   onUnavailable: () => void;
-}
-
-function canDraw(): boolean {
-  const gl = document.createElement("canvas").getContext("webgl2");
-  // Browsers allow only a handful of these at a time.
-  gl?.getExtension("WEBGL_lose_context")?.loseContext();
-  return gl !== null;
 }
 
 export default function VectorRideMap({
@@ -60,7 +59,7 @@ export default function VectorRideMap({
     const container = containerRef.current;
     const bounds = routeBounds(points);
     if (!container || !bounds) return;
-    if (!canDraw()) {
+    if (!canDrawVectorMap()) {
       callbacks.current.onUnavailable();
       return;
     }
@@ -70,32 +69,19 @@ export default function VectorRideMap({
     const follow = followRef.current;
     const gestures = new AbortController();
 
-    import("maplibre-gl").then((gl) => {
+    loadMapLibre().then((gl) => {
       if (cancelled) return;
-      // MapLibre looks for this next to its own file, which bundling moves.
-      gl.setWorkerUrl(new URL("maplibre-gl/dist/maplibre-gl-worker.mjs", import.meta.url).href);
-
-      const next = new gl.Map({
+      const next = createVectorMap(gl, locale, t, {
         container,
-        style: rideMapStyle(locale),
         bounds,
         // Room for the controls laid over the top and bottom of the map.
         fitBoundsOptions: { padding: { top: 150, bottom: 230, left: 32, right: 32 }, maxZoom: 17 },
         // The page shows the credits itself, where the controls don't cover them.
         attributionControl: false,
         cooperativeGestures: true,
-        dragRotate: false,
-        touchPitch: false,
-        locale: {
-          "CooperativeGesturesHandler.WindowsHelpText": t("gestureScroll"),
-          "CooperativeGesturesHandler.MacHelpText": t("gestureScrollMac"),
-          "CooperativeGesturesHandler.MobileHelpText": t("gestureTouch"),
-        },
       });
       created = next;
       mapRef.current = next;
-      next.touchZoomRotate.disableRotation();
-      next.keyboard.disableRotation();
 
       const element = document.createElement("div");
       element.style.cssText = "width:40px;height:40px;pointer-events:none;visibility:hidden";
@@ -193,15 +179,8 @@ export default function VectorRideMap({
           popup = new gl.Popup({ className: "ride-popup" }).setLngLat(at).setDOMContent(content).addTo(next);
         };
 
-        // A little room around the line, so it's easy to hit.
-        const hit = ({ x, y }: { x: number; y: number }) =>
-          next.queryRenderedFeatures(
-            [
-              [x - 6, y - 6],
-              [x + 6, y + 6],
-            ],
-            { layers: ["route-ends", "route"] }
-          )[0];
+        const hit = (point: { x: number; y: number }) =>
+          next.queryRenderedFeatures(hitArea(point), { layers: ["route-ends", "route"] })[0];
 
         next.on("click", (e) => {
           const feature = hit(e.point);

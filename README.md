@@ -13,7 +13,7 @@ To see the app without a recording, open `/ride/demo`.
 ## Features
 
 - **3D ride**: the GPS route becomes a road, and a motorcycle rides it at the recorded speed and lean angle. There are three cameras (chase, front, and drone), and you can drag to look around. The landscape is decorative and does not show real terrain.
-- **Street map** (Leaflet and OpenStreetMap): the route has the color of the speed or the lean angle. Click a part of the route to see its speed, lean angle, and elapsed time.
+- **Street map** (MapLibre and OpenFreeMap): the route has the color of the speed or the lean angle. Click a part of the route to see its speed, lean angle, and elapsed time.
 - **Replay controls**: play, pause, and playback from 1x to 16x. The scrub bar shows the speed or lean angle of the full ride.
 - **Statistics**: distance, duration, maximum and average speed, time stopped, maximum lean angle to each side, peak acceleration, and the weather at the start.
 - **Charts**: speed, acceleration, and G-force. Click a chart to move the replay to that moment. You can download each chart as a PNG, or all three in one ZIP.
@@ -31,7 +31,8 @@ If the browser has no WebGL, the ride page shows the street map instead of the 3
 - Tailwind CSS
 - [three.js](https://threejs.org) for the 3D ride (`lib/scene`)
 - [Framer Motion](https://motion.dev) for page animations
-- [react-leaflet](https://react-leaflet.js.org) / [Leaflet](https://leafletjs.com) with OpenStreetMap tiles
+- [MapLibre GL JS](https://maplibre.org) with [OpenFreeMap](https://openfreemap.org) for the maps. The colors are in `lib/mapStyle.ts`
+- [Leaflet](https://leafletjs.com) with OpenStreetMap tiles, as a backup map for browsers without WebGL 2
 - [Recharts](https://recharts.org) for the charts
 - [JSZip](https://stuk.github.io/jszip/) for reading the uploaded export and for the "Download All" chart zip
 - [html-to-image](https://github.com/bubkoo/html-to-image) for chart PNG export

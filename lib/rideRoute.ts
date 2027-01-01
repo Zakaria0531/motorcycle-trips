@@ -1,8 +1,15 @@
 import type { Feature, FeatureCollection, LineString } from "geojson";
-import { colorForFraction } from "./colorScale";
-import type { RidePoint } from "./types";
+import { colorForFraction, routeColorForId } from "./colorScale";
+import type { RideEntry, RidePoint } from "./types";
 
-export type RouteColorMode = "speed" | "lean";
+export type ColorMode = "speed" | "lean";
+
+/** What the replay can do with either version of the ride map. */
+export interface RideMapHandle {
+  setMarker: (lat: number, lon: number, bearingDeg: number, leanDeg: number) => void;
+  /** Called every frame while the map follows the bike. */
+  panTo: (lat: number, lon: number) => void;
+}
 
 export interface RouteSegment {
   /** Index of the ride point the segment starts at. */
@@ -13,7 +20,7 @@ export interface RouteSegment {
 /** The ride as one short line per pair of points, each in its own colour. */
 export function routeSegments(
   points: RidePoint[],
-  colorMode: RouteColorMode
+  colorMode: ColorMode
 ): FeatureCollection<LineString, RouteSegment> {
   const valueOf = (p: RidePoint) => (colorMode === "speed" ? p.speedKmh : Math.abs(p.rollSmooth));
   let max = 1;
@@ -34,6 +41,28 @@ export function routeSegments(
       },
     };
   });
+  return { type: "FeatureCollection", features };
+}
+
+export interface RideLine {
+  id: string;
+  slug: string;
+  color: string;
+  label: string;
+}
+
+/** Every ride as one line in its own colour, for the map with all rides. */
+export function rideLines(
+  rides: RideEntry[],
+  labelOf: (ride: RideEntry) => string
+): FeatureCollection<LineString, RideLine> {
+  const features = rides
+    .filter((r) => r.ride.points.length >= 2)
+    .map((r): Feature<LineString, RideLine> => ({
+      type: "Feature",
+      properties: { id: r.id, slug: r.slug, color: routeColorForId(r.id), label: labelOf(r) },
+      geometry: { type: "LineString", coordinates: r.ride.points.map((p) => [p.lon, p.lat]) },
+    }));
   return { type: "FeatureCollection", features };
 }
 

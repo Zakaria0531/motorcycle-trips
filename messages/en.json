@@ -22,7 +22,7 @@
   "footer": {
     "privacy": "Privacy",
     "contact": "Contact",
-    "dataCredits": "Map: <osm>OpenStreetMap</osm>. Weather: <meteo>Open-Meteo</meteo> (<cc>CC BY 4.0</cc>). Vehicle data: <rdw>RDW</rdw>.",
+    "dataCredits": "Map: <ofm>OpenFreeMap</ofm>, <omt>© OpenMapTiles</omt>, <osm>© OpenStreetMap</osm>. Weather: <meteo>Open-Meteo</meteo> (<cc>CC BY 4.0</cc>). Vehicle data: <rdw>RDW</rdw>.",
     "source": "Source code on GitHub",
     "madeBy": "Made by ZHD Solutions"
   },
@@ -376,6 +376,8 @@
     "title": "Map",
     "subtitle": "Every ride you saved, on one map. Click a route to open the ride.",
     "ridesShown": "Rides shown",
+    "zoomIn": "Zoom in",
+    "zoomOut": "Zoom out",
     "gestureTouch": "Use two fingers to move the map",
     "gestureScroll": "Use ctrl + scroll to zoom the map",
     "gestureScrollMac": "Use ⌘ + scroll to zoom the map",
@@ -403,7 +405,7 @@
     "downloadIos": "Download for iOS",
     "downloadAndroid": "Download for Android",
     "creditsTitle": "Credits & tech stack",
-    "creditsBody": "Built with Next.js, React, TypeScript and Tailwind CSS. The 3D ride runs on three.js, the maps on Leaflet and OpenStreetMap, and the charts on Recharts. PapaParse and JSZip read the ride exports. Supabase handles accounts and cloud storage, and the weather comes from Open-Meteo.",
+    "creditsBody": "Built with Next.js, React, TypeScript and Tailwind CSS. The 3D ride runs on three.js, the maps on MapLibre with map data from OpenFreeMap and OpenStreetMap, and the charts on Recharts. PapaParse and JSZip read the ride exports. Supabase handles accounts and cloud storage, and the weather comes from Open-Meteo.",
     "sourceTitle": "Source code",
     "sourceBody": "Ride Replay is open source. Browse the code, file issues, or contribute on GitHub.",
     "steps": {
@@ -493,7 +495,7 @@
         ],
         "list": [
           "Weather: the start point of your ride, rounded to about 1 kilometre, and the start time and time zone go to our server. It uses the rounded point and the date to ask Open-Meteo for the weather.",
-          "Map: your browser loads the map directly from OpenStreetMap. OpenStreetMap can therefore see your IP address and the area you look at.",
+          "Map: your browser loads the map directly from OpenFreeMap. OpenFreeMap can therefore see your IP address and the area you look at. If your browser cannot draw this map, it loads a simpler map from OpenStreetMap, which can then see the same data.",
           "Ride page address: it contains the name of your ride file. Our host Vercel sees that address."
         ]
       },
@@ -524,13 +526,13 @@
           "Vercel: hosts the website and processes technical data for that, such as your IP address, browser type and the addresses your browser requests. Those addresses can include the rounded start point or your licence plate.",
           "Supabase: stores accounts, rides and bikes.",
           "Google: handles signing in. Your browser also loads your profile picture from Google, so Google then sees your IP address.",
-          "Open-Meteo, OpenStreetMap, RDW and Anthropic: as described above."
+          "Open-Meteo, OpenFreeMap, OpenStreetMap, RDW and Anthropic: as described above."
         ]
       },
       {
         "title": "Outside the EU",
         "body": [
-          "Vercel, Google and Anthropic are American companies, and Supabase is based in Singapore. OpenStreetMap and Open-Meteo can also process data outside the EU."
+          "Vercel, Google and Anthropic are American companies, and Supabase is based in Singapore. OpenFreeMap is a Hungarian service that keeps its logs in the EU, but it delivers the map through the American company Cloudflare. OpenStreetMap and Open-Meteo can also process data outside the EU."
         ],
         "list": []
       },
@@ -569,6 +571,6 @@
     ],
     "contactTitle": "Questions",
     "contactBody": "Ride Replay belongs to ZHD Solutions in Amsterdam, the Netherlands, Chamber of Commerce number 42000050. We are responsible for your data. Email us at <mail>info@zhdsolutions.nl</mail>.",
-    "updated": "Last updated on 31 December 2026."
+    "updated": "Last updated on 1 January 2027."
   }
 }

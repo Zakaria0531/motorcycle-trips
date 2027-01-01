@@ -3,8 +3,8 @@ import { test } from "node:test";
 import { validateStyleMin } from "@maplibre/maplibre-gl-style-spec";
 import { GeoJSONVT } from "@maplibre/geojson-vt";
 import { rideMapStyle } from "../lib/mapStyle";
-import { followShare, ROUTE_TOLERANCE, routeBounds, routeSegments } from "../lib/rideRoute";
-import type { RidePoint } from "../lib/types";
+import { followShare, rideLines, ROUTE_TOLERANCE, routeBounds, routeSegments } from "../lib/rideRoute";
+import type { RideEntry, RidePoint } from "../lib/types";
 
 const point = (lat: number, lon: number, speedKmh: number, rollSmooth: number) =>
   ({ lat, lon, speedKmh, rollSmooth }) as RidePoint;
@@ -30,6 +30,15 @@ test("rides without a line don't break the map", () => {
   assert.deepEqual(routeSegments([], "speed").features, []);
   assert.deepEqual(routeSegments([RIDE[0]], "lean").features, []);
   assert.equal(routeBounds([]), null);
+});
+
+test("the map with all rides skips rides without a line", () => {
+  const entry = (id: string, points: RidePoint[]) => ({ id, slug: `s-${id}`, ride: { points } }) as RideEntry;
+  const { features } = rideLines([entry("a", RIDE), entry("b", [RIDE[0]])], (r) => `Ride ${r.id}`);
+  assert.equal(features.length, 1);
+  assert.deepEqual(features[0].geometry.coordinates[1], [4.2, 52.1]);
+  assert.equal(features[0].properties.slug, "s-a");
+  assert.equal(features[0].properties.label, "Ride a");
 });
 
 test("bounds hold every point", () => {

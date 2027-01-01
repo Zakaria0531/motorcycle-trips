@@ -53,9 +53,11 @@ export default async function Footer() {
             </External>
           </div>
         </div>
-        {/* OpenStreetMap and Open-Meteo require this credit. */}
+        {/* OpenMapTiles, OpenStreetMap and Open-Meteo require this credit. */}
         <p className="mt-4 text-sm leading-relaxed text-neutral-400">
           {t.rich("dataCredits", {
+            ofm: source("https://openfreemap.org/"),
+            omt: source("https://www.openmaptiles.org/"),
             osm: source("https://www.openstreetmap.org/copyright"),
             meteo: source("https://open-meteo.com/"),
             cc: source("https://creativecommons.org/licenses/by/4.0/"),

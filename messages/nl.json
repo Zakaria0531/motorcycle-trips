@@ -22,7 +22,7 @@
   "footer": {
     "privacy": "Privacy",
     "contact": "Contact",
-    "dataCredits": "Kaart: <osm>OpenStreetMap</osm>. Weer: <meteo>Open-Meteo</meteo> (<cc>CC BY 4.0</cc>). Voertuiggegevens: <rdw>RDW</rdw>.",
+    "dataCredits": "Kaart: <ofm>OpenFreeMap</ofm>, <omt>© OpenMapTiles</omt>, <osm>© OpenStreetMap</osm>. Weer: <meteo>Open-Meteo</meteo> (<cc>CC BY 4.0</cc>). Voertuiggegevens: <rdw>RDW</rdw>.",
     "source": "Broncode op GitHub",
     "madeBy": "Gemaakt door ZHD Solutions"
   },
@@ -376,6 +376,8 @@
     "title": "Kaart",
     "subtitle": "Al je opgeslagen ritten op één kaart. Klik op een route om de rit te openen.",
     "ridesShown": "Getoonde ritten",
+    "zoomIn": "Inzoomen",
+    "zoomOut": "Uitzoomen",
     "gestureTouch": "Gebruik twee vingers om de kaart te verplaatsen",
     "gestureScroll": "Gebruik ctrl + scrollen om in te zoomen",
     "gestureScrollMac": "Gebruik ⌘ + scrollen om in te zoomen",
@@ -403,7 +405,7 @@
     "downloadIos": "Downloaden voor iOS",
     "downloadAndroid": "Downloaden voor Android",
     "creditsTitle": "Credits & techniek",
-    "creditsBody": "Gebouwd met Next.js, React, TypeScript en Tailwind CSS. De 3D-rit draait op three.js, de kaarten op Leaflet en OpenStreetMap en de grafieken op Recharts. PapaParse en JSZip lezen de ritexports. Supabase regelt accounts en cloudopslag, en het weer komt van Open-Meteo.",
+    "creditsBody": "Gebouwd met Next.js, React, TypeScript en Tailwind CSS. De 3D-rit draait op three.js, de kaarten op MapLibre met kaartgegevens van OpenFreeMap en OpenStreetMap en de grafieken op Recharts. PapaParse en JSZip lezen de ritexports. Supabase regelt accounts en cloudopslag, en het weer komt van Open-Meteo.",
     "sourceTitle": "Source code",
     "sourceBody": "Ride Replay is open source. Bekijk de code, meld issues, of draag bij op GitHub.",
     "steps": {
@@ -493,7 +495,7 @@
         ],
         "list": [
           "Weer: het startpunt van je rit, afgerond op ongeveer 1 kilometer, en de starttijd en tijdzone gaan naar onze server. Die vraagt met het afgeronde punt en de datum het weer op bij Open-Meteo.",
-          "Kaart: je browser haalt de kaart direct op bij OpenStreetMap. OpenStreetMap ziet daardoor je IP-adres en welk gebied je bekijkt.",
+          "Kaart: je browser haalt de kaart direct op bij OpenFreeMap. OpenFreeMap ziet daardoor je IP-adres en welk gebied je bekijkt. Kan je browser deze kaart niet tekenen, dan haalt hij een eenvoudigere kaart op bij OpenStreetMap. Die ziet dan dezelfde gegevens.",
           "Adres van de ritpagina: daarin staat de naam van je ritbestand. Onze host Vercel ziet dat adres."
         ]
       },
@@ -524,13 +526,13 @@
           "Vercel: host de website en verwerkt daarbij technische gegevens, zoals je IP-adres, je browsertype en de adressen die je browser opvraagt. In die adressen kan het afgeronde startpunt of je kenteken staan.",
           "Supabase: bewaart accounts, ritten en motoren.",
           "Google: regelt het inloggen. Je browser haalt ook je profielfoto bij Google op, dus Google ziet dan je IP-adres.",
-          "Open-Meteo, OpenStreetMap, RDW en Anthropic: zoals hierboven beschreven."
+          "Open-Meteo, OpenFreeMap, OpenStreetMap, RDW en Anthropic: zoals hierboven beschreven."
         ]
       },
       {
         "title": "Buiten de EU",
         "body": [
-          "Vercel, Google en Anthropic zijn Amerikaanse bedrijven en Supabase zit in Singapore. OpenStreetMap en Open-Meteo kunnen gegevens ook buiten de EU verwerken."
+          "Vercel, Google en Anthropic zijn Amerikaanse bedrijven en Supabase zit in Singapore. OpenFreeMap is een Hongaarse dienst die zijn logs in de EU bewaart, maar de kaart levert via het Amerikaanse bedrijf Cloudflare. OpenStreetMap en Open-Meteo kunnen gegevens ook buiten de EU verwerken."
         ],
         "list": []
       },
@@ -569,6 +571,6 @@
     ],
     "contactTitle": "Vragen",
     "contactBody": "Ride Replay is van ZHD Solutions in Amsterdam, KvK 42000050. Wij zijn verantwoordelijk voor je gegevens. Mail ons op <mail>info@zhdsolutions.nl</mail>.",
-    "updated": "Laatst bijgewerkt op 31 december 2026."
+    "updated": "Laatst bijgewerkt op 1 januari 2027."
   }
 }

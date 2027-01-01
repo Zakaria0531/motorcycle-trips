@@ -2,6 +2,7 @@
 
 import { ArrowLeft, Upload } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
+import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import LeanGauge from "@/components/LeanGauge";
@@ -14,16 +15,18 @@ import { useRideWeather } from "@/hooks/useRideWeather";
 import type { AppLocale } from "@/i18n/request";
 import { intlLocaleFor } from "@/lib/locale-format";
 import { interpolateAt, type InterpolatedState } from "@/lib/replay";
+import type { ColorMode, RideMapHandle } from "@/lib/rideRoute";
 import type { SceneFrame } from "@/lib/scene/RideScene";
 import type { RidePath } from "@/lib/scene/ridePath";
 import { CAMERAS, type CameraName } from "@/lib/scene/shots";
 import { computeRideStats } from "@/lib/stats";
 import type { CleanedRide, RideWeather } from "@/lib/types";
 import RideCharts from "./RideCharts";
-import type { ColorMode, RideMapHandle } from "./RideMap";
-import RideMap from "./RideMap";
 import RideSummary from "./RideSummary";
 import VectorRideMap from "./VectorRideMap";
+
+// Only for browsers that can't draw the vector map.
+const TileRideMap = dynamic(() => import("./TileRideMap"), { ssr: false });
 
 const AUTOPLAY_DELAY_MS = 1400;
 
@@ -45,10 +48,7 @@ export default function RideView({ rideId, ride, rideLabel, weather, demo = fals
   const weatherState = useRideWeather(rideId, ride, weather);
   const [view, setView] = useState<"3d" | "map">("3d");
   const [has3d, setHas3d] = useState(true);
-  // TRIAL: add ?map=old to the address to compare with the current map.
-  const [vectorMap, setVectorMap] = useState(
-    () => new URLSearchParams(window.location.search).get("map") !== "old"
-  );
+  const [vectorMap, setVectorMap] = useState(true);
   const [camera, setCamera] = useState<CameraName>("chase");
   const [colorMode, setColorMode] = useState<ColorMode>("speed");
   const [follow, setFollow] = useState(true);
@@ -144,7 +144,7 @@ export default function RideView({ rideId, ride, rideLabel, weather, demo = fals
       onUnavailable={() => setVectorMap(false)}
     />
   ) : (
-    <RideMap ref={mapRef} points={points} colorMode={colorMode} onReady={placeMarker} />
+    <TileRideMap ref={mapRef} points={points} colorMode={colorMode} onReady={placeMarker} />
   );
 
   return (

@@ -2,32 +2,26 @@
 
 import L from "leaflet";
 import {
-  forwardRef,
   useEffect,
   useImperativeHandle,
   useMemo,
   useRef,
   useState,
+  type Ref,
 } from "react";
 import { useTranslations } from "next-intl";
 import { CircleMarker, MapContainer, Polyline, Popup } from "react-leaflet";
 import { formatClock } from "@/components/ReplayDock";
 import { colorForFraction } from "@/lib/colorScale";
+import type { ColorMode, RideMapHandle } from "@/lib/rideRoute";
 import type { RidePoint } from "@/lib/types";
 import { leanTransform, REPLAY_ARROW_SVG } from "./replayMarker";
 import RideMapTileLayer, { keepMouseDragAlwaysEnabled, useGestureHandlingOptions } from "./RideMapTileLayer";
 
 const FOLLOW_PAN_INTERVAL_MS = 300;
 
-export type ColorMode = "speed" | "lean";
-
-export interface RideMapHandle {
-  setMarker: (lat: number, lon: number, bearingDeg: number, leanDeg: number) => void;
-  /** Called every frame while the map follows the bike. */
-  panTo: (lat: number, lon: number) => void;
-}
-
-interface RideMapProps {
+interface TileRideMapProps {
+  ref: Ref<RideMapHandle>;
   points: RidePoint[];
   colorMode: ColorMode;
   onReady?: () => void;
@@ -46,10 +40,9 @@ const REPLAY_ICON = L.divIcon({
   iconAnchor: [20, 20],
 });
 
-function RideMapImpl(
-  { points, colorMode, onReady }: RideMapProps,
-  ref: React.ForwardedRef<RideMapHandle>
-) {
+/** The ride on OpenStreetMap's image tiles, for browsers that can't draw the
+ * vector map. */
+export default function TileRideMap({ ref, points, colorMode, onReady }: TileRideMapProps) {
   const t = useTranslations("map");
   const tUnits = useTranslations("units");
   const [map, setMap] = useState<L.Map | null>(null);
@@ -235,6 +228,3 @@ function RideMapImpl(
     </MapContainer>
   );
 }
-
-const RideMap = forwardRef(RideMapImpl);
-export default RideMap;
