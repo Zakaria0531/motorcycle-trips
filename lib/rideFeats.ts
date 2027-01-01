@@ -27,6 +27,7 @@ export interface RideFeats {
 const STOP_SEC = 3;
 /** With a longer hole in the recording, nobody knows if the bike stopped. */
 const GAP_SEC = 60;
+const WALKING_KMH = 6;
 const CORNER_IN_DEG = 15;
 const CORNER_OUT_DEG = 8;
 const FLIP_FLOP_SEC = 3;
@@ -34,16 +35,26 @@ const LOOP_END_KM = 0.5;
 
 function longestNonStopSec(points: RidePoint[]): number {
   let longest = 0;
-  let start: number | null = null;
-  let lastMoving = 0;
-  for (const { t, moving } of points) {
-    if (start !== null && t - lastMoving > (moving ? GAP_SEC : STOP_SEC)) start = null;
-    if (!moving) continue;
-    start ??= t;
-    lastMoving = t;
-    longest = Math.max(longest, t - start);
+  let start = 0;
+  let last: RidePoint | null = null;
+  for (const p of points) {
+    if (!p.moving) {
+      if (last && p.t - last.t > STOP_SEC) last = null;
+      continue;
+    }
+    if (!last || stoppedBetween(last, p)) start = p.t;
+    last = p;
+    longest = Math.max(longest, p.t - start);
   }
   return longest;
+}
+
+/** Between two moving points: a phone may record nothing during a stop, so a
+ * hole counts as one when the bike hardly got any further. */
+function stoppedBetween(a: RidePoint, b: RidePoint): boolean {
+  const sec = b.t - a.t;
+  if (sec <= STOP_SEC) return false;
+  return sec > GAP_SEC || (haversineKm(a.lat, a.lon, b.lat, b.lon) / sec) * 3600 < WALKING_KMH;
 }
 
 /** A corner starts at a clear lean and ends when the bike is nearly upright

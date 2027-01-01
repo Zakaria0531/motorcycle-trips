@@ -31,8 +31,15 @@ test("a stop ends a non-stop stretch, a blip doesn't", () => {
     computeRideFeats([ride(Array.from({ length: 1201 }, (_, t) => point(t, 0, { moving: !stopped(t) })))]).longestNonStopMin;
   assert.equal(stretch((t) => t === 600), 20);
   assert.equal(stretch((t) => t >= 600 && t < 660), 599 / 60);
-  // A hole in the recording might hide a stop.
-  assert.equal(computeRideFeats([ride([point(0), point(30), point(3600), point(3610)])]).longestNonStopMin, 0.5);
+  // A hole in the recording: too long to tell, standing still, or a tunnel.
+  const hole = (sec: number, lat: number) =>
+    computeRideFeats([ride([point(0), point(3), point(3 + sec, 0, { lat }), point(6 + sec, 0, { lat })])]).longestNonStopMin * 60;
+  assert.equal(hole(600, 52.1), 3);
+  assert.equal(hole(45, 52.0001), 3);
+  assert.equal(hole(45, 52.009), 51);
+  // A recorded stop counts, even if the bike rolled on a little.
+  const rolled = [point(0), point(3), point(7, 0, { moving: false }), point(8, 0, { lat: 52.0002 }), point(10, 0, { lat: 52.0004 })];
+  assert.equal(computeRideFeats([ride(rolled)]).longestNonStopMin * 60, 3);
 });
 
 test("corners need a clear lean and end when upright or on the other side", () => {
