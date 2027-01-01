@@ -271,7 +271,11 @@
         "rides": "Ride count",
         "acceleration": "Acceleration",
         "weather": "Weather",
-        "bike": "Bike"
+        "bike": "Bike",
+        "oneRide": "One ride",
+        "corners": "Corners",
+        "timing": "When you ride",
+        "places": "Places"
       },
       "progress": {
         "distance": "{current} / {target} km",
@@ -280,7 +284,13 @@
         "rides": "{current} / {target}",
         "acceleration": "{current} / {target} m/s²",
         "weather": "{current} / {target}",
-        "bike": "{current} / {target}"
+        "bike": "{current} / {target}",
+        "oneRide": "{current} / {target} km",
+        "corners": "{current} / {target}",
+        "timing": "{current} / {target}",
+        "places": "{current} / {target} km",
+        "minutes": "{current} / {target} min",
+        "temperature": "{current} / {target}°C"
       },
       "items": {
         "firstSteps": {
@@ -300,7 +310,7 @@
           "description": "Ride 1,000 km total."
         },
         "toTheMoon": {
-          "title": "To the Moon",
+          "title": "Coast to Coast",
           "description": "Ride 5,000 km total."
         },
         "quick": {
@@ -340,29 +350,89 @@
           "description": "Log 50 rides."
         },
         "heavyBraking": {
-          "title": "Heavy Braking",
-          "description": "Hit 12 m/s² of peak G-force on a ride."
+          "title": "Feel the Force",
+          "description": "Feel a force of 12 m/s² from braking, accelerating or a bump."
         },
         "whiteKnuckle": {
           "title": "White Knuckle",
-          "description": "Hit 16 m/s² of peak G-force on a ride."
+          "description": "Feel a force of 16 m/s² from braking, accelerating or a bump."
         },
         "rainOrShine": {
           "title": "Rain or Shine",
-          "description": "Log a ride with rain in its cached weather."
+          "description": "Ride in the rain."
         },
         "coldStart": {
           "title": "Cold Start",
-          "description": "Log a ride with a cached temperature below 5°C."
+          "description": "Ride below 5°C."
         },
         "sunnyRide": {
           "title": "Sunny Ride",
-          "description": "Log a ride with clear or sunny cached weather."
+          "description": "Ride under a clear sky."
         },
         "bonded": {
           "title": "Bonded",
           "description": "Add a bike to your account.",
           "lockedMessage": "<link>Add your bike</link> to your account to achieve this milestone."
+        },
+        "dayTripper": {
+          "title": "Day Tripper",
+          "description": "Ride 100 km in one ride."
+        },
+        "ironSeat": {
+          "title": "Iron Seat",
+          "description": "Ride 300 km in one ride."
+        },
+        "nonStop": {
+          "title": "Non-Stop",
+          "description": "Ride for an hour without stopping."
+        },
+        "twistyRoad": {
+          "title": "Twisty Road",
+          "description": "Take 50 corners in one ride."
+        },
+        "bothSidesNow": {
+          "title": "Both Sides Now",
+          "description": "Lean 30° to the left and to the right in one ride."
+        },
+        "flipFlop": {
+          "title": "Flip-Flop",
+          "description": "Go from 25° on one side to 25° on the other within 3 seconds."
+        },
+        "earlyBird": {
+          "title": "Early Bird",
+          "description": "Start a ride between 4:00 and 7:00."
+        },
+        "nightRider": {
+          "title": "Night Rider",
+          "description": "Start a ride between 22:00 and 4:00."
+        },
+        "weekendWarrior": {
+          "title": "Weekend Warrior",
+          "description": "Ride on both days of one weekend."
+        },
+        "onARoll": {
+          "title": "On a Roll",
+          "description": "Ride 4 weeks in a row."
+        },
+        "fourSeasons": {
+          "title": "Four Seasons",
+          "description": "Ride in spring, summer, autumn and winter."
+        },
+        "heatwave": {
+          "title": "Heatwave",
+          "description": "Ride at 30°C or more."
+        },
+        "headstrong": {
+          "title": "Headstrong",
+          "description": "Ride in wind of 40 km/h or more."
+        },
+        "farFromHome": {
+          "title": "Far From Home",
+          "description": "Get 100 km away from where the ride started."
+        },
+        "fullCircle": {
+          "title": "Full Circle",
+          "description": "Ride at least 50 km and finish where you started."
         }
       },
       "unlockedCount": "{count} of {total} unlocked"

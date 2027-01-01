@@ -25,6 +25,7 @@ import { loadBike } from "@/lib/bike-cloud";
 import { buildRideCalendar, computeInsights, computeWeatherAchievementFlags, type RideRecord } from "@/lib/insights";
 import { intlLocaleFor } from "@/lib/locale-format";
 import { getRideEntryLabel } from "@/lib/rideEntry";
+import { computeRideFeats } from "@/lib/rideFeats";
 import { formatDuration } from "@/lib/stats";
 
 const HEADING_CLASS = "display text-4xl text-neutral-100 sm:text-5xl";
@@ -122,9 +123,9 @@ function AchievementBadge({
           <p className={`mt-0.5 text-sm ${achieved ? "text-headlight" : "text-neutral-400"}`}>
             {achieved
               ? t("unlocked")
-              : t(`progress.${achievement.category}`, {
-                  current: numberFormat.format(Math.round(currentValue)),
-                  target: numberFormat.format(Math.round(targetValue)),
+              : t(`progress.${achievement.progress ?? achievement.category}`, {
+                  current: numberFormat.format(Math.floor(currentValue)),
+                  target: numberFormat.format(targetValue),
                   unit: tUnits("kmh"),
                 })}
           </p>
@@ -215,13 +216,14 @@ export default function InsightsPage() {
   );
   const calendarDays = useMemo(() => buildRideCalendar(rides, 12), [rides]);
   const weatherFlags = useMemo(() => computeWeatherAchievementFlags(rides), [rides]);
+  const feats = useMemo(() => computeRideFeats(rides), [rides]);
   // Naturally all-zero/false when `rides` is empty and hasBike is false
   // (the guest/no-bike default), which is exactly the "every achievement
   // locked" state the zero-rides branch below wants — no separate
   // empty-state handling needed in the achievements themselves.
   const achievementStats = useMemo(
-    () => buildAchievementStats(totals, records, weatherFlags, hasBike),
-    [totals, records, weatherFlags, hasBike]
+    () => buildAchievementStats(totals, records, weatherFlags, hasBike, feats),
+    [totals, records, weatherFlags, hasBike, feats]
   );
 
   if (ridesLoading || !bikeStatusLoaded) {

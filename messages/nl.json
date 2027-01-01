@@ -271,7 +271,11 @@
         "rides": "Aantal ritten",
         "acceleration": "Versnelling",
         "weather": "Weer",
-        "bike": "Motor"
+        "bike": "Motor",
+        "oneRide": "Eén rit",
+        "corners": "Bochten",
+        "timing": "Wanneer je rijdt",
+        "places": "Plekken"
       },
       "progress": {
         "distance": "{current} / {target} km",
@@ -280,7 +284,13 @@
         "rides": "{current} / {target}",
         "acceleration": "{current} / {target} m/s²",
         "weather": "{current} / {target}",
-        "bike": "{current} / {target}"
+        "bike": "{current} / {target}",
+        "oneRide": "{current} / {target} km",
+        "corners": "{current} / {target}",
+        "timing": "{current} / {target}",
+        "places": "{current} / {target} km",
+        "minutes": "{current} / {target} min",
+        "temperature": "{current} / {target}°C"
       },
       "items": {
         "firstSteps": {
@@ -300,7 +310,7 @@
           "description": "Rijd in totaal 1.000 km."
         },
         "toTheMoon": {
-          "title": "Naar de Maan",
+          "title": "Van Kust tot Kust",
           "description": "Rijd in totaal 5.000 km."
         },
         "quick": {
@@ -340,29 +350,89 @@
           "description": "Registreer 50 ritten."
         },
         "heavyBraking": {
-          "title": "Hard Remmen",
-          "description": "Haal 12 m/s² piek-G-kracht tijdens een rit."
+          "title": "Voel de Kracht",
+          "description": "Voel een kracht van 12 m/s² door remmen, optrekken of een hobbel."
         },
         "whiteKnuckle": {
           "title": "Hart in de Keel",
-          "description": "Haal 16 m/s² piek-G-kracht tijdens een rit."
+          "description": "Voel een kracht van 16 m/s² door remmen, optrekken of een hobbel."
         },
         "rainOrShine": {
           "title": "Weer of Geen Weer",
-          "description": "Registreer een rit met regen in de opgeslagen weersgegevens."
+          "description": "Rijd in de regen."
         },
         "coldStart": {
           "title": "Koude Start",
-          "description": "Registreer een rit met een opgeslagen temperatuur onder de 5°C."
+          "description": "Rijd onder de 5°C."
         },
         "sunnyRide": {
           "title": "Zonnige Rit",
-          "description": "Registreer een rit met helder of zonnig opgeslagen weer."
+          "description": "Rijd onder een heldere hemel."
         },
         "bonded": {
           "title": "Verbonden",
           "description": "Voeg een motor toe aan je account.",
           "lockedMessage": "<link>Voeg je motor toe</link> aan je account om deze mijlpaal te behalen."
+        },
+        "dayTripper": {
+          "title": "Dagje Uit",
+          "description": "Rijd 100 km in één rit."
+        },
+        "ironSeat": {
+          "title": "IJzeren Zit",
+          "description": "Rijd 300 km in één rit."
+        },
+        "nonStop": {
+          "title": "Non-stop",
+          "description": "Rijd een uur zonder te stoppen."
+        },
+        "twistyRoad": {
+          "title": "Bochtenwerk",
+          "description": "Neem 50 bochten in één rit."
+        },
+        "bothSidesNow": {
+          "title": "Van Twee Kanten",
+          "description": "Leun in één rit 30° naar links en naar rechts."
+        },
+        "flipFlop": {
+          "title": "Flip-flop",
+          "description": "Ga binnen 3 seconden van 25° aan de ene kant naar 25° aan de andere."
+        },
+        "earlyBird": {
+          "title": "Vroege Vogel",
+          "description": "Begin een rit tussen 4:00 en 7:00."
+        },
+        "nightRider": {
+          "title": "Nachtrijder",
+          "description": "Begin een rit tussen 22:00 en 4:00."
+        },
+        "weekendWarrior": {
+          "title": "Weekendrijder",
+          "description": "Rijd op beide dagen van één weekend."
+        },
+        "onARoll": {
+          "title": "Lekker Bezig",
+          "description": "Rijd 4 weken achter elkaar."
+        },
+        "fourSeasons": {
+          "title": "Vier Seizoenen",
+          "description": "Rijd in de lente, zomer, herfst en winter."
+        },
+        "heatwave": {
+          "title": "Hittegolf",
+          "description": "Rijd bij 30°C of meer."
+        },
+        "headstrong": {
+          "title": "Tegen de Wind In",
+          "description": "Rijd bij wind van 40 km/u of meer."
+        },
+        "farFromHome": {
+          "title": "Ver van Huis",
+          "description": "Kom 100 km van de plek waar de rit begon."
+        },
+        "fullCircle": {
+          "title": "Rondje Rond",
+          "description": "Rijd minstens 50 km en eindig waar je begon."
         }
       },
       "unlockedCount": "{count} van {total} behaald"
