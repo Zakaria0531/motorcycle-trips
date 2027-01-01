@@ -14,12 +14,16 @@ import { CircleMarker, MapContainer, Polyline, Popup } from "react-leaflet";
 import { formatClock } from "@/components/ReplayDock";
 import { colorForFraction } from "@/lib/colorScale";
 import type { RidePoint } from "@/lib/types";
+import { leanTransform, REPLAY_ARROW_SVG } from "./replayMarker";
 import RideMapTileLayer, { keepMouseDragAlwaysEnabled, useGestureHandlingOptions } from "./RideMapTileLayer";
+
+const FOLLOW_PAN_INTERVAL_MS = 300;
 
 export type ColorMode = "speed" | "lean";
 
 export interface RideMapHandle {
   setMarker: (lat: number, lon: number, bearingDeg: number, leanDeg: number) => void;
+  /** Called every frame while the map follows the bike. */
   panTo: (lat: number, lon: number) => void;
 }
 
@@ -34,9 +38,7 @@ const REPLAY_ICON = L.divIcon({
   html: `
     <div class="ride-replay-marker__rotate">
       <div class="ride-replay-marker__lean" style="width:100%;height:100%;">
-        <svg viewBox="0 0 24 24" width="40" height="40" style="filter:drop-shadow(0 0 7px rgba(255,84,54,.8))">
-          <path d="M12 2.5 L19 20 L12 16 L5 20 Z" fill="#ff5436" stroke="#fff" stroke-width="1.4" stroke-linejoin="round" />
-        </svg>
+        ${REPLAY_ARROW_SVG}
       </div>
     </div>
   `,
@@ -53,6 +55,7 @@ function RideMapImpl(
   const [map, setMap] = useState<L.Map | null>(null);
   const gestureHandlingOptions = useGestureHandlingOptions();
   const markerRef = useRef<L.Marker | null>(null);
+  const lastPanMsRef = useRef(0);
   const [popupInfo, setPopupInfo] = useState<{
     lat: number;
     lon: number;
@@ -114,12 +117,12 @@ function RideMapImpl(
         const rotateEl = el.querySelector<HTMLElement>(".ride-replay-marker__rotate");
         const leanEl = el.querySelector<HTMLElement>(".ride-replay-marker__lean");
         if (rotateEl) rotateEl.style.transform = `rotate(${bearingDeg}deg)`;
-        if (leanEl) {
-          const lean = Math.max(-22, Math.min(22, leanDeg * 0.5));
-          leanEl.style.transform = `skewX(${lean}deg)`;
-        }
+        if (leanEl) leanEl.style.transform = leanTransform(leanDeg);
       },
       panTo(lat, lon) {
+        const now = performance.now();
+        if (now - lastPanMsRef.current < FOLLOW_PAN_INTERVAL_MS) return;
+        lastPanMsRef.current = now;
         map?.panTo([lat, lon], { animate: true, duration: 0.3, noMoveStart: true });
       },
     }),

@@ -23,8 +23,8 @@ import RideCharts from "./RideCharts";
 import type { ColorMode, RideMapHandle } from "./RideMap";
 import RideMap from "./RideMap";
 import RideSummary from "./RideSummary";
+import VectorRideMap from "./VectorRideMap";
 
-const FOLLOW_PAN_INTERVAL_MS = 300;
 const AUTOPLAY_DELAY_MS = 1400;
 
 interface RideViewProps {
@@ -45,11 +45,14 @@ export default function RideView({ rideId, ride, rideLabel, weather, demo = fals
   const weatherState = useRideWeather(rideId, ride, weather);
   const [view, setView] = useState<"3d" | "map">("3d");
   const [has3d, setHas3d] = useState(true);
+  // TRIAL: add ?map=old to the address to compare with the current map.
+  const [vectorMap, setVectorMap] = useState(
+    () => new URLSearchParams(window.location.search).get("map") !== "old"
+  );
   const [camera, setCamera] = useState<CameraName>("chase");
   const [colorMode, setColorMode] = useState<ColorMode>("speed");
   const [follow, setFollow] = useState(true);
   const followRef = useRef(follow);
-  const lastPanMsRef = useRef(0);
   const { points } = ride;
   // The exact playhead, for the scene and the map marker. React state only
   // follows at a reduced rate.
@@ -73,12 +76,7 @@ export default function RideView({ rideId, ride, rideLabel, weather, demo = fals
       timeRef.current = state.t;
       showPlayhead(state.t);
       mapRef.current?.setMarker(state.lat, state.lon, state.bearing, state.rollSmooth);
-      if (!followRef.current) return;
-      const now = performance.now();
-      if (now - lastPanMsRef.current >= FOLLOW_PAN_INTERVAL_MS) {
-        lastPanMsRef.current = now;
-        mapRef.current?.panTo(state.lat, state.lon);
-      }
+      if (followRef.current) mapRef.current?.panTo(state.lat, state.lon);
     },
     [showPlayhead]
   );
@@ -136,7 +134,16 @@ export default function RideView({ rideId, ride, rideLabel, weather, demo = fals
   const current = replay.current;
   const speed = current?.speedKmh ?? 0;
   const lean = current?.rollSmooth ?? 0;
-  const flatMap = (
+  const flatMap = vectorMap ? (
+    <VectorRideMap
+      ref={mapRef}
+      points={points}
+      colorMode={colorMode}
+      onReady={placeMarker}
+      onDragAway={() => setFollow(false)}
+      onUnavailable={() => setVectorMap(false)}
+    />
+  ) : (
     <RideMap ref={mapRef} points={points} colorMode={colorMode} onReady={placeMarker} />
   );
 
@@ -250,16 +257,23 @@ export default function RideView({ rideId, ride, rideLabel, weather, demo = fals
               {view === "3d" ? (
                 <span>{t("sceneNote")}</span>
               ) : (
-                // The controls cover the map's own credit, which
-                // OpenStreetMap's licence requires.
-                <a
-                  href="https://www.openstreetmap.org/copyright"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="pointer-events-auto transition hover:text-white"
-                >
-                  © OpenStreetMap contributors
-                </a>
+                // The controls cover the map's own credits, which the
+                // licences of the map data require.
+                <span className="flex flex-wrap gap-x-3 [&_a]:pointer-events-auto [&_a]:transition [&_a:hover]:text-white">
+                  {vectorMap && (
+                    <>
+                      <a href="https://openfreemap.org" target="_blank" rel="noopener">
+                        OpenFreeMap
+                      </a>
+                      <a href="https://www.openmaptiles.org/" target="_blank" rel="noopener">
+                        © OpenMapTiles
+                      </a>
+                    </>
+                  )}
+                  <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">
+                    © OpenStreetMap contributors
+                  </a>
+                </span>
               )}
               <span className="hidden shrink-0 items-center gap-2.5 sm:flex">
                 {colorMode === "speed" ? t("slow") : t("upright")}
