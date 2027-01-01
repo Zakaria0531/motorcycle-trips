@@ -1,8 +1,9 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { validateStyleMin } from "@maplibre/maplibre-gl-style-spec";
+import { GeoJSONVT } from "@maplibre/geojson-vt";
 import { rideMapStyle } from "../lib/mapStyle";
-import { followShare, routeBounds, routeSegments } from "../lib/rideRoute";
+import { followShare, ROUTE_TOLERANCE, routeBounds, routeSegments } from "../lib/rideRoute";
 import type { RidePoint } from "../lib/types";
 
 const point = (lat: number, lon: number, speedKmh: number, rollSmooth: number) =>
@@ -33,6 +34,28 @@ test("rides without a line don't break the map", () => {
 
 test("bounds hold every point", () => {
   assert.deepEqual(routeBounds(RIDE), [4, 51.9, 4.2, 52.1]);
+});
+
+test("a slow ride has no gaps when zoomed far out", () => {
+  // 50 km/h with a fix every second, heading north.
+  const slow = Array.from({ length: 200 }, (_, i) => point(52 + i * 0.000125, 4.9, 50, 0));
+  const scale = 8192 / 512;
+  const index = new GeoJSONVT(routeSegments(slow, "speed"), {
+    maxZoom: 18,
+    extent: 8192,
+    buffer: 128 * scale,
+    tolerance: ROUTE_TOLERANCE * scale,
+  });
+  const z = 9;
+  const n = 2 ** z;
+  const lat = (52 * Math.PI) / 180;
+  const x = Math.floor(((4.9 + 180) / 360) * n);
+  const y = Math.floor(((1 - Math.asinh(Math.tan(lat)) / Math.PI) / 2) * n);
+  const shown = new Set<unknown>();
+  for (const dy of [-1, 0]) {
+    for (const f of index.getTile(z, x, y + dy)?.features ?? []) shown.add(f.id);
+  }
+  assert.equal(shown.size, slow.length - 1);
 });
 
 test("following covers the same distance at any frame rate", () => {

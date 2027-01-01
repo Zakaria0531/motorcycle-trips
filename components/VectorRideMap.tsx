@@ -6,7 +6,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useImperativeHandle, useRef, useState, type Ref } from "react";
 import { formatClock } from "@/components/ReplayDock";
 import { LAYER_ABOVE_RIDE, rideMapStyle } from "@/lib/mapStyle";
-import { followShare, routeBounds, routeSegments } from "@/lib/rideRoute";
+import { followShare, ROUTE_TOLERANCE, routeBounds, routeSegments } from "@/lib/rideRoute";
 import type { RidePoint } from "@/lib/types";
 import { leanTransform, REPLAY_ARROW_SVG } from "./replayMarker";
 import type { ColorMode, RideMapHandle } from "./RideMap";
@@ -116,13 +116,25 @@ export default function VectorRideMap({
         window.addEventListener(end, () => (follow.held = false), { signal });
       }
 
-      next.on("dragstart", () => {
+      const letGo = () => {
         follow.target = null;
         callbacks.current.onDragAway();
-      });
+      };
+      next.on("dragstart", letGo);
+      container.addEventListener(
+        "keydown",
+        (e) => {
+          if (e.key.startsWith("Arrow") && !e.shiftKey) letGo();
+        },
+        { signal }
+      );
 
       next.once("style.load", () => {
-        next.addSource("route", { type: "geojson", data: { type: "FeatureCollection", features: [] } });
+        next.addSource("route", {
+          type: "geojson",
+          tolerance: ROUTE_TOLERANCE,
+          data: { type: "FeatureCollection", features: [] },
+        });
         next.addLayer({
           id: "route-edge",
           type: "line",
@@ -226,8 +238,10 @@ export default function VectorRideMap({
 
         setMap(next);
       });
-    }, () => {
-      if (!cancelled) callbacks.current.onUnavailable();
+    }).catch((error) => {
+      if (cancelled) return;
+      console.warn("Vector map unavailable:", error);
+      callbacks.current.onUnavailable();
     });
 
     return () => {

@@ -37,6 +37,10 @@ export function routeSegments(
   return { type: "FeatureCollection", features };
 }
 
+/** MapLibre leaves out lines shorter than its tolerance. Seen from afar that's
+ * every segment of a slow stretch, so the ride would show gaps. */
+export const ROUTE_TOLERANCE = 0;
+
 /** [west, south, east, north], or null without points. */
 export function routeBounds(points: RidePoint[]): [number, number, number, number] | null {
   if (points.length === 0) return null;
